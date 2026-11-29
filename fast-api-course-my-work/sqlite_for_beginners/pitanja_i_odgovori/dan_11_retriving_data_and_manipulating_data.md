@@ -267,11 +267,11 @@ for znak in ["A", "č", "Ж", "😀"]:
 ```
 
 | Znak | Broj bajtova u UTF-8 | Bajtovi u heksadecimalnom zapisu |
-| --- | ---: | --- |
-| `A` | 1 | `41` |
-| `č` | 2 | `C4 8D` |
-| `Ж` | 2 | `D0 96` |
-| `😀` | 4 | `F0 9F 98 80` |
+| ---- | -------------------: | -------------------------------- |
+| `A`  |                    1 | `41`                             |
+| `č`  |                    2 | `C4 8D`                          |
+| `Ж`  |                    2 | `D0 96`                          |
+| `😀` |                    4 | `F0 9F 98 80`                    |
 
 Python ispisuje heksadecimalne cifre spojeno, na primer `C48D`; u tabeli su bajtovi razdvojeni radi čitljivosti. Jedan bajt predstavljaju dve heksadecimalne cifre.
 
@@ -392,5 +392,30 @@ ORDER BY ArtistId, Title;
 Objasni zašto ovaj poslednji upit uklanja samo identične parove, a ne sve redove koji dele isti `ArtistId`.
 
 **Odgovor:** Poslednji upit uklanja samo identične parove `ArtistId` i `Title`, jer `DISTINCT` funkcioniše na kombinaciji svih kolona navedenih u upitu. Ako dva reda imaju isti `ArtistId`, ali različite `Title` vrednosti, oni se smatraju različitim i neće biti uklonjeni. Dakle, `DISTINCT` ne uklanja sve redove sa istim `ArtistId`, već samo one koji su potpuno identični u svim navedenim kolonama.
+
+---
+
+### Pitanje 12 — Kako umesto `AlbumId` prikazati naziv albuma uz svaku numeru?
+
+U tabeli `tracks` nalazi se `AlbumId`, ali naziv albuma je u tabeli `albums`, u koloni `Title`. Da bi se prikazao uz naziv numere, spoji tabele preko stranog ključa `tracks.AlbumId` i primarnog ključa `albums.AlbumId`:
+
+```sql
+SELECT
+    t.Name AS "IME PESME",
+    t.Composer AS KOMPOZITOR,
+    a.Title AS "IME ALBUMA",
+    t.TrackId AS "ID PESME"
+FROM tracks AS t
+LEFT JOIN albums AS a
+    ON a.AlbumId = t.AlbumId
+ORDER BY t.AlbumId, t.TrackId DESC
+LIMIT 40;
+```
+
+U `SELECT` listi prikazujemo `a.Title` umesto `t.AlbumId`. `ORDER BY t.AlbumId, t.TrackId DESC` zadržava isto sortiranje kao u prvobitnom upitu: prvo po ID-u albuma, a unutar albuma po ID-u numere opadajuće. Kolona za sortiranje ne mora biti prikazana u rezultatu.
+
+Koristimo `LEFT JOIN` zato što `tracks.AlbumId` dozvoljava `NULL`. Tako bi numera bez pridruženog albuma i dalje ostala u rezultatu, a `IME ALBUMA` bi za nju bilo `NULL`. `INNER JOIN` bi takve numere izostavio. U trenutnoj Chinook kopiji sve numere imaju album, ali `LEFT JOIN` čuva redove ako se podaci kasnije razlikuju.
+
+`t` i `a` su alias-i za tabele `tracks` i `albums`; oni čine jasnim iz koje tabele dolazi svaka kolona. Rezultati i brojevi zavise od podataka, pa je primer prikazan uz `LIMIT 40` radi lakšeg pregleda.
 
 ---
