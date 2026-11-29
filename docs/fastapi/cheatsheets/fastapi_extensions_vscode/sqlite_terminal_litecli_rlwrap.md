@@ -68,7 +68,7 @@ Prilikom podešavanja proverene su verzije `sqlite3` 3.54.1, `litecli` 1.17.1 i 
 
 ## 4. `rlwrap`: Tab dovršavanje u pravom SQLite CLI-ju
 
-Za ovaj računar je napravljena lista CLI komandi, čestih SQL reči i PRAGMA naziva u `~/.config/sqlite-cli/sqlite3-completions`. Ona sadrži, između ostalog, `.databases`, `.tables`, `SELECT`, `PRAGMA`, `table_info` i `foreign_key_list`.
+Za ovaj računar je napravljena lista CLI komandi, čestih SQL reči i PRAGMA naziva u `~/.config/sqlite-cli/sqlite3-completions`. Ona sadrži, između ostalog, `.databases`, `.tables`, `.nullvalue`, `SELECT`, `PRAGMA`, `table_info` i `foreign_key_list`.
 
 Lista (`~/.config/sqlite-cli/sqlite3-completions`) je običan tekstualni fajl: Po potrebi dodaj novu reč u zaseban red. Posle izmene izađi iz SQLite CLI-ja sa `.quit` i ponovo pokreni `rlwrap`.
 
@@ -89,6 +89,14 @@ nano "$HOME/.config/sqlite-cli/sqlite3-completions"
 ```
 
 Dodaj nove reči u zaseban red, sačuvaj fajl i izađi iz editora. Nakon toga, ponovo pokreni `rlwrap` da bi izmene bile primenjene.
+
+Komanda `.nullvalue` nalazi se u listi za dovršavanje. U otvorenom SQLite CLI-ju ukucaj `.nullv` i pritisni **Tab**, pa dodaj oznaku i pritisni **Enter**:
+
+```text
+.nullvalue [NULL]
+```
+
+Ovo podešava prikaz `NULL` vrednosti u toj SQLite CLI sesiji, a ne menja bazu. Prazan tekst `''` ostaje prazan. Lista za `rlwrap` samo omogućava dopunu naziva komande: ne izvršava je automatski i ne pamti oznaku za narednu sesiju. Izvršavanje `.nullvalue [NULL]` nakon pokretanja je odvojeno od dopunjavanja pomoću Tab-a. Drugi klijenti mogu koristiti drugačiji prikaz `NULL`.
 
 > **Važno:** Dodavanje celog reda, na primer `PRAGMA foreign_keys = ON;`, neće omogućiti dovršavanje cele naredbe jednim pritiskom na Tab. `rlwrap` sadržaj liste učitava kao pojedinačne reči, a ne kao gotove naredbe. Detaljno objašnjenje i uputstvo za rad u `nano` nalaze se u [odgovoru 5 u dan_03_intro.md](../../../../fast-api-course-my-work/sqlite_for_beginners/pitanja_i_odgovori/dan_03_intro/dan_03_intro.md#odgovor-5).
 

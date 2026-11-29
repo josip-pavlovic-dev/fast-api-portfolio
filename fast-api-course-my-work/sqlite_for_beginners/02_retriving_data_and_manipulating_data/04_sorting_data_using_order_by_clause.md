@@ -153,7 +153,31 @@ SQLite u podrazumevanom sortiranju tretira `NULL` kao manji od ostalih vrednosti
 SELECT CustomerId, Company
 FROM customers
 ORDER BY Company ASC NULLS LAST, CustomerId ASC
-LIMIT 8;
+LIMIT 15;
+```
+
+Izlaz prikazuje redosled gde su `NULL` vrednosti pomerene na kraj, dok su ostale vrednosti sortirane po `Company` koloni uzimajući u obzir `CustomerId` kao dodatni kriterijum.
+
+```sql
+╭────────────┬──────────────────────────────────────────────────╮
+│ CustomerId │                     Company                      │
+╞════════════╪══════════════════════════════════════════════════╡
+│         19 │ Apple Inc.                                       │
+│         11 │ Banco do Brasil S.A.                             │
+│          1 │ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│         16 │ Google Inc.                                      │
+│          5 │ JetBrains s.r.o.                                 │
+│         17 │ Microsoft Corporation                            │
+│         12 │ Riotur                                           │
+│         15 │ Rogers Canada                                    │
+│         14 │ Telus                                            │
+│         10 │ Woodstock Discos                                 │
+│          2 │ NULL                                             │
+│          3 │ NULL                                             │
+│          4 │ NULL                                             │
+│          6 │ NULL                                             │
+│          7 │ NULL                                             │
+╰────────────┴──────────────────────────────────────────────────╯
 ```
 
 `NULLS LAST` pomera samo `NULL` vrednosti. Prazan tekst `''` je stvarna tekstualna vrednost, nije `NULL`, pa se sortira među tekstualnim vrednostima.

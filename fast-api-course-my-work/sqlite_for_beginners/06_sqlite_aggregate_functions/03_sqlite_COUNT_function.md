@@ -72,6 +72,61 @@ FROM sample;
 
 Očekivano: `4 | 3 | 3`. `NULL` se ne broji u `COUNT(value)`, dok se `0`, prazan tekst i `'x'` broje. U ovom skupu tri nenulte vrednosti su različite.
 
+### Kako `COUNT` broji redove sa `NULL` i ponovljenim vrednostima?
+
+U prethodnom primeru sve vrednosti koje nisu `NULL` bile su različite. Sledeći primer dodaje ponovljene vrednosti kako bi se jasnije videla razlika između tri oblika `COUNT` i upita `SELECT DISTINCT`. Primer koristi samo vrednosti u upitu; ne pravi niti menja tabelu.
+
+Zamisli pet ulaznih redova:
+
+| Red | `value`             |
+| --: | ------------------- |
+|   1 | `NULL`              |
+|   2 | `NULL`              |
+|   3 | `0`                 |
+|   4 | `0`                 |
+|   5 | `''` — prazan tekst |
+
+```sql
+WITH sample(value) AS (
+    VALUES (NULL), (NULL), (0), (0), ('')
+)
+SELECT
+    COUNT(*) AS row_count,
+    COUNT(value) AS non_null_count,
+    COUNT(DISTINCT value) AS distinct_non_null_count,
+    COUNT(*) - COUNT(value) AS null_count
+FROM sample;
+```
+
+| row_count | non_null_count | distinct_non_null_count | null_count |
+| --------: | -------------: | ----------------------: | ---------: |
+|         5 |              3 |                       2 |          2 |
+
+- **`COUNT(*) = 5`:** broji svih pet redova, uključujući oba reda u kojima je `value` `NULL`. Red se broji jednom bez obzira na to koliko njegovih kolona sadrži `NULL`; ne broje se pojedinačne ćelije.
+- **`COUNT(value) = 3`:** preskače oba `NULL`, ali broji obe nule i prazan tekst. To što je broj `0` ne znači da je vrednost `NULL`.
+- **`COUNT(DISTINCT value) = 2`:** broji različite vrednosti koje nisu `NULL`: `0` i `''`. Ponovljena nula broji se jednom.
+- **`COUNT(*) - COUNT(value) = 2`:** razlika predstavlja broj ulaznih redova u kojima je `value` `NULL`. Oba broja odnose se na iste ulazne redove, odnosno istu grupu ako se koristi `GROUP BY`.
+
+> Kada se kaže da `COUNT(value)` broji „nenulte“ vrednosti, misli se na vrednosti **koje nisu `NULL`**, a ne na brojeve različite od nule. Broj `0` se računa.
+
+### `SELECT DISTINCT` nije isto što i `COUNT(DISTINCT ...)`
+
+Nad istim vrednostima pokreni:
+
+```sql
+WITH sample(value) AS (
+    VALUES (NULL), (NULL), (0), (0), ('')
+)
+SELECT DISTINCT value
+FROM sample;
+```
+
+Rezultat ima **tri reda**: jedan sa `NULL`, jedan sa `0` i jedan sa `''`. `SELECT DISTINCT` uklanja ponovljene izlazne vrednosti, uključujući ponovljeni `NULL`. Nasuprot tome, `COUNT(DISTINCT value)` daje **2**, jer broji samo različite vrednosti koje nisu `NULL`.
+
+Za jedan izraz i isti ulazni skup, broj redova koji vraća `SELECT DISTINCT value` veći je za jedan od `COUNT(DISTINCT value)` ako skup sadrži bar jedan `NULL`; inače su brojevi jednaki. Redosled redova nije garantovan bez `ORDER BY`. Ovde se poredi jedna izabrana kolona: kod `SELECT DISTINCT` sa više kolona jedinstvenost se odnosi na celu kombinaciju.
+
+Brojanje se odnosi na ulazne redove nakon `FROM` i `WHERE`. Ako nijedan red ne zadovolji uslov, agregatni upit bez `GROUP BY` vraća jedan rezultatni red i sva tri oblika `COUNT` daju `0`; grupisanje praznog ulaza ne daje nijednu grupu. Kasniji odeljci pokazuju i zašto `LEFT JOIN` može dati jedan rezultatni red čak i kada ne postoji desno poklapanje.
+
 ## `COUNT(DISTINCT ...)`
 
 `DISTINCT` uklanja ponovljene vrednosti izraza pre brojanja. Ne uklanja redove iz tabele i ne menja podatke:

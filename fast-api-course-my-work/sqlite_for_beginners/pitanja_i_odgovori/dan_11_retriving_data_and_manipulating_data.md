@@ -114,6 +114,20 @@ SELECT
 FROM albums;
 ```
 
+Izlaz narednog upita prikazuje ukupan broj redova u tabeli `albums`, broj redova sa ne-NULL vrednostima u koloni `ArtistId` i broj različitih ne-NULL vrednosti u koloni `ArtistId`.
+
+```sql
+╭────────────┬─────────────────────┬──────────────────────╮
+│ album_rows │ non_null_artist_ids │ distinct_non_null... │
+╞════════════╪═════════════════════╪══════════════════════╡
+│        347 │                 347 │                  204 │
+╰────────────┴─────────────────────┴──────────────────────╯
+```
+
+Pošto ovde nema `NULL` vrednosti u `ArtistId`, ovaj rezultat ne pokazuje razliku u njihovom prisustvu. Kada bi ih bilo, `SELECT DISTINCT ArtistId` vratio bi i jedan red sa `NULL`, dok bi `COUNT(DISTINCT ArtistId)` brojio samo različite vrednosti koje nisu `NULL`.
+
+U izrazu `COUNT(*)`, `*` ne znači da se pojedinačno broje sve kolone ili sve njihove vrednosti: ovaj oblik broji ulazne redove, uključujući redove sa `NULL` vrednostima. Nasuprot tome, `COUNT(kolona)` broji samo redove gde vrednost te kolone nije `NULL`, pa je ovde jednak ukupnom broju redova jer u `ArtistId` nema `NULL` vrednosti. Detaljnije poređenje sa primerom nalazi se u pitanju 13.
+
 ---
 
 ### Pitanje 6 — Da li su nazivi kolona u SQLite-u osetljivi na velika i mala slova?
@@ -306,8 +320,11 @@ U [proveri razumevanja lekcije `ORDER BY`](../02_retriving_data_and_manipulating
 Preostale odgovore treba precizirati ili ispraviti:
 
 4. **Kolona van `SELECT` liste:** u običnom jednostavnom upitu moguće je sortirati po koloni izvora koja nije prikazana. Međutim, tvrdnja da se to može raditi sa **bilo kojom** kolonom u svakom SQL upitu je preširoka: složeni upiti, na primer `UNION`, imaju dodatna pravila za izraze u `ORDER BY`.
+
 5. **Jedinstveni završni ključ:** to je dobar način da se razreše veze između redova koji su jednaki po prethodnim kriterijumima, ako taj ključ zaista jednoznačno razlikuje rezultatne redove. Ne garantuje nepromenjene stranice ako se podaci menjaju između zahteva; nakon `JOIN`-a ključ jedne tabele može se ponavljati u više rezultatnih redova.
+
 6. **Trajni redosled i `NULLS FIRST/LAST`:** `ORDER BY` uređuje rezultat upita, ne uspostavlja garantovan trajni redosled redova u tabeli. Ni `CREATE TABLE ... AS SELECT ... ORDER BY ...` ne garantuje redosled budućih upita bez sopstvenog `ORDER BY`. SQLite podržava `NULLS FIRST` i `NULLS LAST` od verzije **3.30.0**; dodatni izrazi sa `IS NULL` jesu moguća alternativa, ali nisu obavezni u novijim verzijama.
+
 7. **Položaj `NULL`:** podrazumevano se u SQLite-u `NULL` prikazuje **prvi za `ASC`**, a **poslednji za `DESC`**, ne kao najveća vrednost za rastuće sortiranje. Prazan tekst `''` nije `NULL`: kod `BINARY` poređenja dolazi pre nepraznog teksta, ali tekstualni redosled uopšte zavisi od kolacije.
 
 Proveri u SQLite CLI-ju bez menjanja baze:
@@ -417,5 +434,144 @@ U `SELECT` listi prikazujemo `a.Title` umesto `t.AlbumId`. `ORDER BY t.AlbumId, 
 Koristimo `LEFT JOIN` zato što `tracks.AlbumId` dozvoljava `NULL`. Tako bi numera bez pridruženog albuma i dalje ostala u rezultatu, a `IME ALBUMA` bi za nju bilo `NULL`. `INNER JOIN` bi takve numere izostavio. U trenutnoj Chinook kopiji sve numere imaju album, ali `LEFT JOIN` čuva redove ako se podaci kasnije razlikuju.
 
 `t` i `a` su alias-i za tabele `tracks` i `albums`; oni čine jasnim iz koje tabele dolazi svaka kolona. Rezultati i brojevi zavise od podataka, pa je primer prikazan uz `LIMIT 40` radi lakšeg pregleda.
+
+---
+
+### Pitanje 13 — Da li je odgovor na pitanje 5 tačan i da li `COUNT(*)` broji `NULL`?
+
+Suština odgovora na pitanje 5 je tačna: **`SELECT DISTINCT kolona` može vratiti jedan red sa `NULL`, dok `COUNT(DISTINCT kolona)` ne broji `NULL`**. Prethodni primer nad `albums.ArtistId`, međutim, nema `NULL` vrednosti, pa sam po sebi ne prikazuje tu razliku. Takođe je važno precizirati značenje `COUNT(*)`.
+
+**`COUNT(*)` broji redove, a ne pojedinačne vrednosti `NULL`.** Red se broji jednom i kada jedna, više ili čak sve njegove izabrane vrednosti imaju `NULL`. `COUNT(kolona)` broji samo redove u kojima vrednost te kolone nije `NULL`. `COUNT(DISTINCT kolona)` broji različite vrednosti te kolone koje nisu `NULL`.
+
+Primer koji ne menja bazu:
+
+```sql
+WITH vrednosti(v) AS (
+    VALUES (NULL), (NULL), (0), (0), ('')
+)
+SELECT
+    COUNT(*) AS svi_redovi,
+    COUNT(v) AS vrednosti_koje_nisu_null,
+    COUNT(DISTINCT v) AS razlicite_vrednosti_koje_nisu_null,
+    COUNT(*) - COUNT(v) AS broj_null_vrednosti
+FROM vrednosti;
+```
+
+Izlaz na prethodni upit je:
+
+```sql
+| svi_redovi | vrednosti_koje_nisu_null | razlicite_vrednosti_koje_nisu_null | broj_null_vrednosti |
+| ---------: | -----------------------: | ---------------------------------: | ------------------: |
+|          5 |                        3 |                                  2 |                   2 |
+```
+
+- `COUNT(*)` daje **5**: broji svih pet redova, uključujući oba reda sa `NULL`.
+- `COUNT(v)` daje **3**: broji dve nule i jedan prazan tekst. Ni `0` ni `''` nisu `NULL`.
+- `COUNT(DISTINCT v)` daje **2**: različite vrednosti koje nisu `NULL` su `0` i `''`; ponovljena nula se broji jednom.
+- `COUNT(*) - COUNT(v)` daje **2**: razlika je broj redova u kojima je `v` jednak `NULL`.
+
+Za poređenje, sledeći upit vraća **tri reda**: jedan `NULL`, jednu nulu i jedan prazan tekst. Njihov redosled nije garantovan bez `ORDER BY`.
+
+```sql
+WITH vrednosti(v) AS (
+    VALUES (NULL), (NULL), (0), (0), ('')
+)
+SELECT DISTINCT v
+FROM vrednosti;
+```
+
+Brojanje važi za redove koji stignu do agregata, nakon filtriranja uslovom `WHERE`, a ne nužno za celu tabelu. Ako nijedan red ne zadovolji uslov, sva tri oblika `COUNT` u ovom primeru vraćaju `0`. Kod `JOIN`-a se broje redovi rezultata spoja, koji mogu ponoviti isti izvorni red; kod `LEFT JOIN`-a `COUNT(*)` broji i red bez desnog poklapanja, dok `COUNT(desni_kljuc)` ne broji njegovu `NULL` vrednost.
+
+---
+
+### Pitanje 14 — Zašto se `NULL` ne vidi u rezultatu `SELECT DISTINCT`?
+
+U [primeru sa kolacijom i `NULL`](../02_retriving_data_and_manipulating_data/05_removing_duplicate_records_using_distinct_clause.md) `NULL` **jeste prisutan**: rezultat sadrži četiri reda, ali su prvi i drugi prikazani kao prazna polja. Prvi je `NULL`, a drugi prazan tekst `''`. U prikazanom primeru SQLite CLI ne ispisuje poseban znak za `NULL`, pa izgledaju isto; to je osobina prikaza, ne dokaz da su vrednosti jednake.
+
+Upit sadrži `ORDER BY city`, tj. podrazumevano `ASC`. SQLite zato u ovom primeru sortira `NULL` prvi, prazan tekst drugi, a zatim `PARIS` i `Paris` prema `BINARY` kolaciji. `DISTINCT` zadržava po jednu od dve `NULL` vrednosti i jednu od dve identične vrednosti `Paris`.
+
+U SQLite CLI-ju možeš promeniti oznaku kojom se `NULL` prikazuje u trenutnoj sesiji:
+
+```text
+.nullvalue [NULL]
+```
+
+Ovo je **CLI dot-komanda**, ne SQL naredba. Kada zatim ponovo izvršiš prvobitni upit, dobićeš jedan red prikazan kao `[NULL]`, jedan prazan red, pa `PARIS` i `Paris`. Podešavanje ne menja rezultat ni podatke i ne utiče na druge klijente; ni oznaka sama po sebi ne dokazuje tip, jer tekst može sadržati iste znakove.
+
+Za proveru koja radi kao SQL upit i u drugim SQLite klijentima, prvo izdvoji originalne različite vrednosti, a zatim ih u spoljašnjem upitu prikaži pomoću `quote()` i `typeof()`:
+
+```sql
+WITH sample(city) AS (
+    VALUES ('Paris'), ('PARIS'), ('Paris'), (NULL), (NULL), ('')
+)
+SELECT quote(city) AS prikaz, typeof(city) AS tip
+FROM (
+    SELECT DISTINCT city
+    FROM sample
+)
+ORDER BY city;
+```
+
+| prikaz | tip |
+| --- | --- |
+| `NULL` | `null` |
+| `''` | `text` |
+| `'PARIS'` | `text` |
+| `'Paris'` | `text` |
+
+`quote()` prikazuje `NULL` i tekst u obliku koji ih u ovom primeru jasno razlikuje; `typeof()` potvrđuje SQLite klasu vrednosti. `DISTINCT` se ovde primenjuje na izvornu vrednost u podupitu, pre formatiranja prikaza. Upit koristi samo vrednosti u `WITH` izrazu i ne menja bazu.
+
+---
+
+### Pitanje 15 — Da li SQLAlchemy primer sa `collate()` ispravno uklanja duplikate bez obzira na veličinu slova?
+
+Raniji primer u [lekciji o `DISTINCT`](../02_retriving_data_and_manipulating_data/05_removing_duplicate_records_using_distinct_clause.md) bio je sintaksno ispravan, ali **nije nužno radio ono što je prateći tekst obećavao**. Koristio je:
+
+```python
+select(Customer.city).distinct().order_by(collate(Customer.city, "NOCASE"))
+```
+
+To odgovara SQLite upitu:
+
+```sql
+SELECT DISTINCT customers.city
+FROM customers
+ORDER BY customers.city COLLATE "NOCASE";
+```
+
+`NOCASE` se ovde odnosi samo na `ORDER BY`. Ako izabrana kolona koristi podrazumevanu `BINARY` kolaciju, `DISTINCT` i dalje smatra `Paris` i `PARIS` različitim vrednostima. Ako je koloni već deklarisana `NOCASE` kolacija, `DISTINCT` je može naslediti; zato odgovor zavisi i od definicije kolone.
+
+Da bi se `NOCASE` **izričito** koristio i pri određivanju jedinstvenosti i pri sortiranju, primeni ga na oba mesta:
+
+```python
+from sqlalchemy import select
+from sqlalchemy.sql import collate
+
+city_nocase = collate(Customer.city, "NOCASE")
+statement = (
+    select(city_nocase.label("city"))
+    .distinct()
+    .order_by(city_nocase)
+)
+```
+
+Generisani SQLite SQL:
+
+```sql
+SELECT DISTINCT customers.city COLLATE "NOCASE" AS city
+FROM customers
+ORDER BY customers.city COLLATE "NOCASE";
+```
+
+`.label("city")` određuje naziv izlazne kolone; nije neophodan za samu kolaciju. Izraz ne menja vrednosti u bazi, već pravilo poređenja u upitu.
+
+Provera sa SQLAlchemy 2.0 i privremenom SQLite bazom, sa `BINARY` kolonom i vrednostima `Paris`, `PARIS`, `NULL` i `''`, pokazala je:
+
+| Oblik | Rezultat |
+| --- | --- |
+| `NOCASE` samo u `ORDER BY` | `NULL`, `''`, `Paris`, `PARIS` — četiri reda |
+| `NOCASE` u `SELECT`-u i `ORDER BY` | `NULL`, `''`, jedna od varijanti grada — tri reda |
+
+Prikazana varijanta grada može biti `Paris` ili `PARIS`; ne treba se oslanjati na određeni zapis kao predstavnika grupe. `NULL` i `''` ostaju različiti. Ugrađeni SQLite `NOCASE` pokriva ASCII velika i mala slova, ne potpuno Unicode poređenje. I drugi DBMS-ovi mogu imati drugačija imena i pravila kolacija.
 
 ---
