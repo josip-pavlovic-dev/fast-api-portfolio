@@ -590,6 +590,8 @@ Deklaraciju napravi autor šeme, na jedan od dva česta načina:
 
 Model aplikacije nije sam SQL naredba. SQLAlchemy-jev ORM povezuje Python atribute sa kolonama; SQLAlchemy tipovi i dijalekt baze prevode tu mapu u SQL za odabrani DBMS.
 
+---
+
 #### Kako čitati `app/models.py`
 
 U trenutnom [modelu `Item`](../../../app/models.py) imamo, između ostalog:
@@ -601,8 +603,11 @@ description: Mapped[str | None] = mapped_column(String(500), nullable=True)
 ```
 
 - `Mapped[...]` je SQLAlchemy ORM anotacija koja označava mapirani atribut. Tip unutar nje (`int`, `str` ili `str | None`) je Python tip koji opisuje vrednosti atributa, a Pylance/mypy mogu ga koristiti za statičku proveru. Python anotacija sama po sebi ne prisiljava Python da proverava svaku dodeljenu vrednost u runtime-u.
+
 - `Integer` i `String(120)` su SQLAlchemy tipovi kolona. Oni opisuju nameravani tip baze i pomažu SQLAlchemy-ju da generiše DDL i da obrađuje vrednosti za odgovarajući dijalekt. Ako izričiti SQLAlchemy tip izostane, SQLAlchemy može često da ga zaključi iz `Mapped[int]` ili `Mapped[str]`.
+
 - `mapped_column(...)` gradi SQLAlchemy metapodatke kolone; nije izvršavanje SQL-a u tom trenutku.
+
 - `primary_key=True` i `nullable=False` opisuju ograničenja/pravila šeme. U SQLAlchemy 2, `Mapped[str]` bez `| None` obično podrazumeva `NOT NULL`, dok `Mapped[str | None]` obično podrazumeva da je `NULL` dozvoljen. Eksplicitni `nullable=` može definisati to ponašanje direktno.
 
 Za ovaj konkretan model SQLAlchemy je kompajlirao sledeći oblik SQLite DDL-a:
@@ -616,7 +621,9 @@ CREATE TABLE items (
 );
 ```
 
-Za PostgreSQL isti model je kompajliran kao `id SERIAL NOT NULL`, `name VARCHAR(120) NOT NULL` i `description VARCHAR(500)`. To pokazuje da SQLAlchemy dijalekt može da prilagodi izlazni SQL bazi koja se koristi. To **ne** znači da ponašanje tipova u svim bazama postaje identično.
+Za `PostgreSQL` isti model je kompajliran kao `id SERIAL NOT NULL`, `name VARCHAR(120) NOT NULL` i `description VARCHAR(500)`. To pokazuje da SQLAlchemy dijalekt može da prilagodi izlazni SQL bazi koja se koristi. To **ne** znači da ponašanje tipova u svim bazama postaje identično.
+
+---
 
 #### Šta se dešava u SQLite-u posle generisanja šeme?
 
@@ -633,7 +640,11 @@ Python objekat i njegovi atributi
     -> rezultati se mapiraju nazad na Python objekte/vrednosti
 ```
 
-ORM mapira Python objekte na redove i atribute na kolone; nije samo prevodilac anotacija. Ni model ne menja automatski postojeću bazu: `Base.metadata.create_all()` može napraviti tabele koje nedostaju, ali ne usklađuje postojeće tabele sa svakom izmenom modela. Za promene postojeće šeme koriste se migracije. Takođe, Python tipovi ne zamenjuju validaciju ulaza u FastAPI/Pydantic sloju niti ograničenja baze.
+`ORM` mapira `Python objekte` na redove i atribute na kolone; nije samo prevodilac anotacija. Ni model ne menja automatski postojeću bazu: `Base.metadata.create_all()` može napraviti tabele koje nedostaju, ali ne usklađuje postojeće tabele sa svakom izmenom modela.
+
+Za promene postojeće šeme koriste se `migracije`. Takođe, Python tipovi ne zamenjuju validaciju ulaza u FastAPI/Pydantic sloju niti ograničenja baze.
+
+---
 
 #### Koliko detaljno treba da naučim SQLite tipove?
 
@@ -642,9 +653,185 @@ Za sada je dovoljno da sigurno razumeš:
 1. Pet SQLite storage klasa: `NULL`, `INTEGER`, `REAL`, `TEXT` i `BLOB`.
 2. Deklarisani tip je deo šeme; SQLite iz njegovog naziva određuje afinitet kolone.
 3. Afinitet može konvertovati upisanu vrednost, ali obična tabela nije strogo tipizirana i stvarnu vrednost možeš proveriti sa `typeof()`.
+
 4. `STRICT` tabela pooštrava proveru tipova, ali sama ne dodaje `NOT NULL`, `UNIQUE` ili druga ograničenja.
+
 5. Praktične posledice za `BOOLEAN`, datume i decimalni novac, naročito zašto naziv `DATE` ili `NUMERIC(10,2)` sam po sebi ne garantuje namenski tip ili preciznu decimalnu aritmetiku.
 
 Ne moraš napamet pamtiti sve SQLite interne detalje niti svaki naziv koji utiče na afinitet. Važno je da umeš da proveriš deklaraciju, da utvrdiš šta je stvarno sačuvano i da prepoznaš kada SQLite ponašanje nije prenosivo. Kada pređeš na PostgreSQL ili MySQL, proučićemo tipove, provere, datume, numeričku preciznost i migracije za baš taj DBMS. SQLAlchemy ujednačava deo API-ja, ali ne uklanja razlike u pravilima baza.
+
+---
+
+### Pitanje 17 — Zašto piše `FLOA` i kako mogu deklarisati `CHAR` ako SQLite ima pet klasa?
+
+U [tabeli pravila za afinitet](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md#deklarisani-tip-i-afinitet-kolone) `FLOA` je **ispravno**. To nije preporuka da kolonu moraš deklarisati kao `FLOA`, već deo teksta koji SQLite traži unutar naziva deklarisanog tipa. Uobičajen naziv je `FLOAT`; pošto sadrži `FLOA`, dobija `REAL` afinitet u običnoj SQLite tabeli.
+
+Ključ je razlikovati tri nivoa:
+
+1. **Deklarisani tip kolone** — naziv koji je autor šeme napisao u `CREATE TABLE`, npr. `CHAR(2)` ili `FLOAT`. Možeš ga videti pomoću `PRAGMA table_info(...)`.
+
+2. **Afinitet kolone** — SQLite pravilo/preferencija izvedena iz deklarisanog tipa, npr. `CHAR(2)` daje `TEXT`, a `FLOAT` daje `REAL` afinitet. Afinitet može uticati na konverzije pri upisu i poređenju.
+
+3. **Klasa konkretne vrednosti** — `NULL`, `INTEGER`, `REAL`, `TEXT` ili `BLOB`. Proveravaš je sa `typeof(kolona)` za pojedinačni red.
+
+Zato `CHAR` može biti deklaracija čak iako **nije posebna storage klasa**. Na primer:
+
+```text
+deklaracija kolone CHAR(2) -> TEXT afinitet
+upisana vrednost 'abc'     -> storage klasa TEXT
+upisana vrednost NULL      -> storage klasa NULL
+```
+
+Prvi red tabele pokazuje pravilo kolone, a druga dva vrednosti koje mogu biti u različitim redovima te kolone. U običnoj SQLite tabeli sama deklaracija `CHAR(2)` ne ograničava dužinu na dva znaka. Broj unet u kolonu sa `TEXT` afinitetom može se konvertovati u tekst, dok `NULL` ostaje `NULL` i BLOB može ostati `BLOB`. Ograničenja poput `NOT NULL` su posebna pravila koja takođe treba uzeti u obzir.
+
+---
+
+#### Proveri u izolovanoj memorijskoj bazi
+
+U Bash-u pokreni `sqlite3 :memory:`, a sledeće unesi u SQLite CLI:
+
+```sql
+CREATE TABLE demo (
+    code CHAR(2),
+    amount FLOAT
+);
+INSERT INTO demo VALUES ('abc', '42'), (42, NULL);
+
+PRAGMA table_info(demo);
+
+SELECT quote(code) AS code, typeof(code) AS code_type,
+       quote(amount) AS amount, typeof(amount) AS amount_type
+FROM demo
+ORDER BY code;
+```
+
+`PRAGMA` pokazuje `CHAR(2)` i `FLOAT` kao deklaracije. Drugi upit vraća dva reda:
+
+| code    | code_type | amount | amount_type |
+| ------- | --------- | ------ | ----------- |
+| `'42'`  | `text`    | `NULL` | `null`      |
+| `'abc'` | `text`    | `42.0` | `real`      |
+
+SQLite je u `code` pretvorio broj `42` u tekst jer kolona ima `TEXT` afinitet. U `amount` je tekstualni broj `'42'` pretvorio u realni broj zbog `REAL` afiniteta. Tekst `'abc'` je duži od dva znaka, ali je ipak prihvaćen. Primer radi samo u memoriji i ne menja Chinook baze.
+
+**Rubni slučajevi:** pravila za afinitet primenjuju se redom. `FLOATING POINT` sadrži i `FLOA` i `INT` (na kraju reči `POINT`), ali prvo pravilo za `INT` ima prednost, pa je afinitet `INTEGER`, ne `REAL`. U `STRICT` tabeli `CHAR(2)` i `FLOAT` nisu dozvoljeni nazivi tipova; za strožu proveru koriste se podržane deklaracije poput `TEXT` i `REAL`.
+
+Zvaničan opis: [SQLite — određivanje afiniteta kolone](https://www.sqlite.org/datatype3.html#determination_of_column_affinity).
+
+---
+
+### Pitanje 18 — Gde tačno unosim deklaraciju tipa kolone u SQLite-u?
+
+**Deklaraciju tipa najčešće pišeš u naredbi `CREATE TABLE`, kada definišeš novu tabelu.** Pišeš je odmah iza imena kolone, unutar zagrada:
+
+```sql
+CREATE TABLE demo (
+    id INTEGER PRIMARY KEY,
+    code CHAR(2)
+);
+```
+
+Čitaj redove ovako:
+
+- `CREATE TABLE demo` — napravi tabelu sa imenom `demo`.
+- `id INTEGER PRIMARY KEY` — definiši kolonu `id`; njen deklarisani tip je `INTEGER`, a `PRIMARY KEY` je ograničenje primarnog ključa.
+
+- `code CHAR(2)` — definiši kolonu `code`; njen deklarisani tip je `CHAR(2)`. U običnoj SQLite tabeli ta deklaracija daje koloni `TEXT` afinitet.
+
+**`INTEGER` i `CHAR(2)` nisu vrednosti jednog konkretnog reda.** Oni su deo definicije kolona, odnosno šeme tabele. `CREATE TABLE` u ovom primeru pravi praznu tabelu; podatke dodaješ naknadno.
+
+---
+
+#### Razlika između `CREATE TABLE`, `INSERT` i `SELECT`
+
+| Naredba        | Čemu služi                          | Šta pišem?                                                |
+| -------------- | ----------------------------------- | --------------------------------------------------------- |
+| `CREATE TABLE` | Definiše novu tabelu i njene kolone | Imena kolona, deklarisane tipove i eventualna ograničenja |
+| `INSERT INTO`  | Dodaje redove u postojeću tabelu    | Imena postojećih kolona i vrednosti redova                |
+| `SELECT`       | Čita postojeće podatke ili izraze   | Kolone i izraze koje želim u rezultatu                    |
+
+Na primer:
+
+```sql
+INSERT INTO demo (id, code)
+VALUES (1, 'abc');
+
+SELECT id, code
+FROM demo;
+```
+
+U `INSERT`-u pišemo **vrednosti**, ne ponavljamo deklaraciju `CHAR(2)`. U `SELECT`-u biramo šta želimo da pročitamo; ni tu ne deklarišemo tip postojeće kolone. SQLite već ima deklaraciju u šemi i koristi je pri obradi podataka.
+
+---
+
+#### Bezbedna vežba — sve u memoriji
+
+1. U **Bash terminalu**, ne u SQLite promptu, pokreni:
+
+   ```bash
+   sqlite3 :memory:
+   ```
+
+   Ovo otvara novu praznu bazu u memoriji. Primer neće menjati Chinook ni tvoje radne baze.
+
+2. U otvorenom **SQLite CLI promptu** napravi tabelu i unesi tri reda:
+
+   ```sql
+   CREATE TABLE demo (
+       id INTEGER PRIMARY KEY,
+       code CHAR(2)
+   );
+
+   INSERT INTO demo (id, code)
+   VALUES (1, 'abc'), (2, 42), (3, NULL);
+   ```
+
+3. I dalje u SQLite CLI promptu proveri najpre **deklaraciju**, a zatim **stvarne vrednosti**:
+
+   ```sql
+   PRAGMA table_info(demo);
+
+   SELECT id, quote(code) AS code, typeof(code) AS type
+   FROM demo
+   ORDER BY id;
+   ```
+
+   U izlazu komande `PRAGMA table_info(demo)`, red za `code` prikazuje `CHAR(2)` u koloni `type`. To je deklaracija iz šeme, ne vrednost pojedinačnog reda.
+
+   Drugi upit prikazuje:
+
+   |  id | code    | type   |
+   | --: | ------- | ------ |
+   |   1 | `'abc'` | `text` |
+   |   2 | `'42'`  | `text` |
+   |   3 | `NULL`  | `null` |
+
+   Kod prvog reda `CHAR(2)` u običnoj SQLite tabeli ne ograničava dužinu teksta, pa je `'abc'` prihvaćen. Kod drugog reda `TEXT` afinitet pretvara uneti broj `42` u tekst `'42'`. U trećem redu je stvarna vrednost `NULL`, ne tekst.
+
+4. Kada završiš, unesi `.quit` u SQLite CLI. Zatvaranjem konekcije nestaje ova memorijska baza.
+
+`PRAGMA table_info(...)` je SQL upit za pregled metapodataka; `typeof(...)` je SQL funkcija koja proverava vrednost izraza. Ako koristiš SQLite CLI, i dot-komanda `.schema demo` može prikazati definiciju tabele. Dot-komande pripadaju CLI-ju i ne unose se u Bash prompt.
+
+---
+
+#### Šta ako tabela već postoji?
+
+Kod postojećih Chinook tabela ne moraš ponovo unositi deklaracije: već ih je definisao autor baze i možeš ih pročitati, na primer sa `PRAGMA table_info(tracks);` u read-only konekciji. Ako želiš da promeniš postojeću šemu, to je posebna tema oblasti 03 i zahteva odgovarajuću probnu bazu i pažljivo planiranje. `CREATE TABLE IF NOT EXISTS` ne menja postojeću tabelu da bi odgovarala novoj definiciji.
+
+SQLAlchemy model može opisati kolone u Python-u i pomoći pri generisanju `CREATE TABLE`, ali sam `models.py` ne menja postojeću bazu. Modeli u `sqlalchemy_chinook` paketu mapiraju već postojeću Chinook šemu.
+
+---
+
+### Pitanje 19 — Da li su odgovori o SQLite tipovima u lekciji 08 ispravni?
+
+Odgovori su uglavnom bili tačni, ali su dopunjeni važnim razlikama i izuzecima u [proveri razumevanja lekcije 08](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md#provera-razumevanja):
+
+- Afinitet može uticati na konverziju pri upisu i na poređenja; klasa pripada konkretnoj vrednosti. `INTEGER PRIMARY KEY` ima posebna pravila.
+
+- `STRICT` može prihvatiti vrednost posle konverzije bez gubitka; `ANY` čuva primljenu klasu. Obična kolona može primiti `NULL`, ali kolone primarnog ključa imaju posebna pravila.
+
+- `BOOLEAN` sam ne ograničava vrednosti na `0` i `1`, a `NUMERIC(10,2)` u SQLite-u ne garantuje dve decimale niti tačnu decimalnu aritmetiku.
+
+Primeri konverzija provereni su u memorijskoj bazi; postojeće baze nisu menjane.
 
 ---

@@ -6,6 +6,8 @@ U ovoj lekciji upoznaćeš pet klasa skladištenja koje SQLite koristi za pojedi
 
 Prethodna lekcija: [Prepoznavanje `NULL` vrednosti](07_identifying_null_values.md).
 
+---
+
 ## Pet klasa skladištenja
 
 SQLite koristi pet klasa skladištenja za vrednosti:
@@ -19,6 +21,8 @@ SQLite koristi pet klasa skladištenja za vrednosti:
 | `BLOB`             | Binarni podaci, sačuvani kao bajtovi                  | `X'53514C'`      |
 
 Ove klase opisuju kako je **vrednost** predstavljena u SQLite-u. `INTEGER` i `REAL` su numeričke vrednosti, dok je `TEXT` niz znakova. `BLOB` se koristi kada podatak treba čuvati kao bajtove bez pretvaranja u tekst.
+
+---
 
 ## Provera klase pomoću `typeof()`
 
@@ -64,19 +68,94 @@ LIMIT 1;
 | `Milliseconds` | `INTEGER`       | `integer`       |
 | `UnitPrice`    | `NUMERIC(10,2)` | `real`          |
 
+U ovom primeru vidiš da deklarisani tipovi kolona (`INTEGER`, `NVARCHAR(200)`, `NUMERIC(10,2)`) određuju afinitet kolona, dok `typeof()` vraća stvarnu klasu vrednosti u konkretnom redu. SQLite koristi afinitet da pokuša konverziju unetih vrednosti, ali ne garantuje da će sve vrednosti biti iste klase.
+
 ---
 
 ## Deklarisani tip i afinitet kolone
 
 U običnoj SQLite tabeli, deklarisani tip kolone prvenstveno određuje njen **afinitet** — preporučenu klasu vrednosti i pokušaje konverzije. Afinitet nije isto što i obavezno pravilo da svaka vrednost u toj koloni mora imati jednu jedinu klasu skladištenja.
 
+### Kako različiti DBMS-ovi tumače deklaraciju?
+
+Tip kolone navodi se pri definisanju tabele, na primer `code CHAR(2)` u naredbi `CREATE TABLE`. **Deklaracija je deo šeme; konkretni DBMS određuje koja pravila važe za taj tip.**
+
+```sql
+CREATE TABLE demo (
+    code CHAR(2)
+);
+```
+
+- U običnoj **SQLite** tabeli `CHAR(2)` daje koloni `TEXT` afinitet. Afinitet utiče na pokušaje konverzije, ali ne znači da sve vrednosti kolone moraju biti klase `TEXT`: vrednost može biti i `NULL` ili `BLOB`, ako druga ograničenja to dozvoljavaju. Samo `(2)` ne ograničava dužinu teksta.
+
+- U **PostgreSQL-u**, `CHAR(2)` predstavlja fiksnu dužinu karaktera sa svojim pravilima za dužinu i dopunjavanje razmacima. Ona nisu ista kao SQLite-ov `TEXT` afinitet.
+
+Ne koriste svi DBMS-ovi pojam **afiniteta** na isti način: ovde ga koristimo da objasnimo SQLite. Isti ili sličan naziv deklarisanog tipa zato ne garantuje isto ponašanje u svim bazama; pri prelasku na drugi DBMS proveri njegovu podršku i pravila.
+
+Ukratko: **deklaracija u šemi → pravila konkretnog DBMS-a → provera, konverzija i čuvanje vrednosti**. U SQLite-u razlikuj deklarisani tip i afinitet kolone od klase svake pojedinačne vrednosti.
+
 | Deklaracija kolone sadrži          | Afinitet  | Primer deklaracije                            |
 | ---------------------------------- | --------- | --------------------------------------------- |
 | `INT`                              | `INTEGER` | `INTEGER`, `BIGINT`                           |
 | `CHAR`, `CLOB` ili `TEXT`          | `TEXT`    | `TEXT`, `VARCHAR(50)`                         |
 | `BLOB`, ili nema deklarisanog tipa | `BLOB`    | `BLOB`                                        |
-| `REAL`, `FLOA` ili `DOUB`          | `REAL`    | `REAL`, `DOUBLE`                              |
+| `REAL`, `FLOA` ili `DOUB`          | `REAL`    | `REAL`, `FLOAT`, `DOUBLE`                     |
 | Nijedno od navedenog               | `NUMERIC` | `NUMERIC`, `DECIMAL(10,2)`, `DATE`, `BOOLEAN` |
+
+**`FLOA` nije štamparska greška:** u prvoj koloni tabele navedeni su delovi naziva koje SQLite traži, ne nužno puni nazivi tipova koje treba koristiti. Na primer, deklaracija `FLOAT` sadrži `FLOA`, pa u običnoj tabeli dobija `REAL` afinitet. Isto tako, `VARCHAR(50)` sadrži `CHAR`, pa dobija `TEXT` afinitet.
+
+Pravila se proveravaju redom odozgo nadole i važi prvo koje odgovara. Zato neuobičajena deklaracija `FLOATING POINT` dobija **`INTEGER` afinitet**: `POINT` sadrži `INT`, a pravilo za `INT` ima prednost nad pravilom za `FLOA`. Ovaj primer pokazuje zašto su delovi reči i njihov redosled važni; za uobičajenu deklaraciju koristi `FLOAT` ili `REAL`.
+
+---
+
+### Kako `CHAR` može postojati uz pet klasa skladištenja?
+
+`CHAR(2)` je **deklarisani tip kolone**, a ne dodatna SQLite klasa skladištenja. U običnoj tabeli SQLite u nazivu prepoznaje `CHAR` i dodeljuje koloni `TEXT` afinitet. Zatim za svaku upisanu vrednost, zavisno od vrednosti i afiniteta, određuje njenu klasu skladištenja.
+
+Primer pokreni u novoj memorijskoj bazi (`sqlite3 :memory:`); ne menja Chinook niti bilo koju drugu postojeću bazu:
+
+```sql
+CREATE TABLE demo (
+    id INTEGER PRIMARY KEY,
+    code CHAR(2),
+    amount FLOAT
+);
+
+INSERT INTO demo VALUES
+    (1, 'abc', '42'),
+    (2, 42, NULL),
+    (3, NULL, 'n/a'),
+    (4, X'41', 2.5);
+
+PRAGMA table_info(demo);
+
+SELECT
+    id,
+    quote(code) AS code,
+    typeof(code) AS code_type,
+    quote(amount) AS amount,
+    typeof(amount) AS amount_type
+FROM demo
+ORDER BY id;
+```
+
+`PRAGMA table_info(demo)` u koloni `type` pokazuje deklaracije `CHAR(2)` i `FLOAT`. Drugi upit pokazuje vrednosti i njihove stvarne klase:
+
+|  id | code    | code_type | amount  | amount_type |
+| --: | ------- | --------- | ------- | ----------- |
+|   1 | `'abc'` | `text`    | `42.0`  | `real`      |
+|   2 | `'42'`  | `text`    | `NULL`  | `null`      |
+|   3 | `NULL`  | `null`    | `'n/a'` | `text`      |
+|   4 | `X'41'` | `blob`    | `2.5`   | `real`      |
+
+- `code CHAR(2)` ima `TEXT` afinitet: broj `42` upisan u drugom redu pretvoren je u tekst `'42'`.
+- SQLite u običnoj tabeli ne nameće dužinu `(2)`, pa prihvata i `'abc'`. To ne znači da drugi DBMS-ovi isto tumače `CHAR(2)`.
+
+- Ista `code` kolona može sadržati `NULL` ili `BLOB`: afinitet ne znači da sve vrednosti moraju biti `TEXT`. Posebna ograničenja poput `NOT NULL` mogu dodatno ograničiti vrednosti.
+
+- `amount FLOAT` ima `REAL` afinitet: tekstualni broj `'42'` pretvara se u `42.0`. Ne-numerički tekst `'n/a'` ostaje `TEXT` u običnoj tabeli.
+
+`quote()` olakšava razlikovanje teksta, `NULL` i BLOB vrednosti u prikazu; `typeof()` pokazuje klasu vrednosti, ne deklaraciju kolone. U `STRICT` tabeli dozvoljene deklaracije su ograničene i `CHAR(2)` i `FLOAT` nisu među njima — više o tome nalazi se u odeljku o `STRICT` tabelama.
 
 Afinitet može da konvertuje vrednost ako je to moguće. Na primer, tekstualni zapis `'42'` u koloni sa `INTEGER` afinitetom može biti sačuvan kao broj `42`; vrednost koja ne može da se protumači kao broj može ostati `TEXT`.
 
@@ -146,7 +225,9 @@ FROM strict_demo;
 
 Vrednost `42.0` može bez gubitka podataka da se pretvori u ceo broj `42`, pa je upis dozvoljen i `typeof(value)` vraća `integer`. Nekompatibilan tekst kao `'not a number'` bio bi odbijen za ovu kolonu.
 
-`STRICT` reguliše dozvoljene tipove, ali sam po sebi ne dodaje `NOT NULL`, `UNIQUE` ni `CHECK` ograničenja. Kolona `value INTEGER` i dalje može da primi `NULL`; obaveznost se navodi posebno kao `value INTEGER NOT NULL`. Konverzija u `INTEGER` mora biti bez gubitka: `42.0` može postati `42`, dok `42.5` ne može i biće odbijeno.
+`STRICT` reguliše dozvoljene tipove, ali običnoj koloni poput `value INTEGER` ne dodaje automatski `NOT NULL`, `UNIQUE` ni `CHECK` ograničenja. Takva kolona i dalje može da primi `NULL`; obaveznost se navodi posebno kao `value INTEGER NOT NULL`. Konverzija u `INTEGER` mora biti bez gubitka: `42.0` može postati `42`, dok `42.5` ne može i biće odbijeno.
+
+Važan izuzetak: kolone koje čine `PRIMARY KEY` u `STRICT` tabeli implicitno su `NOT NULL`. Ipak, ako se u posebnu kolonu `INTEGER PRIMARY KEY` unese `NULL`, SQLite automatski dodeljuje jedinstvenu celobrojnu vrednost umesto da sačuva `NULL`.
 
 U `STRICT` tabelama mogu se deklarisati tipovi `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB` i `ANY`. Tipovi poput `VARCHAR(50)`, `BOOLEAN` i `DATE` nisu dozvoljeni kao deklaracije kolona u `STRICT` tabeli. `ANY` dozvoljava bilo koju klasu skladištenja bez uobičajenih konverzija afiniteta.
 
@@ -156,7 +237,7 @@ Proveri verziju SQLite-a pre nego što koristiš ovu funkciju u projektu:
 SELECT sqlite_version();
 ```
 
-Verzija SQLite-a u ovom kursnom okruženju je 3.45.1, pa podržava `STRICT` tabele.
+Verzija može da se razlikuje između SQLite CLI-ja, Python-a i drugih alata, pa je proveri u alatu u kojem izvršavaš upite.
 
 ---
 
@@ -204,6 +285,7 @@ Važno je razlikovati tri stvari:
 
 1. **Python anotaciju** — koji tip vrednosti aplikacija očekuje za atribut.
 2. **SQLAlchemy tip i mapiranje** — kako se atribut povezuje sa kolonom i koji SQL tip SQLAlchemy koristi za određeni DBMS.
+
 3. **Deklaraciju kolone u bazi** — tip i ograničenja zapisana u `CREATE TABLE`, koja zatim tumači konkretan DBMS.
 
 Primer:
@@ -228,8 +310,11 @@ class Example(Base):
 ```
 
 - `Mapped[int]` i `Mapped[Decimal]` označavaju ORM mapirane atribute i navode tip Python vrednosti koja se očekuje pri radu sa objektom. `Mapped` je SQLAlchemy anotacija; `int` i `Decimal` su Python tipovi.
+
 - `mapped_column(Integer)` i `mapped_column(Numeric(10, 2))` navode SQLAlchemy tipove kolona. SQLAlchemy koristi njih i deklarativno mapiranje da sastavi metapodatke i, kada se šema pravi ili menja, da generiše DDL za izabrani DBMS.
+
 - Ako SQLAlchemy tip izostaviš, SQLAlchemy 2 može često da ga izvede iz `Mapped` anotacije. Eksplicitno navođenje tipa je dozvoljeno i može učiniti nameru jasnijom.
+
 - `NOT NULL`, primarni ključ i druge osobine kolone predstavljaju dodatna pravila šeme. U primeru je `price` po podrazumevanom ponašanju obavezan zato što je anotacija `Mapped[Decimal]` ne-opciona; `Mapped[Decimal | None]` obično signalizira opcionalnu vrednost, osim ako je `nullable` izričito podešen drugačije.
 
 U [FastAPI modelu aplikacije](../../../app/models.py) ista ideja se vidi u `Item`: `Mapped[int]` i `Mapped[str]` su tipovi mapiranih atributa, dok `Integer`, `String(120)`, `String(500)` i `nullable` određuju SQLAlchemy mapiranje i osobine kolona. Leva strana zato nije „Python tip koji ORM automatski pretvara u tip baze“ u potpunosti: SQLAlchemy koristi anotaciju kao tipsku informaciju i ponekad kao osnovu za zaključivanje, a SQLAlchemy SQL tip i DBMS dijalekt određuju DDL i prenos vrednosti.
@@ -247,9 +332,13 @@ Za ovu lekciju je najvažnije razumeti SQLite-ovih pet klasa skladištenja, afin
 ## Česte greške
 
 - **Mešaš deklaraciju kolone sa stvarnom klasom vrednosti:** upotrebi `typeof()` da proveriš sačuvanu vrednost.
+
 - **Pretpostaviš da `INTEGER` u običnoj tabeli odbacuje sav tekst:** SQLite može sačuvati tekst koji se ne može pretvoriti u broj.
+
 - **Tražiš poseban `BOOLEAN`, `DATE` ili `DATETIME` storage class:** SQLite ima pet klasa skladištenja; ove deklaracije utiču na afinitet.
+
 - **Smatraš da je `NUMERIC(10,2)` garancija tačne decimalne aritmetike:** u SQLite-u se vrednost može sačuvati kao `REAL`.
+
 - **Mešaš `TEXT` i `BLOB`:** tekst su znakovi, a BLOB su bajtovi.
 - **Misliš da `typeof()` pokazuje deklaraciju kolone:** pokazuje klasu vrednosti u tom izrazu ili redu.
 
@@ -257,15 +346,69 @@ Za ovu lekciju je najvažnije razumeti SQLite-ovih pet klasa skladištenja, afin
 
 ## Provera razumevanja
 
-1. Koje su pet klasa skladištenja u SQLite-u?
-2. Šta vraća `typeof()`?
-3. Koja je razlika između deklarisanog tipa i afiniteta kolone?
-4. Može li obična kolona deklarisana kao `INTEGER` da sadrži vrednost klase `TEXT`?
-5. Šta `STRICT` tabela proverava?
-6. Kako se u SQLite-u obično predstavljaju boolean vrednosti?
-7. Koje su tri uobičajene predstave datuma i vremena u SQLite-u?
-8. Zašto `NUMERIC(10,2)` ne treba automatski smatrati garancijom tačnih novčanih proračuna?
-9. Da li `STRICT` automatski znači `NOT NULL` i zašto `42.0` može u `INTEGER`, a `42.5` ne može?
+**1. Koje su pet klasa skladištenja u SQLite-u?**
+
+- `NULL` — nedostajuća ili nepoznata vrednost;
+- `INTEGER` — ceo broj;
+- `REAL` — približan broj sa pokretnim zarezom;
+- `TEXT` — tekstualni niz;
+- `BLOB` — binarni podaci.
+
+Klasa opisuje **pojedinačnu vrednost**, a ne samu deklaraciju kolone. Deklarisani tip ipak nije nebitan: afinitet može da konvertuje vrednost pri upisu, a ograničenja i `STRICT` mogu uticati na to šta je dozvoljeno.
+
+**2. Šta vraća `typeof()`?**
+
+- `typeof()` vraća tekst `null`, `integer`, `real`, `text` ili `blob`: klasu rezultata izraza, odnosno vrednosti kolone u konkretnom redu. Na primer, `typeof('42')` je `text`, a `typeof(42)` je `integer`.
+
+- Ne vraća deklaraciju kolone. Nju možeš pogledati pomoću `PRAGMA table_info(naziv_tabele)`.
+
+**3. Koja je razlika između deklarisanog tipa i afiniteta kolone?**
+
+- **Deklarisani tip** je naziv koji je autor šeme naveo u `CREATE TABLE`, na primer `VARCHAR(50)`.
+- **Afinitet** je SQLite-ovo pravilo izvedeno iz deklaracije; za `VARCHAR(50)` to je `TEXT`. On utiče na pokušaje konverzije pri upisu, a može uticati i na poređenja.
+
+- **Klasa vrednosti** je ono što `typeof()` pokazuje za konkretnu vrednost: na primer, broj `42` upisan u takvu kolonu obično postaje tekst `'42'`, ali `NULL` i `BLOB` mogu ostati svoje klase ako ograničenja to dozvoljavaju.
+
+**4. Može li obična kolona deklarisana kao `INTEGER` da sadrži vrednost klase `TEXT`?**
+
+- Da, u običnoj koloni bez ograničenja koja to zabranjuju: `'42'` se obično pretvara u `INTEGER`, a `'not a number'` ostaje `TEXT`. Ako se broj može predstaviti samo sa razlomljenim delom, kao `42.5`, može ostati `REAL`.
+
+- **Izuzetak:** posebna kolona `INTEGER PRIMARY KEY`, koja je alias za `rowid`, mora sadržati celobrojni ključ; nije isto što i obična kolona `INTEGER`.
+
+**5. Šta `STRICT` tabela proverava?**
+
+- Kod kolone koja nije `ANY`, SQLite pokušava konverziju u deklarisani tip. Ako nenulta vrednost ne može da se konvertuje bez gubitka, upis se odbija greškom; `NULL` je dozvoljen ako ga ograničenja ne zabranjuju.
+
+- U `STRICT` tabeli svaka kolona mora imati jedan od dozvoljenih tipova: `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB` ili `ANY`. Kolona `ANY` čuva bilo koju klasu bez ove konverzije, uz primenu ostalih ograničenja.
+
+**6. Kako se u SQLite-u obično predstavljaju boolean vrednosti?**
+
+- Obično kao celobrojni `0` za `FALSE` i `1` za `TRUE`, jer SQLite nema posebnu **klasu skladištenja** za boolean. `TRUE` i `FALSE` obično su alternativni zapisi za `1` i `0`.
+
+- U običnoj tabeli deklaracija `BOOLEAN` daje `NUMERIC` afinitet, ali sama ne ograničava vrednosti na `0` i `1`. Za to možeš dodati `CHECK (kolona IN (0, 1))`; ako ni `NULL` nije dozvoljen, dodaj i `NOT NULL`.
+
+**7. Koje su tri uobičajene predstave datuma i vremena u SQLite-u?**
+
+- U SQLite-u se datumi i vremena obično predstavljaju na tri načina:
+  1. `TEXT`: na primer `'2025-03-08 14:30:00'`.
+  2. `INTEGER`: Unix vreme kao broj sekundi od `1970-01-01 00:00:00 UTC`.
+  3. `REAL`: Julian day broj — broj dana od referentnog početka Julian day sistema; razlomljeni deo predstavlja deo dana.
+
+To su uobičajene konvencije, ne posebne SQLite klase za datum i vreme. Aplikacija može koristiti i drugu preciznost ili jedinicu, ali je treba jasno dokumentovati i uzeti u obzir pri korišćenju SQLite funkcija za datum.
+
+**8. Zašto `NUMERIC(10,2)` ne treba automatski smatrati garancijom tačnih novčanih proračuna?**
+
+- U običnoj SQLite tabeli `NUMERIC(10,2)` daje `NUMERIC` afinitet, ali ne nameće ukupno deset cifara niti dve decimale. Vrednost može biti sačuvana kao `INTEGER`, `REAL` ili, u zavisnosti od ulaza i ograničenja, druga klasa — nije svaka vrednost automatski `REAL`.
+
+- `REAL` koristi binarni pokretni zarez, koji ne može tačno predstaviti sve decimalne iznose; zato može doći do odstupanja u računanju. Jedna mogućnost je čuvanje iznosa u najmanjim jedinicama, na primer `199` centi za 1,99, uz pažnju na valutu, zaokruživanje i opseg celih brojeva. Druga je pažljivo osmišljen decimalni pristup; sama deklaracija `NUMERIC(10,2)` ga ne garantuje.
+
+**9. Da li `STRICT` automatski znači `NOT NULL` i zašto `42.0` može u `INTEGER`, a `42.5` ne može?**
+
+- Obična kolona `value INTEGER` u `STRICT` tabeli može da primi `NULL` ako nema `NOT NULL` ili drugo ograničenje koje to sprečava. Izuzetak za kolone primarnog ključa objašnjen je u odeljku o `STRICT` tabelama.
+
+- `42.0` može bez gubitka postati ceo broj `42` i biće prihvaćen. `42.5` ne može postati ceo broj bez gubitka razlomljenog dela, pa će upis biti odbijen.
+
+Za dodatnu proveru pogledaj zvaničnu dokumentaciju: [SQLite tipovi i afinitet](https://www.sqlite.org/datatype3.html) i [STRICT tabele](https://www.sqlite.org/stricttables.html).
 
 ---
 

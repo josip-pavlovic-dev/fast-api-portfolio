@@ -2,6 +2,10 @@
 
 Ne moraš **duboko da učiš SQLite interne detalje** ako ti je cilj da kasnije radiš sa MySQL-om i PostgreSQL-om. Važno je da kroz SQLite dobro savladaš temelje relacionih baza i SQL — to znanje se prenosi.
 
+SQLite je odličan alat za učenje osnovnih principa relacionih baza i SQL-a jer je lagan, jednostavan za instalaciju i ne zahteva server. Kroz rad sa SQLite-om možeš savladati ključne koncepte koji se primenjuju i na druge baze, dok ćeš specifične detalje svake baze učiti kada budeš prelazio na njih.
+
+---
+
 ## Osnovni koncepti i veštine koje treba savladati
 
 U ovom delu se fokusiramo na ono što je ključno za razumevanje i praktičan rad sa SQLite-om, a što se lako prenosi na druge relacionе baze. Ne ulazimo u detalje implementacije SQLite-a, već u osnovne koncepte i veštine koje će ti biti potrebne u svakodnevnom radu sa SQL-om i bazama podataka.
@@ -39,3 +43,5 @@ Kada pređeš na `MySQL` i `PostgreSQL`, ponovo ćeš učiti njihove razlike: `t
 `SQLAlchemy` pomaže u radu sa modelima, ali **ne uklanja sve razlike između baza** — aplikaciju i upite treba testirati i na bazi koju ćeš stvarno koristiti.
 
 Moj predlog: **Završi `SQLite osnove` i napravi mali `FastAPI projekat` koji pokriva `CRUD`, `relacije` i `transakcije`. Zatim prebaci taj projekat na `PostgreSQL`, pa po potrebi uči `MySQL`. Tako ćeš lakše uočiti šta je opšti SQL, a šta specifičnost jednog sistema.**
+
+---
