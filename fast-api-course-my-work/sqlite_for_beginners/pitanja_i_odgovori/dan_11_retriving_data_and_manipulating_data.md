@@ -459,7 +459,7 @@ FROM vrednosti;
 
 Izlaz na prethodni upit je:
 
-```sql
+```text
 | svi_redovi | vrednosti_koje_nisu_null | razlicite_vrednosti_koje_nisu_null | broj_null_vrednosti |
 | ---------: | -----------------------: | ---------------------------------: | ------------------: |
 |          5 |                        3 |                                  2 |                   2 |
@@ -468,6 +468,7 @@ Izlaz na prethodni upit je:
 - `COUNT(*)` daje **5**: broji svih pet redova, uključujući oba reda sa `NULL`.
 - `COUNT(v)` daje **3**: broji dve nule i jedan prazan tekst. Ni `0` ni `''` nisu `NULL`.
 - `COUNT(DISTINCT v)` daje **2**: različite vrednosti koje nisu `NULL` su `0` i `''`; ponovljena nula se broji jednom.
+
 - `COUNT(*) - COUNT(v)` daje **2**: razlika je broj redova u kojima je `v` jednak `NULL`.
 
 Za poređenje, sledeći upit vraća **tri reda**: jedan `NULL`, jednu nulu i jedan prazan tekst. Njihov redosled nije garantovan bez `ORDER BY`.
@@ -512,12 +513,14 @@ FROM (
 ORDER BY city;
 ```
 
-| prikaz | tip |
-| --- | --- |
-| `NULL` | `null` |
-| `''` | `text` |
+```text
+|  prikaz   | tip    |
+|  -------  |   ---  |
+|   `NULL`  | `null` |
+|    `''`   | `text` |
 | `'PARIS'` | `text` |
 | `'Paris'` | `text` |
+```
 
 `quote()` prikazuje `NULL` i tekst u obliku koji ih u ovom primeru jasno razlikuje; `typeof()` potvrđuje SQLite klasu vrednosti. `DISTINCT` se ovde primenjuje na izvornu vrednost u podupitu, pre formatiranja prikaza. Upit koristi samo vrednosti u `WITH` izrazu i ne menja bazu.
 
@@ -567,11 +570,81 @@ ORDER BY customers.city COLLATE "NOCASE";
 
 Provera sa SQLAlchemy 2.0 i privremenom SQLite bazom, sa `BINARY` kolonom i vrednostima `Paris`, `PARIS`, `NULL` i `''`, pokazala je:
 
-| Oblik | Rezultat |
-| --- | --- |
-| `NOCASE` samo u `ORDER BY` | `NULL`, `''`, `Paris`, `PARIS` — četiri reda |
+| Oblik                              | Rezultat                                          |
+| ---------------------------------- | ------------------------------------------------- |
+| `NOCASE` samo u `ORDER BY`         | `NULL`, `''`, `Paris`, `PARIS` — četiri reda      |
 | `NOCASE` u `SELECT`-u i `ORDER BY` | `NULL`, `''`, jedna od varijanti grada — tri reda |
 
 Prikazana varijanta grada može biti `Paris` ili `PARIS`; ne treba se oslanjati na određeni zapis kao predstavnika grupe. `NULL` i `''` ostaju različiti. Ugrađeni SQLite `NOCASE` pokriva ASCII velika i mala slova, ne potpuno Unicode poređenje. I drugi DBMS-ovi mogu imati drugačija imena i pravila kolacija.
+
+---
+
+### Pitanje 16 — Ko deklariše tip kolone i kako se to povezuje sa Python i SQLAlchemy tipovima?
+
+U pravu si da deklarisani tip kolone predstavlja **tip naveden u definiciji šeme**, na primer u `CREATE TABLE`. Ali nije samo komentar ili preporuka: značenje i jačina pravila zavise od DBMS-a. U SQLite običnim tabelama deklarisani tip prvenstveno određuje afinitet i konverzije, dok strože tipizirani DBMS-ovi, poput PostgreSQL-a, proveravaju vrednosti prema tipu kolone strože.
+
+Deklaraciju napravi autor šeme, na jedan od dva česta načina:
+
+1. Napiše je direktno u SQL-u, na primer `CREATE TABLE items (name VARCHAR(120) NOT NULL)`.
+2. Opiše model u SQLAlchemy-ju, a zatim zatraži od SQLAlchemy-ja da generiše DDL ili primeni migraciju.
+
+Model aplikacije nije sam SQL naredba. SQLAlchemy-jev ORM povezuje Python atribute sa kolonama; SQLAlchemy tipovi i dijalekt baze prevode tu mapu u SQL za odabrani DBMS.
+
+#### Kako čitati `app/models.py`
+
+U trenutnom [modelu `Item`](../../../app/models.py) imamo, između ostalog:
+
+```python
+id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+name: Mapped[str] = mapped_column(String(120), nullable=False)
+description: Mapped[str | None] = mapped_column(String(500), nullable=True)
+```
+
+- `Mapped[...]` je SQLAlchemy ORM anotacija koja označava mapirani atribut. Tip unutar nje (`int`, `str` ili `str | None`) je Python tip koji opisuje vrednosti atributa, a Pylance/mypy mogu ga koristiti za statičku proveru. Python anotacija sama po sebi ne prisiljava Python da proverava svaku dodeljenu vrednost u runtime-u.
+- `Integer` i `String(120)` su SQLAlchemy tipovi kolona. Oni opisuju nameravani tip baze i pomažu SQLAlchemy-ju da generiše DDL i da obrađuje vrednosti za odgovarajući dijalekt. Ako izričiti SQLAlchemy tip izostane, SQLAlchemy može često da ga zaključi iz `Mapped[int]` ili `Mapped[str]`.
+- `mapped_column(...)` gradi SQLAlchemy metapodatke kolone; nije izvršavanje SQL-a u tom trenutku.
+- `primary_key=True` i `nullable=False` opisuju ograničenja/pravila šeme. U SQLAlchemy 2, `Mapped[str]` bez `| None` obično podrazumeva `NOT NULL`, dok `Mapped[str | None]` obično podrazumeva da je `NULL` dozvoljen. Eksplicitni `nullable=` može definisati to ponašanje direktno.
+
+Za ovaj konkretan model SQLAlchemy je kompajlirao sledeći oblik SQLite DDL-a:
+
+```sql
+CREATE TABLE items (
+    id INTEGER NOT NULL,
+    name VARCHAR(120) NOT NULL,
+    description VARCHAR(500),
+    PRIMARY KEY (id)
+);
+```
+
+Za PostgreSQL isti model je kompajliran kao `id SERIAL NOT NULL`, `name VARCHAR(120) NOT NULL` i `description VARCHAR(500)`. To pokazuje da SQLAlchemy dijalekt može da prilagodi izlazni SQL bazi koja se koristi. To **ne** znači da ponašanje tipova u svim bazama postaje identično.
+
+#### Šta se dešava u SQLite-u posle generisanja šeme?
+
+Kada se DDL izvrši, SQLite sačuva definiciju kolona u šemi. U običnoj SQLite tabeli, deklaracija `VARCHAR(120)` daje `TEXT` afinitet. Broj `120` sam po sebi ne ograničava dužinu teksta u SQLite-u. Pri upisu SQLite primenjuje afinitet i može konvertovati vrednost ako je to moguće, ali obična tabela i dalje može prihvatiti vrednost druge storage klase kada konverzija nije moguća. `typeof(kolona)` pokazuje klasu stvarne vrednosti, a `PRAGMA table_info(tabela)` prikazuje deklarisani tip.
+
+Pojednostavljen tok je:
+
+```text
+Python objekat i njegovi atributi
+    -> SQLAlchemy ORM mapiranje i SQLAlchemy tipovi
+    -> SQLAlchemy dijalekt sastavlja SQL i prilagođava tipove
+    -> DBAPI drajver prosleđuje SQL i vrednosti bazi
+    -> DBMS primenjuje pravila svoje šeme i čuva/proverava vrednosti
+    -> rezultati se mapiraju nazad na Python objekte/vrednosti
+```
+
+ORM mapira Python objekte na redove i atribute na kolone; nije samo prevodilac anotacija. Ni model ne menja automatski postojeću bazu: `Base.metadata.create_all()` može napraviti tabele koje nedostaju, ali ne usklađuje postojeće tabele sa svakom izmenom modela. Za promene postojeće šeme koriste se migracije. Takođe, Python tipovi ne zamenjuju validaciju ulaza u FastAPI/Pydantic sloju niti ograničenja baze.
+
+#### Koliko detaljno treba da naučim SQLite tipove?
+
+Za sada je dovoljno da sigurno razumeš:
+
+1. Pet SQLite storage klasa: `NULL`, `INTEGER`, `REAL`, `TEXT` i `BLOB`.
+2. Deklarisani tip je deo šeme; SQLite iz njegovog naziva određuje afinitet kolone.
+3. Afinitet može konvertovati upisanu vrednost, ali obična tabela nije strogo tipizirana i stvarnu vrednost možeš proveriti sa `typeof()`.
+4. `STRICT` tabela pooštrava proveru tipova, ali sama ne dodaje `NOT NULL`, `UNIQUE` ili druga ograničenja.
+5. Praktične posledice za `BOOLEAN`, datume i decimalni novac, naročito zašto naziv `DATE` ili `NUMERIC(10,2)` sam po sebi ne garantuje namenski tip ili preciznu decimalnu aritmetiku.
+
+Ne moraš napamet pamtiti sve SQLite interne detalje niti svaki naziv koji utiče na afinitet. Važno je da umeš da proveriš deklaraciju, da utvrdiš šta je stvarno sačuvano i da prepoznaš kada SQLite ponašanje nije prenosivo. Kada pređeš na PostgreSQL ili MySQL, proučićemo tipove, provere, datume, numeričku preciznost i migracije za baš taj DBMS. SQLAlchemy ujednačava deo API-ja, ali ne uklanja razlike u pravilima baza.
 
 ---

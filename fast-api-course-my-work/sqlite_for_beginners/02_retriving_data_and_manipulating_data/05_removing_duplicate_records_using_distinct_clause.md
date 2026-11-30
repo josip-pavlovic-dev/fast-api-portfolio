@@ -6,6 +6,8 @@ U ovoj lekciji naučićeš kako `DISTINCT` uklanja ponovljene redove iz rezultat
 
 Prethodna lekcija: [Sortiranje rezultata pomoću `ORDER BY`](04_sorting_data_using_order_by_clause.md).
 
+---
+
 ## Zašto koristiti `DISTINCT`
 
 Kada izabereš jednu kolonu iz tabele, ista vrednost može da se pojavi u mnogo redova. U Chinook tabeli `customers` postoji 59 kupaca, a neki od njih žive u istom gradu. Ako želiš spisak gradova, ponovljeni nazivi gradova obično nisu potrebni.
@@ -42,6 +44,8 @@ ORDER BY City;
 ```
 
 `DISTINCT` uklanja ponavljanja, a `ORDER BY` određuje redosled prikaza. Bez `ORDER BY` ne treba se oslanjati na redosled rezultata.
+
+---
 
 ## Šta se smatra ponovljenim redom
 

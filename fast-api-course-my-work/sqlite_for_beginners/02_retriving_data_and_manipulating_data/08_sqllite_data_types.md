@@ -64,6 +64,8 @@ LIMIT 1;
 | `Milliseconds` | `INTEGER`       | `integer`       |
 | `UnitPrice`    | `NUMERIC(10,2)` | `real`          |
 
+---
+
 ## Deklarisani tip i afinitet kolone
 
 U običnoj SQLite tabeli, deklarisani tip kolone prvenstveno određuje njen **afinitet** — preporučenu klasu vrednosti i pokušaje konverzije. Afinitet nije isto što i obavezno pravilo da svaka vrednost u toj koloni mora imati jednu jedinu klasu skladištenja.
@@ -123,6 +125,8 @@ FROM flexible_integer;
 
 U običnoj tabeli ovaj primer vraća tekstualnu vrednost `not a number`, čiji je `typeof()` rezultat `text`. Zato deklaracija `INTEGER` sama po sebi ne garantuje da su svi sačuvani podaci celi brojevi.
 
+---
+
 ## Strože proveravanje pomoću `STRICT` tabela
 
 SQLite podržava `STRICT` tabele od verzije 3.37.0. One proveravaju tipove prilikom upisa i odbijaju vrednosti koje ne mogu bezbedno da se konvertuju u deklarisani tip.
@@ -154,6 +158,8 @@ SELECT sqlite_version();
 
 Verzija SQLite-a u ovom kursnom okruženju je 3.45.1, pa podržava `STRICT` tabele.
 
+---
+
 ## Boolean vrednosti
 
 SQLite nema posebnu `BOOLEAN` klasu skladištenja. Logičke vrednosti se obično predstavljaju celim brojevima `0` i `1`. SQLite prihvata i reči `TRUE` i `FALSE` kao zamene za `1` i `0`:
@@ -165,6 +171,8 @@ SELECT TRUE, typeof(TRUE), FALSE, typeof(FALSE);
 `typeof(TRUE)` vraća `integer`. Kolona deklarisana kao `BOOLEAN` ima `NUMERIC` afinitet u običnoj SQLite tabeli; sama deklaracija ne stvara strogo ograničen boolean tip.
 
 SQLite prepoznaje `TRUE` i `FALSE` kao takve zamene počevši od verzije 3.23.0. U starijim verzijama te reči mogu biti protumačene kao nazivi kolona ili drugih identifikatora.
+
+---
 
 ## Datum i vreme
 
@@ -180,15 +188,25 @@ SQLite ima funkcije za čitanje i obradu uobičajenih formata datuma i vremena. 
 
 Slično tome, deklaracija `DATE` nema poseban efekat kao namenski datum tip u strogo tipiziranoj bazi: u običnoj tabeli dobija `NUMERIC` afinitet, a stvarna vrednost i dalje ima jednu od pet klasa skladištenja.
 
+---
+
 ## Brojevi sa decimalama i novčani iznosi
 
 `REAL` koristi binarnu reprezentaciju brojeva sa pokretnim zarezom, pa neke decimalne vrednosti ne mogu biti predstavljene potpuno tačno. Deklaracija `DECIMAL(10,2)` u običnoj SQLite tabeli daje `NUMERIC` afinitet, ali ne stvara rigidnu, fiksno-decimalnu klasu.
 
 Chinook tabela `tracks` deklariše `UnitPrice` kao `NUMERIC(10,2)`, ali `typeof(UnitPrice)` u postojećim redovima vraća `real`. Za novčane proračune koji zahtevaju tačnost nemoj pretpostaviti da sama deklaracija `NUMERIC(10,2)` rešava sve probleme preciznosti. Razmotri čuvanje najmanjih novčanih jedinica kao celih brojeva, na primer centi, ili pažljivo izaberi decimalni pristup.
 
+---
+
 ## Veza sa SQLAlchemy 2.0
 
-SQLAlchemy modeli deklarišu nameravane tipove i pretvaraju vrednosti između Pythona i baze. Model sa `Integer` i `Numeric` atributima može izgledati ovako:
+Važno je razlikovati tri stvari:
+
+1. **Python anotaciju** — koji tip vrednosti aplikacija očekuje za atribut.
+2. **SQLAlchemy tip i mapiranje** — kako se atribut povezuje sa kolonom i koji SQL tip SQLAlchemy koristi za određeni DBMS.
+3. **Deklaraciju kolone u bazi** — tip i ograničenja zapisana u `CREATE TABLE`, koja zatim tumači konkretan DBMS.
+
+Primer:
 
 ```python
 from decimal import Decimal
@@ -209,7 +227,22 @@ class Example(Base):
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
 ```
 
-Ove anotacije i SQLAlchemy tipovi opisuju očekivani oblik podataka u aplikaciji. Kada se koristi SQLite, i dalje treba razumeti afinitet kolone, stvarnu klasu skladištenja i razliku između obične i `STRICT` tabele. ORM tip sam po sebi ne pretvara običnu SQLite tabelu u `STRICT` tabelu.
+- `Mapped[int]` i `Mapped[Decimal]` označavaju ORM mapirane atribute i navode tip Python vrednosti koja se očekuje pri radu sa objektom. `Mapped` je SQLAlchemy anotacija; `int` i `Decimal` su Python tipovi.
+- `mapped_column(Integer)` i `mapped_column(Numeric(10, 2))` navode SQLAlchemy tipove kolona. SQLAlchemy koristi njih i deklarativno mapiranje da sastavi metapodatke i, kada se šema pravi ili menja, da generiše DDL za izabrani DBMS.
+- Ako SQLAlchemy tip izostaviš, SQLAlchemy 2 može često da ga izvede iz `Mapped` anotacije. Eksplicitno navođenje tipa je dozvoljeno i može učiniti nameru jasnijom.
+- `NOT NULL`, primarni ključ i druge osobine kolone predstavljaju dodatna pravila šeme. U primeru je `price` po podrazumevanom ponašanju obavezan zato što je anotacija `Mapped[Decimal]` ne-opciona; `Mapped[Decimal | None]` obično signalizira opcionalnu vrednost, osim ako je `nullable` izričito podešen drugačije.
+
+U [FastAPI modelu aplikacije](../../../app/models.py) ista ideja se vidi u `Item`: `Mapped[int]` i `Mapped[str]` su tipovi mapiranih atributa, dok `Integer`, `String(120)`, `String(500)` i `nullable` određuju SQLAlchemy mapiranje i osobine kolona. Leva strana zato nije „Python tip koji ORM automatski pretvara u tip baze“ u potpunosti: SQLAlchemy koristi anotaciju kao tipsku informaciju i ponekad kao osnovu za zaključivanje, a SQLAlchemy SQL tip i DBMS dijalekt određuju DDL i prenos vrednosti.
+
+Kada se model prevede u SQL, **SQLAlchemy dijalekt** prilagođava tipove ciljnoj bazi. Na primer, `String(120)` se u ovom modelu kompajlira kao `VARCHAR(120)` i za SQLite i za PostgreSQL, dok se `Integer` sa primarnim ključem u primeru `Item` prikazuje kao `INTEGER` u SQLite DDL-u, a kao `SERIAL` u PostgreSQL DDL-u. Zatim SQLite ili PostgreSQL primenjuje svoja pravila na tu deklaraciju. Isti SQLAlchemy tip zato ne znači da svi DBMS-ovi imaju identično ponašanje, ograničenja ili fizičko čuvanje vrednosti.
+
+U SQLite običnoj tabeli `VARCHAR(120)` i dalje daje `TEXT` afinitet; sama dužina `(120)` ne ograničava tekst na 120 znakova. Slično, SQLite `INTEGER` afinitet nije strogo pravilo da svaka vrednost u običnoj tabeli mora biti integer. PostgreSQL, nasuprot tome, proverava vrednosti prema deklarisanom tipu kolone strože. To je razlog da razlikujemo SQLAlchemy tip, SQL deklaraciju kolone, afinitet SQLite-a i stvarnu SQLite klasu vrednosti.
+
+ORM mapiranje takođe nije automatska migracija postojeće baze. SQLAlchemy može koristiti mapu objekat–tabela za upite i upise. DDL nastaje kada se eksplicitno kreira šema (na primer `Base.metadata.create_all()` za tabele koje ne postoje) ili kada se primeni migracija. Promena modela sama po sebi ne menja postojeću tabelu; za promenu postojeće šeme koristi se migracija. Python anotacija je prvenstveno tipska informacija i sama po sebi nije runtime validacija svake dodeljene vrednosti. Validacija API ulaza i ograničenja baze rešavaju druge delove tog problema.
+
+Za ovu lekciju je najvažnije razumeti SQLite-ovih pet klasa skladištenja, afinitet i konverzije, `typeof()`, kao i šta `STRICT` menja. Nije potrebno napamet učiti svako ime deklarisanog tipa niti interne detalje SQLite-a. Kasnije, pri radu sa PostgreSQL-om ili MySQL-om, naučićemo tipove, pravila provere i razlike koje važe za taj konkretan DBMS.
+
+---
 
 ## Česte greške
 
@@ -219,6 +252,8 @@ Ove anotacije i SQLAlchemy tipovi opisuju očekivani oblik podataka u aplikaciji
 - **Smatraš da je `NUMERIC(10,2)` garancija tačne decimalne aritmetike:** u SQLite-u se vrednost može sačuvati kao `REAL`.
 - **Mešaš `TEXT` i `BLOB`:** tekst su znakovi, a BLOB su bajtovi.
 - **Misliš da `typeof()` pokazuje deklaraciju kolone:** pokazuje klasu vrednosti u tom izrazu ili redu.
+
+---
 
 ## Provera razumevanja
 
@@ -231,6 +266,8 @@ Ove anotacije i SQLAlchemy tipovi opisuju očekivani oblik podataka u aplikaciji
 7. Koje su tri uobičajene predstave datuma i vremena u SQLite-u?
 8. Zašto `NUMERIC(10,2)` ne treba automatski smatrati garancijom tačnih novčanih proračuna?
 9. Da li `STRICT` automatski znači `NOT NULL` i zašto `42.0` može u `INTEGER`, a `42.5` ne može?
+
+---
 
 ## Vežbe
 
@@ -249,12 +286,16 @@ SELECT
 
 Zapiši koju klasu vraća svaki izraz i poveži je sa pet klasa iz tabele na početku lekcije.
 
+---
+
 ### Vežba 2 — Istraži afinitet
 
 1. Pokreni primer `affinity_demo` iz lekcije.
 2. Zabeleži šta se dogodilo sa tekstom `'42'` u koloni `INTEGER`.
 3. Zabeleži šta se dogodilo sa brojem `42` u koloni `TEXT`.
 4. Proveri klase vrednosti pomoću `typeof()`.
+
+---
 
 ### Vežba 3 — Uporedi običnu i strogu tabelu
 
@@ -263,9 +304,13 @@ Zapiši koju klasu vraća svaki izraz i poveži je sa pet klasa iz tabele na po�
 3. Objasni zašto se kompatibilna vrednost `42.0` prihvata u `STRICT` koloni `INTEGER`.
 4. Predvidi šta bi se dogodilo kada bi pokušao da upišeš `'not a number'` u tu strogu kolonu.
 
+---
+
 ### Vežba 4 — Istraži Chinook tipove
 
 1. Izvrši `PRAGMA table_info(tracks);`.
 2. Zapiši deklarisane tipove kolona `TrackId`, `Name`, `Milliseconds` i `UnitPrice`.
 3. Izvrši `SELECT typeof(TrackId), typeof(Name), typeof(Milliseconds), typeof(UnitPrice) FROM tracks LIMIT 1;`.
 4. Uporedi deklarisane tipove sa stvarnim klasama vrednosti.
+
+---

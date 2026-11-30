@@ -49,5 +49,6 @@ Možeš koristiti i SQLite ekstenziju u VS Code-u. Za vežbe koje menjaju šemu 
 - [`chinook/db_schema.jpg`](./chinook/db_schema.jpg) — izvorna slika šeme.
 - [`transcripts/`](./transcripts/) — transkripti koji služe kao izvor za nastavne beleške.
 - [`playground/`](./playground/) — prostor za tvoje upite i rezultate vežbanja.
+- [`sqlalchemy_chinook/`](./sqlalchemy_chinook/README.md) — SQLAlchemy 2.0 modeli i sesija za vežbanje nad Chinook radnom kopijom.
 
 Materijali trenutno obuhvataju oblasti 00–06: uvod, SQLite CLI, čitanje i manipulisanje podacima, kreiranje i izmenu podataka, operatore, spajanje tabela i agregatne funkcije.
