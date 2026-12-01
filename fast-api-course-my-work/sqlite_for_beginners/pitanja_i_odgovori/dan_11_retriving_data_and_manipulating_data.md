@@ -835,3 +835,113 @@ Odgovori su uglavnom bili tačni, ali su dopunjeni važnim razlikama i izuzecima
 Primeri konverzija provereni su u memorijskoj bazi; postojeće baze nisu menjane.
 
 ---
+
+### Pitanje 20 — Kako pronaći dostupne `PRAGMA` naredbe u SQLite CLI-ju?
+
+**Odgovor:** Da, SQLite CLI ima pomoć, ali treba razlikovati **dot-komande CLI-ja** od SQL naredbi:
+
+- U SQLite CLI promptu unesi `.help` da prikažeš pomoć za komande koje počinju tačkom, kao što su `.tables`, `.schema` i `.read`. Za pomoć o određenoj CLI komandi možeš probati, na primer, `.help tables`.
+
+- `PRAGMA` nije dot-komanda, već SQLite SQL naredba. Zato je `.help` ne prikazuje kao listu.
+
+- U dovoljno novoj SQLite verziji izvrši `PRAGMA pragma_list;` da dobiješ spisak `PRAGMA` naziva koje podržava ta SQLite biblioteka. Ova naredba prikazuje imena, ne potpunu dokumentaciju o argumentima ili tome da li je konkretna pragma samo za čitanje ili može menjati podešavanje.
+
+- Za sintaksu, argumente, podrazumevane vrednosti i posledice proveri zvaničnu [SQLite PRAGMA dokumentaciju](https://sqlite.org/pragma.html). Podrška može zavisiti od SQLite verzije, zato proveri okruženje u kom izvršavaš upit.
+
+Primer bez izmene baze, u SQLite CLI promptu:
+
+```sql
+PRAGMA pragma_list;
+PRAGMA table_info(tracks);
+```
+
+Prvi upit izlista podržane PRAGMA nazive; drugi je konkretna pragma za pregled kolona tabele. Za pregled verzije biblioteke u toj konekciji možeš izvršiti:
+
+```sql
+SELECT sqlite_version();
+```
+
+U Bash promptu možeš proveriti verziju samostalnog CLI programa pomoću `sqlite3 --version`. Python, SQLite ekstenzija u editoru i CLI mogu biti povezani sa različitim SQLite verzijama, pa rezultat jednog alata ne mora opisivati sve ostale.
+
+Napomena: `PRAGMA pragma_list;` služi za **otkrivanje naziva**, ne za nasumično izvršavanje svih pronađenih pragma. Neke PRAGMA naredbe menjaju podešavanja ili stanje baze; pre upotrebe pročitaj dokumentaciju i koristi read-only ili probnu bazu kad je prikladno.
+
+---
+
+### Pitanje 21 — Kada treba pisati `FROM temp.strict_demo`, a kada je dovoljno `FROM strict_demo`?
+
+**Odgovor:** U primeru iz lekcije oba zapisa daju isti rezultat: tabela `strict_demo` je kreirana kao privremena tabela, a SQLite kod nekvalifikovanog imena prvo traži objekat u šemi `temp`. Kvalifikovani oblik `temp.strict_demo` izričito kaže iz koje šeme treba čitati.
+
+Razlika postaje važna kada postoji tabela istog imena i u `temp` i u `main`:
+
+```sql
+-- Pokreni samo u svežoj sqlite3 :memory: konekciji.
+CREATE TABLE main.strict_demo (source TEXT);
+INSERT INTO main.strict_demo VALUES ('main');
+
+CREATE TEMP TABLE strict_demo (source TEXT);
+INSERT INTO temp.strict_demo VALUES ('temp');
+
+SELECT source FROM strict_demo;       -- temp
+SELECT source FROM temp.strict_demo;  -- temp
+SELECT source FROM main.strict_demo;  -- main
+```
+
+Dakle:
+
+- `FROM temp.strict_demo` uvek cilja tabelu u privremenoj šemi.
+- `FROM main.strict_demo` uvek cilja tabelu u glavnoj bazi.
+- `FROM strict_demo` bira privremenu tabelu ako postoji; u suprotnom pretražuje `main`, pa priključene baze redom kojim su priključene. Zbog toga ne treba pretpostaviti da će nekvalifikovano ime čitati iz `main` kada postoji privremena tabela istog imena.
+
+- Privremena tabela važi samo u konekciji u kojoj je napravljena i nestaje kada se ta konekcija zatvori. Kvalifikacija je korisna za jasnoću i izbegavanje slučajnog čitanja pogrešnog objekta.
+
+Ovaj primer sam proverio u memorijskoj SQLite konekciji; postojeće baze nisu menjane.
+
+Više detalja: zvanična SQLite dokumentacija o [rezoluciji imena objekata](https://sqlite.org/lang_naming.html).
+
+---
+
+### Pitanje 22 — Zašto `quote(X'41')` može da se prikaže kao `'X''41'''`?
+
+**Odgovor:** Moja ranija tvrdnja bila je greška: pomešao sam vrednost koju vraća SQL funkcija `quote()` sa načinom na koji je SQLite CLI prikazuje. `quote(X'41')` vraća **TEXT vrednost** `X'41'` — tekstualni SQL zapis BLOB literala. Ne vraća sam BLOB, niti je spoljašnji par apostrofa deo te tekstualne vrednosti.
+
+`X'41'` kao SQL literal predstavlja BLOB od jednog bajta, `0x41` (ASCII `A`). Kada proslediš taj BLOB funkciji `quote()`, ona vrati tekst `X'41'`, koji bi mogao da se upotrebi kao SQL zapis za isti BLOB. To su dve različite vrednosti: ulazni BLOB i tekstualni zapis koji funkcija proizvede.
+
+Primer koji prikazuje ulaz, izlaz funkcije i tipove:
+
+```sql
+.headers off
+.mode quote
+SELECT
+    X'41' AS raw_blob,
+    quote(X'41') AS blob_as_sql,
+    typeof(quote(X'41')) AS result_type,
+    hex(quote(X'41')) AS result_bytes;
+```
+
+U `.mode quote` rezultat je prikazan približno ovako:
+
+```text
+x'41','X''41''','text','5827343127'
+```
+
+Prvi element `x'41'` je prikaz sirovog BLOB-a. Drugi element `'X''41'''` je tekstualni rezultat `X'41'`, formatiran kao SQL tekstualni literal: spoljašnji apostrofi omeđuju tekst, a unutrašnji apostrof se udvostručuje. To je escaping u izlaznom prikazu, ne promena vrednosti koju je vratila funkcija. `typeof(quote(X'41'))` vraća `text`.
+
+`hex(quote(X'41'))` vraća tekst `5827343127`: to su heksadecimalne cifre bajtova teksta `X'41'` (`58` je `X`, `27` apostrof, `34` znak `4`, `31` znak `1`, pa `27` završni apostrof). Funkcija `hex()` vraća te cifre kao tekst; prefiks `X'...'` nije deo njenog rezultata.
+
+U `.mode list`, uz podrazumevani separator `|`, isti upit prikazuje:
+
+```text
+A|X'41'|text|5827343127
+```
+
+U tom režimu CLI prikazuje sirovi bajt `0x41` kao ASCII znak `A`, a rezultat `quote()` kao tekst `X'41'`. Sam prikaz ne pretvara BLOB u tekst: `typeof(X'41')` vraća `blob`, dok `typeof(quote(X'41'))` vraća `text`.
+
+Slično, `quote(NULL)` vraća tekst `NULL`, ali stvarna SQL vrednost `NULL` ima tip `null`. U `.mode quote` tekstualni rezultat se prikazuje kao `'NULL'`, a sirovi `NULL` kao `NULL`. Za proveru tipa koristi `typeof()`; za proveru bajtova možeš koristiti `hex()`. CLI-jev trenutni režim prikaza možeš proveriti komandom `.show`.
+
+Funkcija `quote()` služi za prikazivanje vrednosti kao SQL literala, ali ima ograničenje: tekst koji sadrži ugrađeni NUL (`U+0000`) skraćuje se pre prvog takvog znaka. Više detalja nalazi se u zvaničnoj SQLite dokumentaciji o [`quote(X)`](https://sqlite.org/lang_corefunc.html#quote).
+
+Povezano objašnjenje nalazi se u [lekciji o tipovima podataka](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
+
+Alias poput `AS BLOOB` samo imenuje kolonu rezultata i ne menja vrednost. Primeri su provereni u svežoj `:memory:` konekciji; postojeće baze nisu menjane.
+
+---

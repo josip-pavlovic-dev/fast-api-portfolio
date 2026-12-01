@@ -1,0 +1,34 @@
+-- Oblast 07, lekcija 06: bezbedan rad sa novom memorijskom bazom
+-- Pokreni iz root-a repozitorijuma, u Bash-u:
+--   sqlite3 :memory:
+-- Zatim, u SQLite CLI promptu učitaj ovaj fajl:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/06_create_delete_in_memory_database.txt
+--
+-- VAŽNO: ne otvaraj Chinook, Brightwater ni postojeću sandbox.db.
+-- Sve što se kreira ovde živi samo dok je ova :memory: konekcija otvorena.
+
+.headers on
+.mode column
+
+.print 'Nova memorijska baza:'
+.databases
+.tables
+
+.print 'Kreiraj tabelu i red iz SQL vežbe:'
+.read fast-api-course-my-work/sqlite_for_beginners/playground/sql/07_course_updates_intro/06_create_and_delete_database.sql
+
+.print 'Pregledaj tabelu:'
+.tables
+.schema notes
+
+.print 'Probaj DROP TABLE unutar transakcije, pa vrati stanje:'
+BEGIN;
+DROP TABLE notes;
+.tables
+ROLLBACK;
+
+.print 'Posle ROLLBACK-a tabela i red su ponovo dostupni:'
+.tables
+SELECT note_id, note_text FROM notes ORDER BY note_id;
+
+.print 'Završi sa .quit. Zatvaranjem sesije cela :memory: baza nestaje.'

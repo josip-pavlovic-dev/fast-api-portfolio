@@ -38,6 +38,8 @@ U SQLite CLI promptu:
 
 Svi primeri samo čitaju podatke. `-readonly` štiti glavnu bazu te konekcije, ne druge programe ni zasebno priključene baze. Rezultati se odnose na proverenu, početnu Brightwater kopiju; mogu se promeniti ako se kopija kasnije namerno izmeni.
 
+---
+
 ### Razumemo podatke pre pisanja izveštaja
 
 - Jedan red tabele `orders` predstavlja jednu porudžbinu.
@@ -58,7 +60,7 @@ Svaki izveštaj mora jasno odrediti **koje redove broji**: prodavnicu, period i 
 
 ---
 
-## 2. Prvi izveštaj: Austin u oktobru 2026.
+## 2. Prvi izveštaj: Austin u oktobru 2026-e
 
 ```sql
 SELECT
@@ -88,12 +90,14 @@ ORDER BY order_date, order_id;
 
 U početnoj kopiji upit vraća **12 porudžbina**. Dve imaju oznaku `CHECK`:
 
-| order_id | order_date | day | status | flag |
-| ---: | --- | --- | --- | --- |
-| 13288 | 2026-10-03 | Sat | Cancelled | CHECK |
-| 13303 | 2026-10-06 | Tue | Returned | CHECK |
+| order_id | order_date | day | status    | flag  |
+| -------: | ---------- | --- | --------- | ----- |
+|    13288 | 2026-10-03 | Sat | Cancelled | CHECK |
+|    13303 | 2026-10-06 | Tue | Returned  | CHECK |
 
 Ovo su izdvojeni primeri iz rezultata, ne cela tabela.
+
+---
 
 ### Kako čitamo upit?
 
@@ -128,16 +132,20 @@ ORDER BY store_id, order_date, order_id;
 
 Rezultat u početnoj kopiji ima **7 porudžbina**: dve iz Austina i pet iz drugih prodavnica. `store_id IS NOT NULL` isključuje porudžbine bez dodeljene prodavnice.
 
+---
+
 ### „Sve prodavnice“ ili „druge prodavnice“?
 
 Poruka menadžera u transkriptu i projektnom opisu pominje **druge** prodavnice, ali konkretan zadatak 2 i kursni SQL kažu **sve** prodavnice, pa uključuju i Austin. To su različiti zahtevi:
 
-| Tumačenje | Dodatni uslov | Broj u početnoj kopiji |
-| --- | --- | ---: |
-| Sve prodavnice | samo `store_id IS NOT NULL` | 7 |
-| Druge prodavnice, bez Austina | dodatno `store_id <> 1` | 5 |
+| Tumačenje                     | Dodatni uslov               | Broj u početnoj kopiji |
+| ----------------------------- | --------------------------- | ---------------------: |
+| Sve prodavnice                | samo `store_id IS NOT NULL` |                      7 |
+| Druge prodavnice, bez Austina | dodatno `store_id <> 1`     |                      5 |
 
 Ako je poslovni zahtev zaista „druge prodavnice“, u prethodni `WHERE` dodaj `AND store_id <> 1`. Ako je cilj verno pratiti kursni zadatak 2, ostavi svih sedam. U stvarnom projektu ovakvu razliku treba razjasniti pre predaje izveštaja.
+
+---
 
 ### Prodavnica i kanal nisu automatski isto
 
@@ -162,12 +170,14 @@ WHERE store_id = 1
 ```
 
 | october_orders | with_shipped_date | first_order | last_order |
-| ---: | ---: | --- | --- |
-| 12 | 11 | 2026-10-01 | 2026-10-30 |
+| -------------: | ----------------: | ----------- | ---------- |
+|             12 |                11 | 2026-10-01  | 2026-10-30 |
 
 - `COUNT(*)` broji sve izabrane porudžbine.
 - `COUNT(shipped_date)` broji redove sa datumom slanja koji nije `NULL`.
 - `MIN(order_date)` i `MAX(order_date)` nalaze prvi i poslednji zapis datuma u izabranom skupu. Poređenje je ovde smisleno jer su datumi dosledni `YYYY-MM-DD` tekstovi.
+
+---
 
 ### Važno: datum slanja nije isto što i status
 
@@ -193,17 +203,19 @@ Nemoj se oslanjati samo na broj meseca bez godine: ako upit treba oktobar 2026, 
 
 ---
 
-## 6. Vežba: Denver u septembru 2026.
+## 6. Vežba: Denver u septembru 2026-e
 
 Kurs traži da napraviš sličan izveštaj za prodavnicu **2**, za septembar 2026, i da sačuvaš tri upita u fajlu `project1.sql`. Predlog:
 
-1. prikaži sve Denver porudžbine sa danom u sedmici i `CHECK` oznakom;
-2. izdvoji Denver porudžbine sa statusom `Cancelled` ili `Returned`;
-3. izračunaj broj porudžbina, broj upisanih datuma slanja i prvi/poslednji datum.
+1. Prikaži sve Denver porudžbine sa danom u sedmici i `CHECK` oznakom;
+2. Izdvoji Denver porudžbine sa statusom `Cancelled` ili `Returned`;
+3. Izračunaj broj porudžbina, broj upisanih datuma slanja i prvi/poslednji datum.
 
 Ovo drugo je verzija iz kursnog **rešenja vežbe**: filtrira samo Denver. Ako bi umesto toga želeo problematične porudžbine svih prodavnica u septembru, morao bi promeniti taj filter.
 
 Pokušaj najpre samostalno. Svoje upite možeš sačuvati u novom fajlu unutar [playground/sql](../playground/sql/), bez prepisivanja postojeće datoteke. VS Code koristi za uređivanje, a CLI za izvršavanje upita nad read-only konekcijom.
+
+---
 
 ### Moguće rešenje vežbe
 
@@ -252,13 +264,13 @@ WHERE store_id = 2
   AND order_date < '2026-10-01';
 ```
 
-Za proverenu početnu kopiju:
+Za proverenu početnu kopiju rezultata:
 
-- prvi upit vraća **19** redova;
-- drugi vraća **0** redova: nema Denver porudžbina sa ta dva statusa u tom periodu;
-- treći vraća `19`, `19`, `2026-09-03`, `2026-09-30`.
+- Prvi upit vraća **19** redova;
+- Drugi vraća **0** redova: nema Denver porudžbina sa ta dva statusa u tom periodu;
+- Treći vraća `19`, `19`, `2026-09-03`, `2026-09-30`.
 
-Prazan drugi rezultat ne znači da je upit pogrešan. Uporedi uslove i podatke pre zaključka.
+Prazan drugi rezultat ne znači da je upit pogrešan. Uporedi uslove i podatke pre nego što doneseš zaključak.
 
 Kada samostalno sačuvaš sva tri upita, možeš ih pokrenuti iz **Bash** prompta, iz korena repozitorijuma:
 
@@ -293,6 +305,8 @@ Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md
 ```bash
 PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners .venv/bin/python
 ```
+
+---
 
 ### Ista tri izveštaja u SQLAlchemy-ju
 
@@ -355,3 +369,5 @@ U početnoj kopiji očekujemo `12`, `7` i `(12, 11, '2026-10-01', '2026-10-30')`
 `Order.order_date` i `Order.shipped_date` u modelu predstavljaju tekstualne vrednosti postojeće baze; SQLAlchemy ne pretvara automatski kursni izveštaj u vremensku zonu korisnika i ne menja značenje `COUNT(shipped_date)`. Za Denver treba promeniti prodavnicu i obe granice perioda, kao i opseg drugog upita prema zadatku.
 
 Kada završiš, izađi iz Python prompta sa `exit()`.
+
+---

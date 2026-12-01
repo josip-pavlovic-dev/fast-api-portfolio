@@ -1,0 +1,29 @@
+-- Oblasti 07, lekcije 03-05: otvaranje i pregled Brightwater-a u CLI-ju
+-- Pokreni iz root-a repozitorijuma, u Bash-u:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
+-- Zatim, u SQLite CLI promptu učitaj ovaj fajl:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/05_brightwater_cli_setup_and_tour.txt
+--
+-- Dot-komande ispod menjaju prikaz CLI sesije, ne podatke baze.
+-- SQL fajl koji se učitava sadrži samo read-only upite.
+
+.headers on
+.mode column
+.nullvalue [NULL]
+
+.print 'Proveri koja je baza otvorena:'
+.databases
+
+.print 'Prikaži tabele:'
+.tables
+
+.print 'Pregledaj definiciju orders:'
+.schema orders
+
+.print 'Proveri kolone pomoću SQL PRAGMA:'
+PRAGMA table_info(orders);
+
+.print 'Izvrši primere za pregled i filtriranje:'
+.read fast-api-course-my-work/sqlite_for_beginners/playground/sql/07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.sql
+
+.print 'Završi ručno sa .quit kada pregledaš izlaze.'

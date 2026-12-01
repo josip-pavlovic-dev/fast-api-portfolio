@@ -149,38 +149,81 @@ ORDER BY id;
 |   4 | `X'41'` | `blob`    | `2.5`   | `real`      |
 
 - `code CHAR(2)` ima `TEXT` afinitet: broj `42` upisan u drugom redu pretvoren je u tekst `'42'`.
-- SQLite u običnoj tabeli ne nameće dužinu `(2)`, pa prihvata i `'abc'`. To ne znači da drugi DBMS-ovi isto tumače `CHAR(2)`.
 
-- Ista `code` kolona može sadržati `NULL` ili `BLOB`: afinitet ne znači da sve vrednosti moraju biti `TEXT`. Posebna ograničenja poput `NOT NULL` mogu dodatno ograničiti vrednosti.
+- `SQLite` u običnoj tabeli ne nameće dužinu `(2)`, pa prihvata i `'abc'`. To ne znači da drugi `DBMS`-ovi isto tumače `CHAR(2)`.
 
-- `amount FLOAT` ima `REAL` afinitet: tekstualni broj `'42'` pretvara se u `42.0`. Ne-numerički tekst `'n/a'` ostaje `TEXT` u običnoj tabeli.
+- Ista `code` kolona može sadržati `NULL` ili `BLOB`: **afinitet ne znači da sve vrednosti moraju biti `TEXT`**. Posebna ograničenja u **deklaraciji kolone**, poput `NOT NULL`, mogu dodatno ograničiti vrednosti.
 
-`quote()` olakšava razlikovanje teksta, `NULL` i BLOB vrednosti u prikazu; `typeof()` pokazuje klasu vrednosti, ne deklaraciju kolone. U `STRICT` tabeli dozvoljene deklaracije su ograničene i `CHAR(2)` i `FLOAT` nisu među njima — više o tome nalazi se u odeljku o `STRICT` tabelama.
+- `amount FLOAT` ima `REAL` afinitet: Tekstualni broj `'42'` pretvara se u `42.0`. Ne-numerički tekst `'n/a'` ostaje `TEXT` u običnoj tabeli.
 
-Afinitet može da konvertuje vrednost ako je to moguće. Na primer, tekstualni zapis `'42'` u koloni sa `INTEGER` afinitetom može biti sačuvan kao broj `42`; vrednost koja ne može da se protumači kao broj može ostati `TEXT`.
+- U SQL tekstualnom literalu koriste se jednostruki navodnici: `'tekst'`. Apostrof unutar teksta piše se dvaput, na primer `'it''s a value'`. Dvostruki navodnici su namenjeni identifikatorima. Zbog istorijske kompatibilnosti, ako je uključen DQS režim, dvostruko naveden token koji se ne razreši kao identifikator može biti protumačen kao tekstualni literal; ne oslanjaj se na to ponašanje.
 
-Sledeći primer koristi privremenu tabelu, koja postoji samo u trenutnoj SQLite konekciji. `DROP TABLE IF EXISTS` omogućava da primer bezbedno ponovo pokreneš u istoj konekciji:
+- `quote(X)` vraća **TEXT vrednost** koja predstavlja argument kao SQL literal: `quote(NULL)` vraća tekst `NULL`, a `quote(X'41')` vraća tekst `X'41'`. Za tekstualne vrednosti funkcija dodaje jednostruke navodnike i udvostručuje unutrašnje apostrofe; BLOB prikazuje u obliku heksadecimalnog literala. `quote()` pravi prikaz vrednosti, ne vraća originalnu klasu skladištenja. Tekst koji sadrži ugrađeni NUL (`U+0000`) ne može se predstaviti kao SQL tekstualni literal, pa `quote()` vraća zapis skraćen pre prvog takvog znaka.
 
-```sql
-DROP TABLE IF EXISTS temp.affinity_demo;
+  Ovaj upit poredi sirovi BLOB sa tekstom koji vraća `quote()`:
 
-CREATE TEMP TABLE affinity_demo (
-    integer_value INTEGER,
-    text_value TEXT,
-    blob_value BLOB
-);
+  ```sql
+  .headers off
+  .mode quote
+  SELECT
+      X'41' AS raw_blob,
+      quote(X'41') AS blob_as_sql,
+      typeof(quote(X'41')) AS result_type,
+      hex(quote(X'41')) AS result_bytes;
+  ```
 
-INSERT INTO affinity_demo
-VALUES ('42', 42, X'53514C');
+  **IZLAZ U CLI-JU:**
 
-SELECT
-    typeof(integer_value) AS integer_class,
-    typeof(text_value) AS text_class,
-    typeof(blob_value) AS blob_class
-FROM affinity_demo;
-```
+  ```text
+  x'41','X''41''','text','5827343127'
+  ```
 
-Uobičajeni rezultat je `integer`, `text` i `blob`. Afinitet `INTEGER` je pretvorio `'42'` u ceo broj, a afinitet `TEXT` je broj `42` sačuvao kao tekst.
+  U `.mode quote` CLI prikazuje sirovi BLOB kao `x'41'`, a tekst `X'41'` koji je vratila funkcija kao `'X''41'''`. Spoljašnji navodnici i udvostručeni unutrašnji apostrof pripadaju CLI-jevom prikazu tekstualnog rezultata; oni nisu deo vrednosti `X'41'`. `typeof()` potvrđuje da je rezultat `quote()` tekst.
+
+  Ako zatim postaviš `.mode list` i ponoviš isti upit, sa podrazumevanim separatorom `|` prikaz je:
+
+  ```text
+  A|X'41'|text|5827343127
+  ```
+
+  Ovde CLI prikazuje bajt `0x41` sirovog BLOB-a kao ASCII znak `A`. Tekst `X'41'` u drugoj koloni i dalje je samo rezultat funkcije `quote()`, a ne BLOB. `hex()` vraća tekst `5827343127`, odnosno heksadecimalne cifre bajtova teksta `X'41'`; prefiks `X'...'` nije deo rezultata `hex()`.
+
+- Izlazni režim CLI-ja menja **prikaz**, ne vrednosti vraćene upitom. `typeof()` pokazuje klasu skladištenja vrednosti ili izraza, ne deklarisani tip kolone; `PRAGMA table_info(...)` prikazuje deklarisani tip. `hex()` može pomoći da pregledaš bajtove teksta ili BLOB-a. Za sirovi BLOB čiji bajtovi nisu čitljivi tekst, nemoj zaključivati o sadržaju samo iz njegovog prikaza u `.mode list`.
+
+- U `STRICT` tabeli dozvoljene deklaracije su ograničene i `CHAR(2)` i `FLOAT` nisu među dozvoljenim tipovima — više o tome nalazi se u odeljku o `STRICT` tabelama.
+
+- **Afinitet može da konvertuje vrednost ako je to moguće.**
+
+  Na primer, tekstualni zapis `'42'` u koloni sa `INTEGER` afinitetom može biti sačuvan kao broj `42`; vrednost koja ne može da se protumači kao broj može ostati `TEXT`.
+
+  Sledeći primer koristi privremenu tabelu, koja postoji samo u trenutnoj SQLite konekciji. `DROP TABLE IF EXISTS` omogućava da primer bezbedno ponovo pokreneš u istoj konekciji:
+
+  ```sql
+  DROP TABLE IF EXISTS temp.affinity_demo;
+
+  CREATE TEMP TABLE affinity_demo (
+      integer_value INTEGER,
+      text_value TEXT,
+      blob_value BLOB
+  );
+
+  INSERT INTO affinity_demo
+  VALUES ('42', 42, X'53514C');
+
+  SELECT
+      typeof(integer_value) AS integer_class,
+      typeof(text_value) AS text_class,
+      typeof(blob_value) AS blob_class
+  FROM affinity_demo;
+  ```
+
+  Uobičajeni rezultat je `integer`, `text` i `blob`. Afinitet `INTEGER` je pretvorio `'42'` u ceo broj, a afinitet `TEXT` je broj `42` sačuvao kao tekst.
+
+---
+
+#### Primer afiniteta kolone INTEGER u SQLite
+
+U ovom primeru prikazujemo kako SQLite koristi afinitet kolone `INTEGER` da konvertuje tekstualni zapis `'42'` u ceo broj `42`.
 
 ```mermaid
 flowchart LR
@@ -223,21 +266,127 @@ SELECT value, typeof(value)
 FROM strict_demo;
 ```
 
+**IZLAZ:**
+
+```text
+╭───────┬───────────────╮
+│ value │ typeof(value) │
+╞═══════╪═══════════════╡
+│ 42    │ integer       │
+╰───────┴───────────────╯
+```
+
 Vrednost `42.0` može bez gubitka podataka da se pretvori u ceo broj `42`, pa je upis dozvoljen i `typeof(value)` vraća `integer`. Nekompatibilan tekst kao `'not a number'` bio bi odbijen za ovu kolonu.
 
-`STRICT` reguliše dozvoljene tipove, ali običnoj koloni poput `value INTEGER` ne dodaje automatski `NOT NULL`, `UNIQUE` ni `CHECK` ograničenja. Takva kolona i dalje može da primi `NULL`; obaveznost se navodi posebno kao `value INTEGER NOT NULL`. Konverzija u `INTEGER` mora biti bez gubitka: `42.0` može postati `42`, dok `42.5` ne može i biće odbijeno.
+`STRICT` reguliše dozvoljene tipove, ali običnoj koloni poput `value INTEGER` ne dodaje automatski `NOT NULL`, `UNIQUE` ni `CHECK` ograničenja. Takva kolona i dalje može da primi `NULL`; obaveznost se navodi posebno kao `value INTEGER NOT NULL`.
 
-Važan izuzetak: kolone koje čine `PRIMARY KEY` u `STRICT` tabeli implicitno su `NOT NULL`. Ipak, ako se u posebnu kolonu `INTEGER PRIMARY KEY` unese `NULL`, SQLite automatski dodeljuje jedinstvenu celobrojnu vrednost umesto da sačuva `NULL`.
+```sql
+DROP TABLE IF EXISTS temp.strict_demo;
 
-U `STRICT` tabelama mogu se deklarisati tipovi `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB` i `ANY`. Tipovi poput `VARCHAR(50)`, `BOOLEAN` i `DATE` nisu dozvoljeni kao deklaracije kolona u `STRICT` tabeli. `ANY` dozvoljava bilo koju klasu skladištenja bez uobičajenih konverzija afiniteta.
+CREATE TEMP TABLE strict_demo (
+    value INTEGER
+) STRICT;
 
-Proveri verziju SQLite-a pre nego što koristiš ovu funkciju u projektu:
+INSERT INTO strict_demo VALUES (NULL);
+
+SELECT value, typeof(value)
+FROM strict_demo;
+```
+
+**IZLAZ:**
+
+```text
+╭───────┬───────────────╮
+│ value │ typeof(value) │
+╞═══════╪═══════════════╡
+│ NULL  │ null          │
+╰───────┴───────────────╯
+```
+
+Konverzija u `INTEGER` mora biti bez gubitka: `42.0` može postati `42`, dok `42.5` ne može i biće odbijeno.
+
+Važan izuzetak: kolone koje čine `PRIMARY KEY` u `STRICT` tabeli implicitno su `NOT NULL`. Ipak, ako se u posebnu kolonu `INTEGER PRIMARY KEY` unese `NULL`, SQLite automatski dodeljuje jedinstvenu celobrojnu vrednost umesto da sačuva `NULL`. Primer:
+
+```sql
+DROP TABLE IF EXISTS temp.strict_demo;
+
+CREATE TEMP TABLE strict_demo (
+    id INTEGER PRIMARY KEY
+) STRICT;
+
+INSERT INTO strict_demo VALUES (NULL);
+
+SELECT * FROM strict_demo;
+```
+
+**IZLAZ:**
+
+```text
+╭────┬────╮
+│ id │    │
+╞════╪════╡
+│ 1  │    │
+╰────┴────╯
+```
+
+U `STRICT` tabelama mogu se deklarisati tipovi `INT`, `INTEGER`, `REAL`, `TEXT`, `BLOB` i `ANY`. Tipovi poput `VARCHAR(50)`, `BOOLEAN` i `DATE` nisu dozvoljeni kao deklaracije kolona u `STRICT` tabeli. `ANY` dozvoljava bilo koju klasu skladištenja bez uobičajenih konverzija afiniteta. Primer:
+
+```sql
+DROP TABLE IF EXISTS temp.strict_demo;
+
+CREATE TEMP TABLE strict_demo (
+    value ANY
+) STRICT;
+
+INSERT INTO strict_demo VALUES ('neki tekst'), (42), (3.14);
+
+SELECT * FROM strict_demo;
+```
+
+**IZLAZ:**
+
+```text
+╭───────────────╮
+│ value         │
+╞═══════════════╡
+│ neki tekst    │
+│ 42            │
+│ 3.14          │
+╰───────────────╯
+```
+
+```sql
+SELECT typeof(value)
+FROM temp.strict_demo;
+```
+
+**IZLAZ:**
+
+```text
+╭───────────────╮
+│ typeof(value) │
+╞═══════════════╡
+│ text          │
+│ integer       │
+│ real          │
+╰───────────────╯
+```
+
+`temp.strict_demo` izričito bira šemu `temp`. Ovde bi i `FROM strict_demo` vratio isti rezultat, jer SQLite kod nekvalifikovanog imena prvo traži objekat u `temp`, a zatim u `main` i priključenim bazama.
+
+Ako tabela istog imena postoji i u `temp` i u `main`, nekvalifikovano ime označava privremenu tabelu; napiši `main.strict_demo` da izričito izabereš tabelu iz glavne baze.
+
+Ako privremena tabela ne postoji, `FROM temp.strict_demo` neće pasti nazad na `main`, dok nekvalifikovani `FROM strict_demo` može pronaći tabelu tamo. Privremene tabele postoje samo u trenutnoj konekciji.
+
+U ovom primeru se vidi da kolona deklarisana kao `ANY` može sadržati **vrednosti različitih klasa skladištenja**, a `SQLite` ih čuva u **originalnom obliku** bez automatske konverzije.
+
+**NAPOMENA:** Proveri verziju SQLite-a pre nego što koristiš ovu funkciju u projektu:
 
 ```sql
 SELECT sqlite_version();
 ```
 
-Verzija može da se razlikuje između SQLite CLI-ja, Python-a i drugih alata, pa je proveri u alatu u kojem izvršavaš upite.
+Verzija može da se razlikuje između `SQLite CLI`-ja, `Python`-a i drugih alata, pa je proveri u alatu u kojem izvršavaš upite.
 
 ---
 

@@ -15,14 +15,18 @@ playground/
 │   ├── 01_what_is_sqlite3_tool.txt
 │   ├── 02_some_commonly_used_sqlite3_commands.txt
 │   ├── 03_sqlite_dump_command.txt
-│   └── 04_sqlite_schema_and_drop_table.txt
+│   ├── 04_sqlite_schema_and_drop_table.txt
+│   ├── 05_brightwater_cli_setup_and_tour.txt
+│   └── 06_create_delete_in_memory_database.txt
 └── sql/                               # SQL skripte za vežbe iz lekcija
     ├── 00_intro/
     ├── 02_retriving_data_and_manipulating_data/
     ├── 03_creating_database_tables_updating_data_deleting_records/
     ├── 04_some_sqlite_operators/
     ├── 05_table_joins/
-    └── 06_sqlite_aggregate_functions/
+    ├── 06_sqlite_aggregate_functions/
+    ├── 07_course_updates_intro/
+    └── 08_querying_data_UPDATED/
 ```
 
 Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja.
@@ -92,6 +96,11 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.sql
    ```
+
+6. Materijali za ažurirani kurs:
+   - Oblast `07_course_updates_intro` koristi Brightwater radnu kopiju za čitanje. Skripte `03_set_up_sqlite.sql`, `04_open_the_brightwater_database.sql` i `05_tour_of_DB_browser_for_SQlite.sql` su read-only. `06_create_and_delete_database.sql` kreira tabelu i unosi probni red, zato ga pokreći **isključivo u novoj `sqlite3 :memory:` konekciji**.
+   - Oblast `08_querying_data_UPDATED` sadrži po jednu read-only SQL skriptu za svaku od devet lekcija. Koristi `brightwater_practice.db` otvorenu sa `-readonly`; SQL fajlove možeš izvršavati pojedinačno ili učitati pomoću `.read`.
+   - CLI tokovi za upoznavanje Brightwater-a i memorijsku bazu opisani su u `cli/05_brightwater_cli_setup_and_tour.txt` i `cli/06_create_delete_in_memory_database.txt`. Drugi fajl ne otvara niti pravi memorijsku bazu: najpre pokreni `sqlite3 :memory:` iz Bash-a, pa tek onda učitaj `.txt` fajl pomoću `.read`.
 
 Putanje u primerima su date u odnosu na root repozitorijuma. Ako radiš u GUI ekstenziji, otvori `.sql` fajl i izvrši upit nad povezanom bazom. Oblast 01 se vežba kroz fajlove u `cli/`; oni sadrže dot-komande, a ne SQL skripte.
 
