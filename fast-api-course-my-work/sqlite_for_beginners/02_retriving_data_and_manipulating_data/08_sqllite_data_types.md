@@ -606,3 +606,24 @@ Zapiši koju klasu vraća svaki izraz i poveži je sa pet klasa iz tabele na po�
 4. Uporedi deklarisane tipove sa stvarnim klasama vrednosti.
 
 ---
+
+### Vežba 5 — Razlikuj BLOB, `quote()` rezultat i CLI prikaz
+
+1. Uporedi sirovi BLOB `X'41'` sa rezultatom `quote(X'41')`.
+2. Pokreni rešenje u SQLite CLI-ju sa `.headers off` i `.mode quote`, pa ponovi upit sa `.mode list`.
+3. Objasni zašto se tekst `X'41'` u prvom režimu prikazuje kao `'X''41'''`, dok se sirovi BLOB u drugom režimu prikazuje kao `A`.
+4. Uporedi `typeof()` i `hex()` rezultate. Koja je klasa rezultata `quote()`, i koji bajtovi čine tekst koji je vratila ta funkcija?
+
+Ovi upiti su samo izrazi i ne menjaju nijednu tabelu.
+
+---
+
+### Vežba 6 — Escapuj apostrof i proveri ugrađeni NUL
+
+1. Napiši SQL tekstualni literal za tekst `it's a value` i uporedi ga sa rezultatom `quote()`.
+2. Napravi tekst `left`, zatim NUL znak, pa `right` pomoću `char(0)`.
+3. Uporedi bajtove izvornog teksta i rezultata `quote()`. Objasni zašto se deo posle NUL znaka ne pojavljuje u zapisu koji vraća `quote()`.
+
+Rešenja proveri u odgovarajućim blokovima fajla [08_sqllite_data_types.sql](../playground/sql/02_retriving_data_and_manipulating_data/08_sqllite_data_types.sql).
+
+---

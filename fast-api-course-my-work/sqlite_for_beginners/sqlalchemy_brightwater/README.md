@@ -19,32 +19,48 @@ sqlalchemy_brightwater/
 
 `Base` je deklarativna baza; `models.py` sadrži svih osam tabela i njihove ORM veze. `database.py` definiše `engine` i `SessionLocal`, a `session.py` generator `get_db()` za upravljanje sesijom, bez zavisnosti od FastAPI-ja. `tests/` proverava šemu, relacije i bezbednost povezivanja.
 
+---
+
 ## Bezbednost i početna šema
 
-Podrazumevani `engine` koristi **isključivo** `playground/databases/brightwater_practice.db` u read-only režimu (`mode=ro`). Putanja se određuje prema lokaciji paketa, ne trenutnom direktorijumu. Ako baza ne postoji, povezivanje prijavljuje grešku umesto da kreira praznu bazu; pogledaj [uputstvo za radne baze](../playground/databases/README.md). `mode=ro` štiti glavnu bazu te konekcije, a ne druge konekcije, programe ili naknadno priključene baze.
+- Podrazumevani `engine` koristi **isključivo** `playground/databases/brightwater_practice.db` u read-only režimu (`mode=ro`).
 
-Import modela ne kreira tabele i ne menja bazu. Nemoj koristiti `Base.metadata.create_all()` da uskladiš postojeću bazu sa modelima: to nije migracija. Za vežbe upisa koristi zasebnu namensku probnu bazu ili memorijsku bazu uz odgovarajući dogovor; original u `07_course_updates_intro/SQLite_course_lesson_files/brightwater.db` ostaje referentni fajl.
+- Putanja se određuje prema lokaciji paketa, ne trenutnom direktorijumu. Ako baza ne postoji, povezivanje prijavljuje grešku umesto da kreira praznu bazu.
 
-Modeli opisuju **početnu** šemu dostavljene baze: kasnije migracije kursa mogu je promeniti i tada će biti potrebno posebno uskladiti modele i šemu.
+- `mode=ro` štiti glavnu bazu te konekcije, a ne druge konekcije, programe ili naknadno priključene baze.
+
+- **Import modela ne kreira tabele i ne menja bazu**. Nemoj koristiti `Base.metadata.create_all()` da uskladiš postojeću bazu sa modelima: to nije migracija.
+
+- Za vežbe upisa koristi zasebnu namensku probnu bazu ili memorijsku bazu uz odgovarajući dogovor; original u `07_course_updates_intro/SQLite_course_lesson_files/brightwater.db` ostaje referentni fajl.
+
+- Modeli opisuju **početnu** šemu dostavljene baze: kasnije migracije kursa mogu je promeniti i tada će biti potrebno posebno uskladiti modele i šemu.
+
+Pogledaj [uputstvo za radne baze](../playground/databases/README.md).
+
+---
 
 ## Kako su mapirane tabele
 
-| Model | Tabela i primeri veza |
-| --- | --- |
-| `Store` | `stores`; `employees`, `orders` |
-| `Employee` | `employees`; opcioni `store`, `manager` i lista `reports` |
-| `Category` | `categories`; opcioni `parent`, `children` i `products` |
-| `Supplier` | `suppliers`; `products` |
-| `Product` | `products`; obavezna `category`, opcioni `supplier`, `order_items` |
-| `Customer` | `customers`; `orders` |
-| `Order` | `orders`; opcioni `customer` i `store`, lista `items` |
+| Model       | Tabela i primeri veza                                                  |
+| ----------- | ---------------------------------------------------------------------- |
+| `Store`     | `stores`; `employees`, `orders`                                        |
+| `Employee`  | `employees`; opcioni `store`, `manager` i lista `reports`              |
+| `Category`  | `categories`; opcioni `parent`, `children` i `products`                |
+| `Supplier`  | `suppliers`; `products`                                                |
+| `Product`   | `products`; obavezna `category`, opcioni `supplier`, `order_items`     |
+| `Customer`  | `customers`; `orders`                                                  |
+| `Order`     | `orders`; opcioni `customer` i `store`, lista `items`                  |
 | `OrderItem` | `order_items`; `order`, `product`; složeni ključ `(order_id, line_no)` |
 
-`relationship()` olakšava pristup povezanim objektima, ali nije zamena za strane ključeve i njihovu proveru u bazi. Naknadni pristup vezi može pokrenuti dodatni upit, zato ga radi dok je sesija otvorena.
+- `relationship()` olakšava pristup povezanim objektima, ali nije zamena za strane ključeve i njihovu proveru u bazi. Naknadni pristup vezi može pokrenuti dodatni upit, zato ga radi dok je sesija otvorena.
 
-Datumi kao `opened_on` i `order_date` su u izvornoj šemi `TEXT` i modelirani su kao `str`, ne kao Python `date`. `attributes` je JSON tekst, mapiran kao `str | None`, ne automatski kao Python rečnik. Cene i `discount` u šemi su `REAL` i mapirani su kao `float`: binarni pokretni zarez ne garantuje tačne decimalne novčane proračune.
+- Datumi kao `opened_on` i `order_date` su u izvornoj šemi `TEXT` i modelirani su kao `str`, ne kao Python `date`. `attributes` je JSON tekst, mapiran kao `str | None`, ne automatski kao Python rečnik.
+
+- Cene i `discount` u šemi su `REAL` i mapirani su kao `float`: binarni pokretni zarez ne garantuje tačne decimalne novčane proračune.
 
 Izvorne jednostavne `INTEGER PRIMARY KEY` kolone u SQLite metapodacima nemaju posebno iskazan `NOT NULL`, pa modeli imaju eksplicitno `nullable=True` radi odgovaranja šemi. To **ne znači** da će ključ pohranjenog reda ostati `NULL`: u ovim rowid tabelama `INTEGER PRIMARY KEY` je alias za `rowid`, a SQLite može dodeliti ID ako se ne navede. Komponente složenog ključa stavki imaju eksplicitni `NOT NULL`.
+
+---
 
 ## Prva ORM vežba
 
@@ -69,6 +85,814 @@ with SessionLocal() as session:
 
 Rezultat je šest prodavnica početne baze, kao u [četvrtoj lekciji](../07_course_updates_intro/04_open_the_brightwater_database.md). Sesija je otvorena samo za vreme `with` bloka. Za izlazak iz Python prompta unesi `exit()`.
 
+---
+
+## Spajanje povezanih tabela
+
+Modeli već opisuju veze između `Order`, `Customer`, `OrderItem` i `Product`; za JOIN vežbe nije potrebno menjati modele niti šemu baze. `SessionLocal` otvara Brightwater radnu kopiju read-only, zato su ovi primeri bezbedni upiti za čitanje.
+
+### Porudžbine i kupci: eksplicitan uslov
+
+U istom Python promptu:
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Customer, Order
+
+statement = (
+    select(
+        Order.order_id,
+        Order.order_date,
+        Customer.first_name,
+        Customer.last_name,
+    )
+    .join(Customer, Customer.customer_id == Order.customer_id)
+    .order_by(Order.order_id)
+    .limit(10)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+`.join()` bez `isouter=True` pravi unutrašnji JOIN. Uslov `Customer.customer_id == Order.customer_id` odgovara SQL `ON` delu: porudžbine bez odgovarajućeg kupca ne ulaze u rezultat. `order_id` je sort kriterijum da bi prvih deset rezultata bilo ponovljivo.
+
+Pošto postoji ORM relacija `Order.customer`, SQLAlchemy može da izvede isti uslov iz mapiranja:
+
+```python
+statement = (
+    select(
+        Order.order_id,
+        Order.order_date,
+        Customer.first_name,
+        Customer.last_name,
+    )
+    .join(Order.customer)
+    .order_by(Order.order_id)
+    .limit(10)
+)
+```
+
+Ovaj oblik zahteva da su klase `Order` i `Customer` i `select` već uvezene kao u prethodnom primeru. Relacija olakšava pisanje upita, ali je korisno razumeti da se iza nje i dalje izvršava JOIN preko ključeva.
+
+---
+
+### Porudžbine, stavke i proizvodi: lanac od tri tabele
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Order, OrderItem, Product
+
+statement = (
+    select(
+        Order.order_id,
+        Product.product_name,
+        OrderItem.quantity,
+        OrderItem.unit_price,
+    )
+    .join(Order.items)
+    .join(OrderItem.product)
+    .where(Order.order_id == 10500)
+    .order_by(OrderItem.line_no)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+U početnoj Brightwater kopiji rezultat je `(10500, 'Linen Napkins Set of 4', 2, 24.0)`. `Order.items` povezuje porudžbinu sa stavkama, a `OrderItem.product` povezuje svaku stavku sa proizvodom. Više stavki može dati više rezultujućih redova za isti `order_id`; JOIN ih ne sabira i ne uklanja.
+
+---
+
+### Proveri razumevanje
+
+1. Uporedi eksplicitni `.join(Customer, ...)` sa `.join(Order.customer)`. Da li oba vraćaju iste redove?
+2. Zašto primer od tri tabele prolazi kroz `OrderItem`, umesto da direktno spaja `Order` sa `Product`?
+3. Koja je razlika između `OrderItem.unit_price` i `Product.unit_price` u ovakvom izveštaju?
+4. Šta bi se desilo sa porudžbinom bez kupca u primeru koji koristi `.join(Order.customer)`?
+
+---
+
+## Spoljašnja spajanja
+
+`outerjoin()` pravi `LEFT OUTER JOIN`: zadržava sve redove sa leve strane upita, a kada nema poklapanja, kolone druge tabele u rezultatu su `None` u Python-u. Kao i kod prethodnih primera, `SessionLocal` koristi read-only Brightwater kopiju.
+
+### Proizvodi bez stavki porudžbine
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import OrderItem, Product
+
+statement = (
+    select(Product.product_id, Product.product_name, OrderItem.order_id)
+    .outerjoin(Product.order_items)
+    .where(OrderItem.order_id.is_(None))
+    .order_by(Product.product_id)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+U početnoj kopiji se vraćaju `Picture Frame 8x10` i `Soap Dispenser Stone`. `OrderItem.order_id` je deo primarnog ključa i ne može biti `NULL` u stvarnom redu; zato je dobar pokazatelj da nije pronađena stavka.
+
+---
+
+### Uslov za desnu tabelu u `ON`
+
+Da zadržiš sve kupce, ali prikažeš samo porudžbine iz oktobra 2026, dodaj filter kao uslov veze:
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Customer, Order
+
+statement = (
+    select(Customer.customer_id, Customer.first_name, Order.order_id, Order.order_date)
+    .outerjoin(Customer.orders.and_(Order.order_date.like("2026-10%")))
+    .order_by(Customer.customer_id, Order.order_id)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+Ovaj upit daje 520 redova: svih 500 kupaca, 119 poklapanja sa oktobarskim porudžbinama i redove sa `None` za 401 kupca bez takve porudžbine. Više porudžbina jednog kupca može dati više redova.
+
+Ako bi uslov bio dodat kroz `.where(Order.order_date.like("2026-10%"))` posle običnog `.outerjoin(Customer.orders)`, redovi bez oktobarske porudžbine bi bili uklonjeni; dobio bi 119 poklapanja, ne sve kupce. `WHERE` filtrira rezultat posle spajanja, dok `and_()` u relaciji dopunjuje uslov koji SQLAlchemy stavi u `ON`.
+
+---
+
+### RIGHT JOIN i zamena redosleda
+
+SQLAlchemy ORM vežba može izraziti isti rezultat kao `customers RIGHT JOIN orders` tako što krene od `Order` i uradi LEFT JOIN ka kupcu:
+
+```python
+statement = (
+    select(Order.order_id, Customer.customer_id, Customer.first_name)
+    .select_from(Order)
+    .outerjoin(Order.customer)
+    .order_by(Order.order_id)
+)
+```
+
+`Order` je sada leva, sačuvana strana. Upit vraća svih 3413 porudžbina u početnoj kopiji; za 472 porudžbine bez kupca, kolone kupca imaju `None`. SQLAlchemy-jev uobičajeni `.outerjoin()` je LEFT JOIN, pa zamena redosleda tabela često bude jasnija od pokušaja da se piše RIGHT JOIN.
+
+---
+
+### FULL OUTER JOIN
+
+SQLAlchemy podržava puni spoljni spoj sa `full=True`:
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Product, Supplier
+
+statement = (
+    select(Product.product_id, Product.product_name, Supplier.supplier_id, Supplier.supplier_name)
+    .select_from(Product)
+    .join(Supplier, Supplier.supplier_id == Product.supplier_id, full=True)
+    .where(
+        Product.product_id.is_(None)
+        | Supplier.supplier_id.is_(None)
+    )
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+U proveravanoj kopiji rezultat sadrži proizvod `Bath Robe Waffle` bez dobavljača. SQLite je dodao `RIGHT` i `FULL OUTER JOIN` u verziji 3.39.0; proveri `SELECT sqlite_version()` u klijentu koji će izvršiti upit. Projektni Python koristi SQLite 3.45.1, pa podržava ovaj primer.
+
+---
+
+## Self joins i cross joins
+
+### Zaposleni i rukovodioci
+
+`Employee.manager_id` upućuje na `Employee.employee_id` u istoj tabeli. `aliased()` daje drugoj ORM referenci ime rukovodioca:
+
+```python
+from sqlalchemy import select
+from sqlalchemy.orm import aliased
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Employee
+
+manager = aliased(Employee, name="manager")
+
+statement = (
+    select(
+        Employee.employee_id,
+        Employee.first_name,
+        Employee.last_name,
+        Employee.job_title,
+        manager.first_name.label("manager_first_name"),
+        manager.last_name.label("manager_last_name"),
+    )
+    .select_from(Employee)
+    .outerjoin(manager, Employee.manager_id == manager.employee_id)
+    .order_by(Employee.employee_id)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+`Employee` je zaposleni, a `manager` je druga referenca na isti model. `outerjoin()` zadržava i Grace Okafor, jedinu osobu u početnoj kopiji bez rukovodioca; njene kolone rukovodioca su `None`.
+
+### Kategorije i roditeljske kategorije
+
+Ista tehnika radi za samoreferentnu vezu `Category.parent_id`:
+
+```python
+from sqlalchemy import select
+from sqlalchemy.orm import aliased
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Category
+
+parent = aliased(Category, name="parent")
+
+statement = (
+    select(
+        Category.category_id,
+        Category.category_name,
+        parent.category_name.label("parent_category"),
+    )
+    .select_from(Category)
+    .outerjoin(parent, Category.parent_id == parent.category_id)
+    .order_by(Category.category_id)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+Ovo prikazuje neposrednog roditelja, ne sve nivoe hijerarhije. `aliased()` utiče samo na konstrukciju upita; ne pravi novu tabelu niti menja bazu.
+
+### CROSS JOIN prodavnica i jedinstvenih kanala
+
+```python
+from sqlalchemy import select, true
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Order, Store
+
+channels = (
+    select(Order.channel.label("channel"))
+    .distinct()
+    .subquery("channels")
+)
+
+statement = (
+    select(Store.store_name, channels.c.channel)
+    .select_from(Store)
+    .join(channels, true())
+    .order_by(Store.store_name, channels.c.channel)
+)
+
+with SessionLocal() as session:
+    for row in session.execute(statement):
+        print(row)
+```
+
+Podupit vraća tri jedinstvena kanala. `.join(channels, true())` ne odbacuje nijedan par, pa se dobijaju svih 6 × 3 = 18 kombinacija. To je mreža za analizu, ne dokaz da svaka prodavnica ima prodaju kroz svaki kanal.
+
+## Agregatne funkcije
+
+`func.count`, `func.sum`, `func.avg`, `func.min` i `func.max` generišu SQL agregate. Njihovo ponašanje prema `NULL`, `DISTINCT` i praznom skupu određuje baza, ne Python:
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import OrderItem
+
+statement = select(
+    func.count().label("order_lines"),
+    func.sum(OrderItem.quantity).label("units"),
+    func.round(
+        func.sum(
+            OrderItem.quantity
+            * OrderItem.unit_price
+            * (1 - OrderItem.discount)
+        ),
+        2,
+    ).label("sales"),
+    func.round(func.avg(OrderItem.unit_price), 2).label("average_line_price"),
+    func.min(OrderItem.unit_price).label("minimum_line_price"),
+    func.max(OrderItem.unit_price).label("maximum_line_price"),
+)
+
+with SessionLocal() as session:
+    summary = session.execute(statement).one()
+    print(summary)
+```
+
+U proveravanoj kopiji rezultat sadrži 6826 linija, 17067 jedinica, prodaju `1135477.02`, prosečnu cenu linije `67.33`, minimum `12` i maksimum `899`. `func.count()` broji sve ulazne redove; `func.count(Order.customer_id)` bi brojao samo redove sa kupcem.
+
+### Broj porudžbina sa kupcem i jedinstveni kupci
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Order
+
+statement = select(
+    func.count(Order.customer_id).label("orders_with_customer"),
+    func.count(func.distinct(Order.customer_id)).label("unique_customers_in_orders"),
+)
+
+with SessionLocal() as session:
+    print(session.execute(statement).one())
+```
+
+`COUNT(column)` preskače `NULL`, a `COUNT(DISTINCT column)` dodatno broji svaku nenultu vrednost samo jednom. U ovoj kopiji to je 2941 porudžbina sa kupcem i 496 različitih kupaca među porudžbinama.
+
+### Prosek površine prodavnica i nedostajući podatak
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Store
+
+statement = select(
+    func.count().label("store_rows"),
+    func.count(Store.sq_ft).label("sizes_present"),
+    func.avg(Store.sq_ft).label("average_known_size"),
+    (func.sum(Store.sq_ft) / 6.0).label("sum_divided_by_six"),
+)
+
+with SessionLocal() as session:
+    print(session.execute(statement).one())
+```
+
+U kopiji su 6 prodavnica, ali samo 5 poznatih veličina. `AVG(Store.sq_ft)` daje `11400`; zbir podeljen sa šest daje `9500`, što pretpostavlja da nedostajuću veličinu treba tretirati kao nulu. SQLAlchemy ne uklanja tu razliku u značenju.
+
+### Količina i prosečan popust za proizvod
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import OrderItem, Product
+
+statement = (
+    select(
+        Product.product_id,
+        Product.product_name,
+        func.count().label("order_lines"),
+        func.sum(OrderItem.quantity).label("units_sold"),
+        func.round(func.avg(OrderItem.discount) * 100, 2).label(
+            "average_discount_percent"
+        ),
+    )
+    .select_from(OrderItem)
+    .join(Product, Product.product_id == OrderItem.product_id)
+    .where(Product.product_id == 7)
+    .group_by(Product.product_id, Product.product_name)
+)
+
+with SessionLocal() as session:
+    print(session.execute(statement).one())
+```
+
+U proveravanoj kopiji proizvod 7 je `Dutch Oven 6qt`; ima 89 linija, ukupno 199 jedinica i prosečan popust po liniji od `2.08%`. Ako želiš prosek ponderisan količinom, koristi `SUM(quantity * discount) / SUM(quantity)` umesto `AVG(discount)`.
+
+## Grupisanje, HAVING i GROUP_CONCAT
+
+`group_by()` pravi grupe, a `having()` filtrira grupe prema agregatnim rezultatima. `where()` i dalje filtrira pojedinačne redove pre grupisanja:
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Employee, Order, Store
+
+orders_by_channel = (
+    select(Order.channel, func.count().label("order_count"))
+    .group_by(Order.channel)
+    .order_by(func.count().desc(), Order.channel)
+)
+
+frequent_customers = (
+    select(Order.customer_id, func.count().label("order_count"))
+    .where(Order.customer_id.is_not(None))
+    .group_by(Order.customer_id)
+    .having(func.count() >= 12)
+    .order_by(func.count().desc(), Order.customer_id)
+)
+
+teams_by_store = (
+    select(
+        Store.store_id,
+        Store.store_name,
+        func.count(Employee.employee_id).label("employee_count"),
+        func.group_concat(Employee.first_name, ", ").label("team"),
+    )
+    .select_from(Store)
+    .outerjoin(Store.employees)
+    .group_by(Store.store_id, Store.store_name)
+    .order_by(Store.store_id)
+)
+
+with SessionLocal() as session:
+    print(session.execute(orders_by_channel).all())
+    print(session.execute(frequent_customers).all())
+    print(session.execute(teams_by_store).all())
+```
+
+U proveravanoj kopiji prvi upit vraća `Store: 1883`, `Online: 1360` i `Phone: 170`. Upit za kupce vraća deset ID-jeva sa najmanje 12 porudžbina. Transkript navodi 1083 Store porudžbine, ali taj broj ne odgovara radnoj kopiji. `GROUP_CONCAT()` pravi po jedan string zaposlenih za svaku prodavnicu; bez `ORDER BY` unutar agregata redosled imena nije garantovan. Za sortiranje elemenata koristi SQLite sintaksu `GROUP_CONCAT(value, ', ' ORDER BY sort_key)`, dostupnu od SQLite 3.44.0; ORM primer iznad namerno prikazuje osnovni poziv funkcije.
+
+## Podupiti
+
+### Skalarni podupit i lista za `IN`
+
+`.scalar_subquery()` pretvara `SELECT` koji vraća jednu vrednost u skalarni izraz. `IN` prima `SELECT` koji vraća jednu kolonu i može da vrati više redova:
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Customer, Order, Product
+
+average_price = select(func.avg(Product.unit_price)).scalar_subquery()
+above_average_products = (
+    select(Product.product_id, Product.product_name, Product.unit_price)
+    .where(Product.unit_price > average_price)
+    .order_by(Product.unit_price.desc(), Product.product_id)
+)
+
+returned_customer_ids = (
+    select(Order.customer_id)
+    .where(
+        Order.status == "Returned",
+        Order.customer_id.is_not(None),
+    )
+)
+returned_customers = (
+    select(Customer.customer_id, Customer.first_name, Customer.last_name)
+    .where(Customer.customer_id.in_(returned_customer_ids))
+    .order_by(Customer.customer_id)
+    .limit(10)
+)
+
+with SessionLocal() as session:
+    print(session.execute(above_average_products).all())
+    print(session.execute(returned_customers).all())
+```
+
+U proveravanoj kopiji 17 proizvoda su iznad prosečne cene; 78 kupaca imaju bar jednu vraćenu porudžbinu. `LIMIT 10` je na spoljašnjem upitu i prikazuje prvih deset kupaca prema `customer_id`.
+
+### `NOT EXISTS` za nepostojeće veze
+
+```python
+from sqlalchemy import select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Customer, Order, OrderItem, Product
+
+customer_has_order = (
+    select(1)
+    .select_from(Order)
+    .where(Order.customer_id == Customer.customer_id)
+    .exists()
+)
+customers_without_orders = (
+    select(Customer.customer_id, Customer.first_name, Customer.last_name)
+    .where(~customer_has_order)
+    .order_by(Customer.customer_id)
+)
+
+product_has_order = (
+    select(1)
+    .select_from(OrderItem)
+    .where(OrderItem.product_id == Product.product_id)
+    .exists()
+)
+products_never_ordered = (
+    select(Product.product_id, Product.product_name)
+    .where(~product_has_order)
+    .order_by(Product.product_id)
+)
+
+with SessionLocal() as session:
+    print(session.execute(customers_without_orders).all())
+    print(session.execute(products_never_ordered).all())
+```
+
+Negacija sa `~` primenjena na `Exists` izražava `NOT EXISTS`. U ovom paketu `orders.customer_id` može biti `NULL`, zato `NOT IN (select customer_id from orders)` ne bi bio zamena: `NULL` bi učinio rezultat poređenja nepoznatim. Provera je read-only.
+
+### Izvedena tabela i maksimum po kategoriji
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Category, Order, Product
+
+per_customer = (
+    select(
+        Order.customer_id.label("customer_id"),
+        func.count().label("order_count"),
+    )
+    .where(Order.customer_id.is_not(None))
+    .group_by(Order.customer_id)
+    .subquery("per_customer")
+)
+average_orders = select(func.round(func.avg(per_customer.c.order_count), 3))
+
+max_per_category = (
+    select(
+        Product.category_id.label("category_id"),
+        func.max(Product.unit_price).label("max_price"),
+    )
+    .group_by(Product.category_id)
+    .subquery("max_per_category")
+)
+most_expensive_products = (
+    select(
+        Category.category_name,
+        Product.product_id,
+        Product.product_name,
+        Product.unit_price,
+    )
+    .join(Product, Product.category_id == Category.category_id)
+    .join(
+        max_per_category,
+        (Product.category_id == max_per_category.c.category_id)
+        & (Product.unit_price == max_per_category.c.max_price),
+    )
+    .order_by(Category.category_id, Product.product_id)
+)
+
+with SessionLocal() as session:
+    print(session.execute(average_orders).scalar_one())
+    print(session.execute(most_expensive_products).all())
+```
+
+`.subquery()` daje izvedenoj tabeli ime; njene kolone se koriste preko `.c`, na primer `per_customer.c.order_count`. Prosek je `5.929` porudžbina za 496 kupaca. Upit za maksimum vraća 13 kategorija sa proizvodima; ako više proizvoda deli maksimalnu cenu, biće vraćeni svi. Kategorija `Kitchen` trenutno nema proizvode.
+
+## Common Table Expressions (CTE)
+
+Običan CTE pravi se pomoću `.cte("ime")`; rekurzivni CTE počinje sa `.cte("ime", recursive=True)` i dobija svoj rekurzivni deo preko `.union_all(...)`. Primer ispod sažima prihod po prodavnici, pa rekurzivno pravi putanje kategorija i broji zaposlene po nivou:
+
+```python
+from sqlalchemy import func, literal, select
+from sqlalchemy.orm import aliased
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Category, Employee, Order, OrderItem, Store
+
+store_sales = (
+    select(
+        Order.store_id.label("store_id"),
+        func.sum(
+            OrderItem.quantity
+            * OrderItem.unit_price
+            * (1 - OrderItem.discount)
+        ).label("revenue"),
+    )
+    .select_from(Order)
+    .join(OrderItem, OrderItem.order_id == Order.order_id)
+    .where(Order.store_id.is_not(None), Order.status != "Cancelled")
+    .group_by(Order.store_id)
+    .cte("store_sales")
+)
+sales_by_store = (
+    select(Store.store_name, func.round(store_sales.c.revenue, 2).label("revenue"))
+    .join(store_sales, store_sales.c.store_id == Store.store_id)
+    .order_by(store_sales.c.revenue.desc(), Store.store_id)
+)
+
+category_tree = (
+    select(
+        Category.category_id.label("category_id"),
+        Category.category_name.label("path"),
+        literal(0).label("depth"),
+    )
+    .where(Category.parent_id.is_(None))
+    .cte("category_tree", recursive=True)
+)
+child = aliased(Category, name="child")
+category_tree = category_tree.union_all(
+    select(
+        child.category_id,
+        category_tree.c.path + " > " + child.category_name,
+        category_tree.c.depth + 1,
+    )
+    .select_from(child)
+    .join(category_tree, child.parent_id == category_tree.c.category_id)
+)
+category_paths = (
+    select(category_tree.c.category_id, category_tree.c.path, category_tree.c.depth)
+    .order_by(category_tree.c.path)
+)
+
+employee_chain = (
+    select(Employee.employee_id.label("employee_id"), literal(0).label("level"))
+    .where(Employee.manager_id.is_(None))
+    .cte("employee_chain", recursive=True)
+)
+report = aliased(Employee, name="report")
+employee_chain = employee_chain.union_all(
+    select(report.employee_id, employee_chain.c.level + 1)
+    .select_from(report)
+    .join(employee_chain, report.manager_id == employee_chain.c.employee_id)
+)
+employees_per_level = (
+    select(employee_chain.c.level, func.count().label("employee_count"))
+    .group_by(employee_chain.c.level)
+    .order_by(employee_chain.c.level)
+)
+
+with SessionLocal() as session:
+    print(session.execute(sales_by_store).all())
+    print(session.execute(category_paths).all())
+    print(session.execute(employees_per_level).all())
+```
+
+U proveravanoj kopiji prodaja po prodavnicama počinje sa Austin `134744.59`; kategorija CTE vraća 14 redova, a najdublji nivo je 2. Broj zaposlenih po nivoima je `1, 2, 7, 31` za nivoe `0–3`. Kao i kod SQL-a, CTE nije trajna tabela, a rekurzivni CTE mora imati pravilnu vezu i strategiju za sprečavanje ciklusa kada su podaci potencijalno ciklični.
+
+## Set operatori
+
+SQLAlchemy 2.0 kombinuje `Select` objekte pomoću `.union()`, `.union_all()`, `.intersect()` i `.except_()`. Svaki `SELECT` mora da izloži isti broj kolona istim redosledom, kao i u običnom SQL-u:
+
+```python
+from sqlalchemy import literal, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import (
+    Customer,
+    Employee,
+    OrderItem,
+    Product,
+    Store,
+)
+
+store_locations = select(
+    Store.city.label("city"),
+    Store.state.label("state"),
+)
+customer_locations = select(Customer.city, Customer.state)
+locations = store_locations.union(customer_locations).subquery("locations")
+first_locations = (
+    select(locations.c.city, locations.c.state)
+    .order_by(locations.c.state, locations.c.city)
+    .limit(15)
+)
+
+employee_rows = select(
+    Employee.first_name.label("first_name"),
+    Employee.last_name.label("last_name"),
+    literal("employee").label("person_type"),
+)
+customer_rows = select(
+    Customer.first_name,
+    Customer.last_name,
+    literal("customer").label("person_type"),
+)
+people = employee_rows.union_all(customer_rows).subquery("people")
+people_list = (
+    select(people.c.first_name, people.c.last_name, people.c.person_type)
+    .order_by(people.c.last_name, people.c.first_name, people.c.person_type)
+)
+
+store_cities = (
+    select(Store.city.label("city"))
+    .intersect(select(Customer.city))
+    .subquery("store_cities")
+)
+common_cities = select(store_cities.c.city).order_by(store_cities.c.city)
+
+unsold_products = (
+    select(Product.product_id.label("product_id"))
+    .except_(select(OrderItem.product_id))
+    .subquery("unsold_products")
+)
+products_never_sold = select(unsold_products.c.product_id).order_by(
+    unsold_products.c.product_id
+)
+
+with SessionLocal() as session:
+    print(session.execute(first_locations).all())
+    print(session.execute(people_list).all())
+    print(session.execute(common_cities).all())
+    print(session.execute(products_never_sold).all())
+```
+
+U Brightwater kopiji `UNION` daje 21 jedinstvenu lokaciju, `UNION ALL` spaja 541 osobu, `INTERSECT` vraća šest zajedničkih gradova, a `EXCEPT` vraća proizvode 46 i 56. `.subquery()` omogućava da se compound rezultat koristi kao izvor kolona za spoljašnji `SELECT` i da mu se doda završni `ORDER BY` ili `LIMIT`. Rezultat set operatora i dalje određuju pravila SQLite-a.
+
+## Projekt 2: analiza prodaje
+
+Ovi upiti odgovaraju zadacima iz [završnog projekta oblasti 09](../09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md):
+
+```python
+from sqlalchemy import func, select
+
+from sqlalchemy_brightwater.db.database import SessionLocal
+from sqlalchemy_brightwater.models import Category, Order, OrderItem, Product, Store
+
+line_revenue = (
+    OrderItem.quantity
+    * OrderItem.unit_price
+    * (1 - OrderItem.discount)
+)
+month = func.strftime("%Y-%m", Order.order_date)
+
+monthly_sales = (
+    select(
+        month.label("month"),
+        func.round(func.sum(line_revenue), 2).label("revenue"),
+        func.count(func.distinct(Order.order_id)).label("order_count"),
+    )
+    .select_from(Order)
+    .join(OrderItem, OrderItem.order_id == Order.order_id)
+    .where(
+        Order.status != "Cancelled",
+        Order.order_date >= "2025-01-01",
+    )
+    .group_by(month)
+    .order_by(month)
+)
+
+category_sales = (
+    select(
+        Category.category_id,
+        Category.category_name,
+        func.round(func.sum(line_revenue), 2).label("revenue"),
+    )
+    .select_from(OrderItem)
+    .join(Product, Product.product_id == OrderItem.product_id)
+    .join(Category, Category.category_id == Product.category_id)
+    .join(Order, Order.order_id == OrderItem.order_id)
+    .where(Order.status != "Cancelled")
+    .group_by(Category.category_id, Category.category_name)
+    .order_by(func.sum(line_revenue).desc(), Category.category_id)
+)
+
+total_orders = select(func.count()).select_from(Order).scalar_subquery()
+channel_share = (
+    select(
+        Order.channel,
+        func.count().label("order_count"),
+        func.round(func.count() * 100.0 / total_orders, 1).label("share_percent"),
+    )
+    .group_by(Order.channel)
+    .order_by(func.count().desc(), Order.channel)
+)
+
+year = func.strftime("%Y", Order.order_date)
+store_year_sales = (
+    select(
+        Order.store_id.label("store_id"),
+        year.label("year"),
+        func.sum(line_revenue).label("revenue"),
+    )
+    .select_from(Order)
+    .join(OrderItem, OrderItem.order_id == Order.order_id)
+    .where(Order.store_id.is_not(None), Order.status != "Cancelled")
+    .group_by(Order.store_id, year)
+    .cte("store_year_sales")
+)
+store_year_report = (
+    select(
+        Store.store_name,
+        store_year_sales.c.year,
+        func.round(store_year_sales.c.revenue, 2).label("revenue"),
+    )
+    .join(store_year_sales, store_year_sales.c.store_id == Store.store_id)
+    .order_by(store_year_sales.c.year, Store.store_id)
+)
+
+with SessionLocal() as session:
+    print(session.execute(monthly_sales).all())
+    print(session.execute(category_sales).all())
+    print(session.execute(channel_share).all())
+    print(session.execute(store_year_report).all())
+```
+
+Proverena Brightwater kopija daje 22 mesečna reda (`2025-01` do `2026-10`), 13 kategorija, kanalske udele `Store 55.2%`, `Online 39.8%`, `Phone 5.0%` i 12 redova prodavnica/godina. `COUNT(DISTINCT Order.order_id)` je potreban zato što JOIN sa `OrderItem` daje po jedan red za svaku stavku. Udeo kanala izračunat je nad svim porudžbinama, dok prihod isključuje samo otkazane i uključuje vraćene porudžbine prema definiciji projekta.
+
 ## Provera
 
 Iz korena repozitorijuma:
@@ -80,3 +904,5 @@ PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
 ```
 
 Testovi čitaju šemu referentne baze read-only; upise i provere ograničenja pristupa rade u memorijskoj ili pytest privremenoj bazi, ne nad Brightwater ili Chinook bazama.
+
+---

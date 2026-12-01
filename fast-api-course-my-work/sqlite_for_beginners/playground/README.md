@@ -26,7 +26,8 @@ playground/
     ├── 05_table_joins/
     ├── 06_sqlite_aggregate_functions/
     ├── 07_course_updates_intro/
-    └── 08_querying_data_UPDATED/
+    ├── 08_querying_data_UPDATED/
+    └── 09_joining_and_relationships_UPDATED/
 ```
 
 Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja.
@@ -51,14 +52,19 @@ Poslednja komanda otvara SQLite CLI i kreira `sandbox.db` ako ne postoji. Izađi
 
 Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/README.md](./databases/README.md). Postojeće radne baze ne menjaj niti prepisuj bez prethodne provere i dogovora.
 
+---
+
 ## Rad na SQL vežbama
 
 1. Otvori teorijsku lekciju i pročitaj zadatke u odeljku **Vežbe**.
 2. Otvori istoimeni `.sql` fajl u odgovarajućem podfolderu `sql/`.
 3. Prvo pokušaj svaki zadatak samostalno. Zatim pokreni odgovarajući SQL blok da proveriš rezultat; tekstualne ili dijagramske odgovore dopiši u komentarima ili svojim beleškama.
+
 4. Izaberi bazu prema vrsti vežbe:
    - Oblast 00: `01_what_is_sqlite.sql` i `03_how_to_connect_to_sqlite.sql` su provere za Chinook kopiju; `02_attaching_sample_database_to_sqlite.sql` i `04_database_concepts.sql` pokreći iz root-a u svežoj `:memory:` konekciji. Skripta 02 priključuje postojeće Chinook fajlove kao read-only; skripta 04 pravi i popunjava sopstvene tabele samo u memoriji.
+
    - Oblasti 02, 04, 05 i 06 sadrže upite za čitanje Chinook baze. Koristi `databases/chinook_practice.db` samo za čitanje. Agregatne funkcije u oblasti 06 uključuju i CTE primere nad privremenim vrednostima, ali ne menjaju bazu.
+
    - Oblast 03 kreira tabele i menja ili briše podatke. Za CLI otvori novu memorijsku bazu iz root-a repozitorijuma:
 
    ```bash
@@ -73,36 +79,110 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/02_retriving_data_and_manipulating_data/01_sqlite_select_statement.sql
    ```
 
-   Primer iz oblasti 03, koji treba pokrenuti u svežoj `:memory:` konekciji:
+   **Primer iz oblasti 03, koji treba pokrenuti u svežoj `:memory:` konekciji:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/01_sqlite_constraints.sql
    ```
 
-   Primer iz oblasti 04:
+   **Primer iz oblasti 04:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/04_some_sqlite_operators/01_sqlite_BETWEEN_operator.sql
    ```
 
-   Primer iz oblasti 05:
+   **Primer iz oblasti 05:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/05_table_joins/01_sqlite_LEFT_join.sql
    ```
 
-   Primer iz oblasti 06:
+   **Primer iz oblasti 06:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.sql
    ```
 
+   **Primer iz oblasti 09, nakon što je Brightwater radna kopija otvorena read-only:**
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/02_INNER_JOIN.sql
+   ```
+
+   **Primer iz oblasti 09, lekcija 03 (SQLite 3.39.0 ili noviji):**
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 04:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 05:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 06 (SQLite 3.44.0 ili noviji za uređeni `GROUP_CONCAT`):
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 07:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/07_subqueries.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 08:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.sql
+   ```
+
+   Primer iz oblasti 09, lekcija 09:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.sql
+   ```
+
+   Primer iz oblasti 09, završni projekat:
+
+   ```sql
+   .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.sql
+   ```
+
 6. Materijali za ažurirani kurs:
    - Oblast `07_course_updates_intro` koristi Brightwater radnu kopiju za čitanje. Skripte `03_set_up_sqlite.sql`, `04_open_the_brightwater_database.sql` i `05_tour_of_DB_browser_for_SQlite.sql` su read-only. `06_create_and_delete_database.sql` kreira tabelu i unosi probni red, zato ga pokreći **isključivo u novoj `sqlite3 :memory:` konekciji**.
+
    - Oblast `08_querying_data_UPDATED` sadrži po jednu read-only SQL skriptu za svaku od devet lekcija. Koristi `brightwater_practice.db` otvorenu sa `-readonly`; SQL fajlove možeš izvršavati pojedinačno ili učitati pomoću `.read`.
+
+   - Oblast `09_joining_and_relationships_UPDATED` dobija po jednu SQL skriptu uz svaku obrađenu lekciju. Otvori `brightwater_practice.db` sa `-readonly`; zasebne CLI beleške dodajemo samo kada lekcija sadrži CLI-specifične komande ili postupak. Skripta za lekciju 03 koristi `RIGHT JOIN` i `FULL OUTER JOIN`, pa zahteva SQLite 3.39.0 ili noviji. Uređeni `GROUP_CONCAT` u skripti lekcije 06 zahteva SQLite 3.44.0 ili noviji.
+
    - CLI tokovi za upoznavanje Brightwater-a i memorijsku bazu opisani su u `cli/05_brightwater_cli_setup_and_tour.txt` i `cli/06_create_delete_in_memory_database.txt`. Drugi fajl ne otvara niti pravi memorijsku bazu: najpre pokreni `sqlite3 :memory:` iz Bash-a, pa tek onda učitaj `.txt` fajl pomoću `.read`.
 
-Putanje u primerima su date u odnosu na root repozitorijuma. Ako radiš u GUI ekstenziji, otvori `.sql` fajl i izvrši upit nad povezanom bazom. Oblast 01 se vežba kroz fajlove u `cli/`; oni sadrže dot-komande, a ne SQL skripte.
+---
+
+## Pre pokretanja SQL skripti
+
+Pre nego što učitaš SQL skriptu pomoću `.read`, uveri se da je SQLite CLI pokrenut nad odgovarajućom bazom. Ako koristiš memorijsku bazu, pokreni:
+
+```bash
+sqlite3 :memory:
+```
+
+Zatim možeš učitati skriptu:
+
+```sql
+.read putanja/do/tvoje/skripte.sql
+```
+
+**NAPOMENA:** Putanje u primerima su date u odnosu na root repozitorijuma. Ako radiš u GUI ekstenziji, otvori `.sql` fajl i izvrši upit nad povezanom bazom. Oblast 01 se vežba kroz fajlove u `cli/`; oni sadrže dot-komande, a ne SQL skripte.
 
 Pre `.read` komande, SQLite CLI mora već biti pokrenut nad bazom. Kada vidiš SQLite prompt, na primer `SQLite>`, možeš odmah uneti SQL upit i pritisnuti Enter:
 
@@ -126,6 +206,29 @@ Fajlovi u `cli/` služe za beleženje komandi koje počinju tačkom, kao što su
 
 Za vežbe iz oblasti 03, [04_sqlite_schema_and_drop_table.txt](./cli/04_sqlite_schema_and_drop_table.txt) koristi `.tables` i `.schema` za pregled DDL-a, zatim demonstrira `DROP TABLE` unutar transakcije i vraćanje šeme sa `ROLLBACK`. Pokreni je iz nove `sqlite3 :memory:` konekcije.
 
-`01_what_is_sqlite3_tool.txt` i `02_some_commonly_used_sqlite3_commands.txt` sadrže bezbedne provere nad Chinook kopijom; druga skripta uključuje i uspešan upit bez rezultata. U CLI-ju 3.54.1 interaktivna kombinacija `.headers on` i praznog CSV rezultata ne prikazuje zaglavlje; teorijska lekcija pokazuje `-header` kao alternativu kada je zaglavlje potrebno. `03_sqlite_dump_command.txt` proverava bazu, a granični slučaj prazne tabele demonstrira se u odvojenoj memorijskoj sesiji. Beleške u `cli/` služe za vežbe komandnog alata. Rešenja redovnih SQL vežbi čuvaj u odgovarajućim `.sql` fajlovima u `playground/sql/`; možeš ih pokrenuti pojedinačno na promptu ili učitati pomoću `.read`.
+`01_what_is_sqlite3_tool.txt` i `02_some_commonly_used_sqlite3_commands.txt` sadrže bezbedne provere nad Chinook kopijom; druga skripta uključuje i uspešan upit bez rezultata. \
+
+U CLI-ju 3.54.1 interaktivna kombinacija `.headers on` i praznog CSV rezultata ne prikazuje zaglavlje; teorijska lekcija pokazuje `-header` kao alternativu kada je zaglavlje potrebno.
+
+`03_sqlite_dump_command.txt` proverava bazu, a granični slučaj prazne tabele demonstrira se u odvojenoj memorijskoj sesiji.
+
+Beleške u `cli/` služe za vežbe komandnog alata. Rešenja redovnih SQL vežbi čuvaj u odgovarajućim `.sql` fajlovima u `playground/sql/`; možeš ih pokrenuti pojedinačno na promptu ili učitati pomoću `.read`.
 
 Vežbe koje izvoze fajlove (na primer CSV ili SQL dump) pokreći iz root-a repozitorijuma i čuvaj rezultate u `playground/`. Pre nego što ih dodaš u Git, proveri da ne sadrže nepotrebne ili osetljive podatke.
+
+---
+
+## Napomene
+
+- Uvek proveri da li su fajlovi koje učitavaš u CLI validni i da ne sadrže osetljive podatke.
+- Koristi `.read` za učitavanje skripti kako bi se izbegle greške pri ručnom kucanju komandi.
+- Za SQL vežbe koristi odvojene `.sql` fajlove i pokreći ih u odgovarajućim sesijama SQLite CLI-ja.
+
+- Kada izvoziš rezultate u fajlove, uvek proveri putanje i sadržaj kako bi izbegao prepisivanje važnih podataka ili curenje osetljivih informacija.
+
+- Redovno proveravaj verziju SQLite CLI-ja koju koristiš, jer se ponašanje komandi i podrška za određene opcije može razlikovati između verzija.
+
+- Uvek testiraj svoje skripte u čistoj sesiji kako bi izbegao neželjene posledice prethodnih komandi ili promena u bazi.
+- Prati dobre prakse verzionisanja i čuvanja rezervnih kopija važnih podataka pre izvođenja destruktivnih operacija kao što su `DROP TABLE` ili `DELETE`.
+
+---

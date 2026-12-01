@@ -141,3 +141,44 @@ SELECT 0.1 + 0.2 AS floating_point_sum,
 
 -- REAL je binarni floating-point tip; ne oslanjaj se na njega za
 -- novčanu tačnost bez dodatnog dizajna (npr. čuvanje centi kao INTEGER).
+
+-- @block Vežba 5: Uporedi sirovi BLOB sa tekstom koji vraća quote()
+SELECT
+    X'41' AS raw_blob,
+    quote(X'41') AS blob_as_sql,
+    typeof(X'41') AS raw_class,
+    typeof(quote(X'41')) AS quote_class,
+    hex(quote(X'41')) AS quote_text_bytes;
+
+-- Očekivane vrednosti su BLOB, tekst X'41', blob, text i 5827343127.
+-- U CLI-ju, sa .headers off i .mode quote, red se prikazuje kao:
+-- x'41','X''41''','blob','text','5827343127'
+-- Sa .mode list, podrazumevanim separatorom |, prikaz je:
+-- A|X'41'|blob|text|5827343127
+-- Različit prikaz ne menja tipove ni vrednosti.
+
+-- @block Vežba 6.1: Dvostruki apostrof u tekstualnom literalu
+SELECT
+    'it''s a value' AS text_value,
+    quote('it''s a value') AS sql_literal,
+    typeof('it''s a value') AS source_class,
+    typeof(quote('it''s a value')) AS quote_class;
+
+-- Tekst je it's a value; quote() vraća tekstualni SQL literal
+-- 'it''s a value'. Obe vrednosti imaju klasu text.
+
+-- @block Vežba 6.2: quote() i tekst sa ugrađenim NUL znakom
+WITH sample(value) AS (
+    VALUES ('left' || char(0) || 'right')
+)
+SELECT
+    quote(value) AS quoted_value,
+    typeof(value) AS source_class,
+    hex(value) AS source_bytes,
+    hex(quote(value)) AS quoted_bytes
+FROM sample;
+
+-- U .mode list očekivani rezultat:
+-- 'left'|text|6C656674007269676874|276C65667427
+-- quote() prekida zapis pre prvog NUL znaka; izvorni tekst i dalje
+-- sadrži i bajtove reči right posle NUL-a.
