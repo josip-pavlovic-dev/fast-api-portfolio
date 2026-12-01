@@ -1,0 +1,15 @@
+first_name,last_name,email,phone,state,signed_up_on
+john,smith,john.smith@example.com,(512) 555-0141,tx,2026-11-01
+AMELIA,Brown,AMELIA.BROWN@EXAMPLE.COM,+1-555.123.4567,TX ,2026-11-02
+  Priya,Patel ,priya.patel@example.com,555 987 6543,Co,2026-11-03
+carlos,garcia,carlos.garcia@example.com,5559876543x,GA,2026-11-04
+Mei,LEE,MEI.LEE@EXAMPLE.COM,+1 (303) 555-0199,ga,2026-11-05
+zoe ,wright,zoe.wright@example.com,404.555.0123,ma,2026-11-06
+Omar,Hassan,omar.hassan@example.com,555-0100,IL,2026-11-07
+hannah,walker,hannah.walker.example.com,(617)555-0177,or,2026-11-08
+Liam,O'Neil,liam.oneil@example.com,+15125550142,Tx,2026-11-09
+ava,young,ava.young@example.com,312 555 0188,co,2026-11-01
+Priya ,patel,priya.patel@example.com,555 987 6543,CO,2026-11-03
+john,Smith,John.Smith@example.com ,(512) 555-0141,TX,2026-11-01
+Carlos,Garcia,carlos.garcia@example.com,555-0100,GA,2026-11-04
+leo,adams,leo.adams3@example.com,543-272-4888,CO,2026-11-05

@@ -1,0 +1,90 @@
+SQLITE FOR BEGINNERS: SQL WITH REAL PROJECTS - LESSON FILES
+============================================================
+
+WHAT TO DO WITH THIS FOLDER (shown in the Set up lesson)
+  1. Extract the lesson files zip into your course folder, Documents\SQLite Course
+     (the folder you make in the Set up lesson, where sqlite3.exe is).
+  2. Open SQLite_course_lesson_files and copy the files that sit loose in it
+     (the .db, .csv and .sql files) up into SQLite Course itself, next to sqlite3.exe.
+     The lessons run commands like  sqlite3 brightwater.db  and  .read weekly.sql  from
+     SQLite Course, so those files must be there. The four numbered folders can stay where they are.
+  3. Keep the original zip. If a database gets changed or damaged while you practise,
+     unzip a fresh copy.
+
+Use Command Prompt for the terminal lessons. If your terminal shows PS at the start of the
+line, it's PowerShell: type cmd and press Enter to switch to Command Prompt first.
+
+Mac users: start with  1 Guides\Mac_setup_guide.pdf.
+
+
+WHAT'S IN THIS FOLDER
+---------------------
+
+READ ME FIRST.txt                 This file.
+
+THE DATABASES (used in the lessons)
+  brightwater.db                  The Brightwater Home database. Used in almost every lesson.
+  archive.db                      Last year's orders. Used in "Work across databases" (ATTACH).
+  brightwater_load_test.db        A copy with 3 broken foreign keys. Used in "Health checks and repair".
+  brightwater_damaged.db          A deliberately damaged copy, for .recover. Used in "Health checks and repair".
+
+DATA FILES TO IMPORT
+  new_products.csv                A supplier's product file. Used in "Import and export".
+  new_signups.csv                 Messy sign-ups to clean. Used in "Data cleaning".
+
+SCRIPTS YOU RUN IN THE LESSONS
+  weekly.sql                      The weekly sales report. Used in "Automate a report".
+  fts5_sync_triggers.sql          Keeps the full-text search index up to date. Used in "Full-text search with FTS5".
+  gift_cards_setup.sql            Creates the gift_cards table. Used in "Change a live database safely"
+                                  (run it on a practice copy).
+  migration_gift_cards.sql        The migration shown in "Change a live database safely".
+  migration_001.sql               The capstone migration. Used in "Capstone part 2".
+
+
+1 Guides
+  Brightwater_dataset_guide.pdf   One page: every table, column and relationship, and the rules the
+                                  course uses (revenue, cancelled orders, walk-in customers). Print it!
+  Mac_setup_guide.pdf             Mac users: how to install the tools, and the Mac version of every
+                                  Windows step (Cmd+Return, ./sqlite3 and so on).
+  Windows_Task_Scheduler_guide.txt  How to run a report or a backup automatically on a schedule.
+
+2 SQL from each lesson
+  Every query and command from the videos, so you can run them yourself or copy a line you missed.
+  One subfolder per course section. Each file is named after its video, e.g. 05_select.sql.
+    NN_name.sql                   Queries from that lesson. Open brightwater.db in DB Browser
+                                  (Execute SQL tab), paste one query at a time, and run it.
+    NN_name_terminal.sql          For lessons recorded in the terminal: every command, in the order typed.
+                                  Lines starting with  C:\>  are typed at the Windows prompt, not in sqlite3.
+  Subfolders:
+    1 Querying data               Lessons 05-13
+    2 Joining and summarizing     Lessons 14-23
+    3 Building and changing data  Lessons 24-30
+    4 Modern SQLite               Lessons 31-35
+    5 Looking after a database    Lessons 36-44
+    6 Capstone and wrap-up        Lessons 45-46
+
+3 Projects and capstone
+  Project_1_brief.txt             Project 1: the October store report.
+  Project_2_brief.txt             Project 2: sales analysis for the head of retail.
+  Capstone_brief.txt              Capstone parts 1 and 2: redesign the loyalty programme, then hand
+                                  over the database.
+  Capstone_handover_note_template.txt  The handover note to fill in for Capstone part 2.
+  Try each one yourself before you watch the solution video.
+
+4 Exercise answers
+  exercise_answers.sql            Answers to every "Your turn" exercise. Try them yourself first!
+  stock_check.sql                 Answer to the "Your turn" in "Automate a report".
+  migration_002_answer.sql        Answer to the "Your turn" in "Change a live database safely".
+
+
+IF SQLITE3 SAYS "database is locked"
+  DB Browser is holding unsaved changes. Click Write Changes (Ctrl+S) in DB Browser, or close it,
+  then run the command again. Do this whenever you switch from DB Browser to the terminal.
+
+GOOD HABITS
+  - Practise on a copy:   sqlite3 brightwater.db "VACUUM INTO 'brightwater_practice.db'"
+  - For the capstone, start from a fresh brightwater.db (its PRAGMA user_version must be 0).
+  - Everything in this course is free: sqlite3 and the other SQLite tools from sqlite.org,
+    and DB Browser for SQLite from sqlitebrowser.org.
+
+All companies, people, emails and phone numbers are fictional.

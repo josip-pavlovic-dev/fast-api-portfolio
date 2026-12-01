@@ -1,0 +1,33 @@
+PROJECT 2: SALES ANALYSIS FOR THE HEAD OF RETAIL
+Brightwater Home - data team
+
+FROM:  Daniel Reyes, Head of Retail
+TO:    Sam, data team
+"I'm preparing for the annual planning meeting. Can you send me monthly revenue and order
+ counts since January 2025, revenue by product category, and each sales channel's share of orders?"
+
+DEFINITIONS (agreed with finance)
+- Revenue = quantity x unit_price x (1 - discount), from order_items.
+- Cancelled orders are not revenue. Returned orders still count (refunds are handled separately).
+
+YOUR TASKS
+1. Monthly revenue and number of orders, by month (YYYY-MM), oldest first.
+2. Revenue by product category, highest first.
+3. Each channel's number of orders and percentage share of all orders (one decimal place).
+4. (Exercise) Revenue by store and by year, using a CTE.
+5. Write a short note to Daniel with your three main findings.
+
+SKILLS YOU'LL USE
+JOINs across orders, order_items, products and categories; SUM, COUNT(DISTINCT), GROUP BY;
+strftime('%Y-%m', ...); a subquery for the percentage; a CTE.
+
+EXAMPLE NOTE TO DANIEL (yours will be in your own words)
+  Hi Daniel,
+  1. Revenue was $626,570 in 2025 and $442,468 in 2026 so far (January to October).
+  2. November and December 2025 were our two best months ($75,111 and $77,564): plan stock
+     and staff for the holidays.
+  3. Bedding is our biggest category ($168,266), ahead of Garden Furniture and Living Room.
+  Stores take 55.2% of orders, Online 39.8% and Phone 5.0%.
+  Sam
+
+Solution: lesson file 2 SQL from each lesson\2 Joining and summarizing\23_project2.sql, 4 Exercise answers\exercise_answers.sql, and the Project 2 lesson.

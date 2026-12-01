@@ -9,6 +9,7 @@ playground/
 ├── databases/
 │   ├── README.md
 │   ├── chinook_practice.db            # lokalna kopija Chinook baze
+│   ├── brightwater_practice.db        # lokalna kopija Brightwater baze
 │   └── sandbox.db                     # prazna baza za sopstvene eksperimente
 ├── cli/                               # beleške i vežbe za SQLite CLI alat
 │   ├── 01_what_is_sqlite3_tool.txt
@@ -32,9 +33,9 @@ Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, re
 
 ## Priprema baza
 
-Originalna baza ostaje ne izmenjena u `../chinook/chinook.db`. Vežbaj na lokalnoj kopiji. Fajlovi baza i njihovi `SQLite journal/WAL` prateći fajlovi su isključeni iz `Git`-a, dok su `SQL skripte` i `README` fajlovi verzionisani što omogućava praćenje promena u vežbama.
+Originalne Chinook i Brightwater baze ostaju neizmenjene. Vežbaj na lokalnim kopijama. Fajlovi baza i njihovi `SQLite journal/WAL` prateći fajlovi su isključeni iz `Git`-a, dok su `SQL skripte` i `README` fajlovi verzionisani što omogućava praćenje promena u vežbama.
 
-Prvi put napravi kopiju i praznu bazu iz root-a repozitorijuma:
+Prvi put napravi kopiju i praznu bazu iz root-a repozitorijuma, nakon provere da ciljni fajlovi još ne postoje:
 
 ```bash
 mkdir -p fast-api-course-my-work/sqlite_for_beginners/playground/databases
@@ -42,9 +43,9 @@ cp fast-api-course-my-work/sqlite_for_beginners/chinook/chinook.db fast-api-cour
 sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/databases/sandbox.db
 ```
 
-Poslednja komanda otvara SQLite CLI i kreira `sandbox.db` ako ne postoji. Izađi iz CLI-ja komandom `.quit`. Za resetovanje Chinook kopije ponovo pokreni `cp` komandu; ona će zameniti lokalnu kopiju originalom.
+Poslednja komanda otvara SQLite CLI i kreira `sandbox.db` ako ne postoji. Izađi iz CLI-ja komandom `.quit`. Komanda `cp` prepisuje postojeće odredište; nemoj je ponavljati radi resetovanja bez provere sadržaja i izričitog dogovora.
 
-Detalji o lokalnim bazama i njihovom ponovnom kreiranju nalaze se u [databases/README.md](./databases/README.md).
+Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/README.md](./databases/README.md). Postojeće radne baze ne menjaj niti prepisuj bez prethodne provere i dogovora.
 
 ## Rad na SQL vežbama
 

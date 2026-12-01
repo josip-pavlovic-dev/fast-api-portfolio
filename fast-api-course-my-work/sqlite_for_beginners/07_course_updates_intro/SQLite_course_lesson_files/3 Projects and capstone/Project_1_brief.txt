@@ -1,0 +1,29 @@
+PROJECT 1: THE OCTOBER STORE REPORT
+Brightwater Home - data team
+
+FROM:  Daniel Davis, Store Manager, Austin (store 1)
+TO:    Sam, data team
+"Can I get a list of our October orders, with the day of the week, and a flag on anything
+ that was cancelled or returned? I'd also like to see problem orders from the other stores,
+ and a quick summary."
+
+YOUR TASKS (use brightwater.db, in DB Browser or sqlite3)
+1. Austin's October 2026 orders: order ID, order date, the day name (Sun, Mon ... Sat),
+   status, and a column called flag that says CHECK for Cancelled or Returned orders.
+   Sort by order date.
+2. Problem orders from every store in October 2026: Cancelled or Returned orders,
+   with the store ID, sorted by store and date. (Online orders have no store; leave them out.)
+3. A one-row summary for Austin in October: number of orders, how many have shipped,
+   and the first and last order dates.
+
+SKILLS YOU'LL USE
+SELECT, WHERE with AND / IN / BETWEEN, IS NOT NULL, CASE, strftime('%w', ...), COUNT, MIN, MAX, ORDER BY.
+
+HINTS
+- strftime('%w', order_date) returns '0' for Sunday up to '6' for Saturday.
+- COUNT(shipped_date) counts only the rows where shipped_date isn't NULL.
+
+DELIVERABLE
+Save your three queries in a text file called project1.sql.
+Solution: lesson file 2 SQL from each lesson\1 Querying data\13_project1.sql, and the Project 1 lesson.
+Extension (the video's exercise): the same report for Denver (store 2), September 2026.

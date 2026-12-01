@@ -1,0 +1,45 @@
+DATABASE HANDOVER NOTE
+======================
+Database:            brightwater.db
+Location:            ______________________________________________
+Prepared by:         ____________________      Date: ______________
+Handed over to:      ____________________ (e.g. website team)
+
+1. VERSION
+   PRAGMA user_version:        ____   (e.g. 1 = migration 001 applied: customers.new_tier)
+   Migrations applied:         ________________________________________________
+   SQLite version tested:      ____   (sqlite3 --version)
+
+2. HEALTH CHECKS (run on: ____________)
+   PRAGMA integrity_check:     ______  (expected: ok)
+   PRAGMA foreign_key_check:   ______  (expected: no rows)
+
+3. INDEXES ADDED
+   Name                         Table(columns)                    Why
+   ___________________________  ________________________________  _________________________
+   (e.g. idx_orders_cust_date   orders(customer_id, order_date)   loyalty queries: SCAN -> SEARCH)
+
+4. SETTINGS
+   PRAGMA journal_mode:        ______  (e.g. wal)
+   Every connection should run: PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
+   When closing a connection:   PRAGMA optimize;
+
+5. BACKUPS
+   Method:                     VACUUM INTO, scheduled with Task Scheduler (see 1 Guides\Windows_Task_Scheduler_guide.txt)
+   File names:                 brightwater_YYYY_MM_DD.db
+   Kept where:                 ______________________________________________
+   Kept for how long:          7 daily copies, 4 weekly copies, 1 copy off this computer
+   Last restore test:          date ________   result ____________________________
+
+6. HOW TO RESTORE
+   1. Stop the apps that use the database.
+   2. sqlite3 restore_check.db   then   .restore <backup file>
+   3. PRAGMA integrity_check;  and compare row counts with the backup log.
+   4. Rename the files so the restored copy becomes brightwater.db (keep the old file).
+   5. Start the apps again and check they work.
+
+7. ROW COUNTS AT HANDOVER
+   customers ______   orders ______   order_items ______   products ______
+
+8. KNOWN ISSUES / NOTES
+   ______________________________________________________________________________

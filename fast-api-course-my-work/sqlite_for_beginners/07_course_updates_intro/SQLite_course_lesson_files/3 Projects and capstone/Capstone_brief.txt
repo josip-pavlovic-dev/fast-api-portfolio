@@ -1,0 +1,52 @@
+CAPSTONE: BRIGHTWATER'S LOYALTY PROGRAMME
+Brightwater Home - data team
+
+Before you start: use a FRESH copy of brightwater.db from the lesson files. If you did the
+practice exercises on your own copy, PRAGMA user_version may no longer be 0, and the capstone
+migration will (correctly) refuse to run.
+
+======================================================================================
+PART 1: ANALYSE AND REDESIGN THE TIERS
+======================================================================================
+FROM:  Mei Tanaka, Head of Online
+"We're not sure our Bronze, Silver and Gold tiers reflect how customers really spend.
+ Can the data team find out, and propose new tiers based on the last twelve months?"
+
+Real sales only: leave out Cancelled orders, and walk-in orders (customer_id is NULL).
+Spend = quantity x unit_price x (1 - discount).
+
+TASK 1  Rank customers by spend. For each customer: number of orders, total spend, last
+        order date, and the spend quartile with NTILE(4) (1 = top quarter). Show the top 15.
+TASK 2  Do the current tiers match spending? Number of customers and average spend per
+        current loyalty_tier (including customers with no tier).
+TASK 3  Propose new tiers from the LAST TWELVE MONTHS of data (the data ends 2026-10-31):
+        Gold = $4,000 or more, Silver = $1,500 or more, Bronze = everyone else.
+        Show the number of customers and the average spend per new tier.
+TASK 4  Make it reusable: a view called v_loyalty_proposal with each customer's ID, name,
+        current tier, new tier and spend. Then count customers by current tier -> new tier.
+EXERCISE  A short summary for Mei with three findings and the numbers that support them.
+          Then try a Gold threshold of $3,500.
+
+======================================================================================
+PART 2: HAND OVER A HEALTHY DATABASE
+======================================================================================
+FROM:  Sam
+"Mei has approved the new tiers. Before the website team connects, please make the
+ database production-ready."
+
+STEP 1  Safety backup: VACUUM INTO 'brightwater_before_loyalty.db'
+STEP 2  Health check: PRAGMA integrity_check; PRAGMA foreign_keys = ON; PRAGMA foreign_key_check;
+STEP 3  Performance: check the loyalty query with EXPLAIN QUERY PLAN, add the ONE index it
+        needs, check the plan again, then run ANALYZE.
+STEP 4  Migration: add customers.new_tier with CHECK (new_tier IN ('Gold','Silver','Bronze')),
+        using the rebuild method in a transaction, guarded by PRAGMA user_version (0 -> 1).
+        Lesson file: migration_001.sql. Run it:  sqlite3 brightwater.db ".read migration_001.sql"
+        Check: SELECT new_tier, COUNT(*) FROM customers GROUP BY new_tier;
+        Then run it a second time: it must refuse.
+STEP 5  Back up and prove the restore: a dated VACUUM INTO backup, .restore it into a new file,
+        integrity_check, and compare row counts for customers, orders and order_items.
+        Then PRAGMA journal_mode = WAL; for the website.
+STEP 6  Fill in 3 Projects and capstone\Capstone_handover_note_template.txt.
+EXERCISE  sqldiff --summary brightwater_before_loyalty.db brightwater.db
+
+Solutions: the two Capstone lessons, 2 SQL from each lesson\6 Capstone and wrap-up\45_capstone_part1.sql, migration_001.sql and 4 Exercise answers\exercise_answers.sql.

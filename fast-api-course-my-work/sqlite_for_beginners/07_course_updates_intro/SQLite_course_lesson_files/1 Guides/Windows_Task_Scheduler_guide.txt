@@ -1,0 +1,55 @@
+RUN A SQLITE SCRIPT ON A SCHEDULE WITH WINDOWS TASK SCHEDULER
+==============================================================================
+
+What you'll schedule: the command from the Automate a report lesson,
+    sqlite3 brightwater.db ".read weekly.sql"
+or a nightly backup (Back up and restore lesson):
+    sqlite3 brightwater.db "VACUUM INTO 'backups\brightwater_nightly.db'"
+
+STEP 1: Make a small batch file
+  Task Scheduler works best with a .bat file that goes to the right folder first.
+  Open Notepad and type (change the folder to yours):
+
+      @echo off
+      cd /d "C:\Users\YOURNAME\Documents\SQLite Course"
+      sqlite3 brightwater.db ".read weekly.sql"
+
+  Save it in the course folder as weekly_report.bat
+  (in the Save dialog, choose "All files" so Notepad doesn't add .txt).
+  Double-click it once to test: weekly_report.csv should appear or update.
+
+  If Windows says 'sqlite3' is not recognized, use the full path instead, for example:
+      "C:\sqlite\sqlite3.exe" brightwater.db ".read weekly.sql"
+
+STEP 2: Create the task
+  1. Press the Windows key, type Task Scheduler, and open it.
+  2. On the right, click Create Basic Task...
+  3. Name: Brightwater weekly report. Click Next.
+  4. Trigger: Weekly. Click Next. Choose Monday, 7:00 AM. Click Next.
+  5. Action: Start a program. Click Next.
+  6. Program/script: Browse to weekly_report.bat.
+     Start in (optional): C:\Users\YOURNAME\Documents\SQLite Course
+  7. Click Next, then Finish.
+
+STEP 3: Test it now
+  In the Task Scheduler Library, right-click the task and choose Run.
+  Check that weekly_report.csv has today's date and time in File Explorer.
+  The "Last Run Result" column should say: The operation completed successfully. (0x0)
+
+A DATED NIGHTLY BACKUP
+  Use this batch file instead (it puts the date in the file name, like brightwater_2026_11_11.db):
+
+      @echo off
+      cd /d "C:\Users\YOURNAME\Documents\SQLite Course"
+      if not exist backups mkdir backups
+      for /f %%d in ('powershell -NoProfile -Command "Get-Date -Format yyyy_MM_dd"') do set D=%%d
+      sqlite3 brightwater.db "VACUUM INTO 'backups/brightwater_%D%.db'"
+
+  Schedule it Daily at a quiet time (for example 11:30 PM).
+  VACUUM INTO refuses to overwrite an existing file, so one backup per day is safe.
+  Delete old copies yourself (keep 7 daily and 4 weekly), and test a restore every month.
+
+TIPS
+  - The computer must be on (or asleep, with "Wake the computer to run this task" ticked in the
+    task's Conditions tab).
+  - Put .bail on at the top of your .sql scripts, so a failing statement stops the script.

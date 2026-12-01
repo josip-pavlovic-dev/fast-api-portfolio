@@ -1,0 +1,6 @@
+sku,product_name,category_id,supplier_id,unit_price,unit_cost,attributes
+BW-13-061,Copper Kettle 2qt,13,3,64.99,29.1,"{""material"": ""copper"", ""capacity_qt"": 2}"
+BW-07-062,Stoneware Mug Set of 4,7,6,28.0,11.9,"{""color"": ""sand"", ""pieces"": 4}"
+BW-08-063,Rattan Table Lamp,8,4,79.0,33.4,"{""material"": ""rattan""}"
+BW-10-064,Linen Pillowcase Pair,10,2,34.0,13.8,"{""material"": ""linen"", ""color"": ""sage""}"
+BW-12-065,Teak Side Table,12,5,159.0,71.2,"{""material"": ""teak"", ""outdoor"": true}"

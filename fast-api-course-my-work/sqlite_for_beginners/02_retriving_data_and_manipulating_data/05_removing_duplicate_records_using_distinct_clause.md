@@ -35,7 +35,7 @@ flowchart LR
     distinct --> result["Rezultat<br/>53 jedinstvena grada"]
 ```
 
-Ako želiš rezultat po abecedi, kombinuješ `DISTINCT` sa `ORDER BY`:
+Ako želiš rezultat **sortiran po abecedi**, kombinuješ `DISTINCT` sa `ORDER BY`:
 
 ```sql
 SELECT DISTINCT City
@@ -111,6 +111,180 @@ U Chinook bazi:
 SQLite ne prihvata `COUNT(DISTINCT Country, City)`: `COUNT(DISTINCT ...)` prima jedan izraz. Zato drugi upit prvo izdvaja jedinstvene **parove** država–grad u podupitu, a zatim ih spoljašnji `COUNT(*)` broji. On ne broji samo jedinstvene države.
 
 Važna razlika: `COUNT(DISTINCT Country)` ne broji `NULL`, dok `COUNT(*)` broji svaki par koji podupit vrati, čak i ako neka vrednost u paru jeste `NULL`. Navedeni brojevi važe za trenutnu Chinook kopiju.
+
+---
+
+### `DISTINCT` sa više od dve kolone
+
+Kao što smo videli, `DISTINCT` može da se primeni na više kolona odjednom. SQLite tretira kombinaciju vrednosti u svim izabranim kolonama kao jedinstvenu. Na primer:
+
+```sql
+SELECT DISTINCT Country, City, Company
+FROM customers
+WHERE Company IS NOT NULL
+ORDER BY Country, City, Company, CustomerId;
+```
+
+**IZLAZ:**
+
+```text
+╭────────────────┬─────────────────────┬──────────────────────────────────────────────────╮
+│    Country     │        City         │                     Company                      │
+╞════════════════╪═════════════════════╪══════════════════════════════════════════════════╡
+│ Brazil         │ Rio de Janeiro      │ Riotur                                           │
+│ Brazil         │ São José dos Campos │ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│ Brazil         │ São Paulo           │ Banco do Brasil S.A.                             │
+│ Brazil         │ São Paulo           │ Woodstock Discos                                 │
+│ Canada         │ Edmonton            │ Telus                                            │
+│ Canada         │ Vancouver           │ Rogers Canada                                    │
+│ Czech Republic │ Prague              │ JetBrains s.r.o.                                 │
+│ USA            │ Cupertino           │ Apple Inc.                                       │
+│ USA            │ Mountain View       │ Google Inc.                                      │
+│ USA            │ Redmond             │ Microsoft Corporation                            │
+╰────────────────┴─────────────────────┴──────────────────────────────────────────────────╯
+```
+
+---
+
+## `DISTINCT` ne garantuje redosled rezultata
+
+Kada koristiš `DISTINCT`, SQLite uklanja duplikate, ali ne garantuje da će rezultat biti sortiran po određenom redosledu. Ako želiš da rezultat bude u određenom redosledu, uvek koristi `ORDER BY` klauzulu. Primer:
+
+```sql
+SELECT DISTINCT Country, City, Company
+FROM customers
+WHERE Company IS NOT NULL;
+```
+
+**IZLAZ:**
+
+```text
+╭────────────────┬─────────────────────┬──────────────────────────────────────────────────╮
+│    Country     │        City         │                     Company                      │
+╞════════════════╪═════════════════════╪══════════════════════════════════════════════════╡
+│ Brazil         │ São José dos Campos │ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│ Czech Republic │ Prague              │ JetBrains s.r.o.                                 │
+│ Brazil         │ São Paulo           │ Woodstock Discos                                 │
+│ Brazil         │ São Paulo           │ Banco do Brasil S.A.                             │
+│ Brazil         │ Rio de Janeiro      │ Riotur                                           │
+│ Canada         │ Edmonton            │ Telus                                            │
+│ Canada         │ Vancouver           │ Rogers Canada                                    │
+│ USA            │ Mountain View       │ Google Inc.                                      │
+│ USA            │ Redmond             │ Microsoft Corporation                            │
+│ USA            │ Cupertino           │ Apple Inc.                                       │
+╰────────────────┴─────────────────────┴──────────────────────────────────────────────────╯
+```
+
+U ovom primeru, `DISTINCT` uklanja duplikate kombinacija `Country`, `City` i `Company`, tako da se svaka jedinstvena kombinacija pojavljuje samo jednom u rezultatu ali se **ne sortira automatski po tim kolonama (nema `ORDER BY` klauzule) pa je rezultat upita neuredan i može biti u proizvoljnom redosledu redova**.
+
+Ako želiš da rezultat bude sortiran, moraš eksplicitno koristiti `ORDER BY` klauzulu, na primer:
+
+```sql
+SELECT DISTINCT Country, City, Company
+FROM customers
+WHERE Company IS NOT NULL
+ORDER BY Country, City, Company, CustomerId;
+```
+
+**IZLAZ:**
+
+```text
+╭────────────────┬─────────────────────┬──────────────────────────────────────────────────╮
+│    Country     │        City         │                     Company                      │
+╞════════════════╪═════════════════════╪══════════════════════════════════════════════════╡
+│ Brazil         │ Rio de Janeiro      │ Riotur                                           │
+│ Brazil         │ São José dos Campos │ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│ Brazil         │ São Paulo           │ Banco do Brasil S.A.                             │
+│ Brazil         │ São Paulo           │ Woodstock Discos                                 │
+│ Canada         │ Edmonton            │ Telus                                            │
+│ Canada         │ Vancouver           │ Rogers Canada                                    │
+│ Czech Republic │ Prague              │ JetBrains s.r.o.                                 │
+│ USA            │ Cupertino           │ Apple Inc.                                       │
+│ USA            │ Mountain View       │ Google Inc.                                      │
+│ USA            │ Redmond             │ Microsoft Corporation                            │
+╰────────────────┴─────────────────────┴──────────────────────────────────────────────────╯
+```
+
+U varijanti gde se koristi `DISTINCT`, `WHERE` i `ORDER BY`, redosled kolona u `ORDER BY` klauzuli određuje kako će rezultati biti sortirani a `WHERE` klauzula filtrira redove i uklanja one koji sadrže `NULL` pre nego što se sa `DISTINCT` klauzulom duplikati uklone, čime se osigurava da se u rezultatu prikažu samo jedinstvene i relevantne vrednosti.
+
+**NAPOMENA** U varijanti sa `DISTINCT` i `ORDER BY`, bez `WHERE` klauzule koja filtrira `NULL` vrednosti, `DISTINCT` će tretirati `NULL` kao validnu vrednost i može se pojaviti jednom u rezultatu ako je `DISTINCT` primenjen samo na jednu kolonu. Ako je `DISTINCT` primenjen na više kolona, kombinacija vrednosti `NULL` sa drugim vrednostima će se tretirati kao jedinstvena i može se pojaviti više puta.
+
+Primer **sa jednom kolonom** u klauzuli `DISTINCT` i `NULL` vrednostima u toj koloni:
+
+```sql
+SELECT DISTINCT Company
+FROM customers
+ORDER BY Company
+LIMIT 30;
+```
+
+**IZLAZ:**
+
+```text
+╭──────────────────────────────────────────────────╮
+│                     Company                      │
+╞══════════════════════════════════════════════════╡
+│ NULL                                             │
+│ Apple Inc.                                       │
+│ Banco do Brasil S.A.                             │
+│ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│ Google Inc.                                      │
+│ JetBrains s.r.o.                                 │
+│ Microsoft Corporation                            │
+│ Riotur                                           │
+│ Rogers Canada                                    │
+│ Telus                                            │
+│ Woodstock Discos                                 │
+╰──────────────────────────────────────────────────╯
+```
+
+Primer **sa višestrukim kolonama** u klauzuli `DISTINCT` i `NULL` vrednostima u kolonama `Country`, `City` i `Company`:
+
+```sql
+SELECT DISTINCT Country, City, Company
+FROM customers
+ORDER BY Country, City, Company
+LIMIT 30;
+```
+
+**IZLAZ:**
+
+```text
+╭────────────────┬─────────────────────┬──────────────────────────────────────────────────╮
+│    Country     │        City         │                     Company                      │
+╞════════════════╪═════════════════════╪══════════════════════════════════════════════════╡
+│ Argentina      │ Buenos Aires        │ NULL                                             │
+│ Australia      │ Sidney              │ NULL                                             │
+│ Austria        │ Vienne              │ NULL                                             │
+│ Belgium        │ Brussels            │ NULL                                             │
+│ Brazil         │ Brasília            │ NULL                                             │
+│ Brazil         │ Rio de Janeiro      │ Riotur                                           │
+│ Brazil         │ São José dos Campos │ Embraer - Empresa Brasileira de Aeronáutica S.A. │
+│ Brazil         │ São Paulo           │ Banco do Brasil S.A.                             │
+│ Brazil         │ São Paulo           │ Woodstock Discos                                 │
+│ Canada         │ Edmonton            │ Telus                                            │
+│ Canada         │ Halifax             │ NULL                                             │
+│ Canada         │ Montréal            │ NULL                                             │
+│ Canada         │ Ottawa              │ NULL                                             │
+│ Canada         │ Toronto             │ NULL                                             │
+│ Canada         │ Vancouver           │ Rogers Canada                                    │
+│ Canada         │ Winnipeg            │ NULL                                             │
+│ Canada         │ Yellowknife         │ NULL                                             │
+│ Chile          │ Santiago            │ NULL                                             │
+│ Czech Republic │ Prague              │ NULL                                             │
+│ Czech Republic │ Prague              │ JetBrains s.r.o.                                 │
+│ Denmark        │ Copenhagen          │ NULL                                             │
+│ Finland        │ Helsinki            │ NULL                                             │
+│ France         │ Bordeaux            │ NULL                                             │
+│ France         │ Dijon               │ NULL                                             │
+│ France         │ Lyon                │ NULL                                             │
+│ France         │ Paris               │ NULL                                             │
+│ Germany        │ Berlin              │ NULL                                             │
+│ Germany        │ Frankfurt           │ NULL                                             │
+│ Germany        │ Stuttgart           │ NULL                                             │
+│ Hungary        │ Budapest            │ NULL                                             │
+╰────────────────┴─────────────────────┴──────────────────────────────────────────────────╯
+```
 
 ---
 
@@ -288,35 +462,35 @@ Rezultat može sadržati jednu od varijanti `Paris` ili `PARIS`; ne oslanjaj se 
 
 ## Provera razumevanja
 
-1. Šta radi `DISTINCT` u upitu za `City`?
+**1. Šta radi `DISTINCT` u upitu za `City`?**
 
 - `DISTINCT` uklanja duplikate iz rezultata upita, tako da se svaka vrednost pojavljuje samo jednom. To znači da će se u rezultatu pojaviti samo jedinstvene vrednosti kolone `City`.
 
-2. Zašto Chinook upit bez `DISTINCT` može da vrati više od jednog reda za London?
+**2. Zašto Chinook upit bez `DISTINCT` može da vrati više od jednog reda za London?**
 
 - Bez `DISTINCT`, upit vraća sve redove koji zadovoljavaju uslov, uključujući duplikate. Ako više kupaca živi u Londonu, svaki od njih će biti prikazan kao poseban red.
 
-3. Da li `SELECT DISTINCT Country, City` pravi jedinstvene gradove ili jedinstvene parove država–grad?
+**3. Da li `SELECT DISTINCT Country, City` pravi jedinstvene gradove ili jedinstvene parove država–grad?**
 
 - `SELECT DISTINCT Country, City` pravi jedinstvene parove država–grad. To znači da će kombinacija `Country` i `City` biti jedinstvena u rezultatu, ali isti grad može da se pojavi više puta ako je u različitim državama.
 
-4. Da li `DISTINCT` briše ponovljene redove iz tabele?
+**4. Da li `DISTINCT` briše ponovljene redove iz tabele?**
 
 - Ne, `DISTINCT` ne menja samu tabelu. On samo filtrira rezultate upita tako da se duplikati ne pojavljuju u rezultatu. Tabela ostaje nepromenjena.
 
-5. Zašto `SELECT DISTINCT * FROM customers` i dalje vraća sve kupce?
+**5. Zašto `SELECT DISTINCT * FROM customers` i dalje vraća sve kupce?**
 
 - `SELECT DISTINCT *` vraća jedinstvene redove na osnovu svih kolona. Ako tabela `customers` nema potpuno identične redove (što je obično slučaj jer svaka kolona, uključujući primarni ključ `CustomerId`, razlikuje redove), svaki red će biti jedinstven i `DISTINCT` neće ukloniti nijedan od njih.
 
-6. Da li `DISTINCT` određuje redosled redova?
+**6. Da li `DISTINCT` određuje redosled redova?**
 
 - Ne, `DISTINCT` samo uklanja duplikate iz rezultata. Redosled redova nije garantovan i može zavisiti od implementacije baze podataka. Ako želiš određeni redosled, moraš koristiti `ORDER BY`.
 
-7. Zašto `NULL` i `''` nisu ista vrednost u rezultatu `DISTINCT`?
+**7. Zašto `NULL` i `''` nisu ista vrednost u rezultatu `DISTINCT`?**
 
 - `NULL` predstavlja nepoznatu ili nedostajuću vrednost, dok `''` predstavlja prazan tekst. U kontekstu `DISTINCT`, `NULL` se ne smatra jednakim bilo kojoj drugoj vrednosti, uključujući prazan tekst, pa će se `NULL` i `''` tretirati kao različite vrednosti u rezultatu.
 
-8. Da li `DISTINCT` može da se koristi sa više kolona?
+**8. Da li `DISTINCT` može da se koristi sa više kolona?**
 
 - Da, `DISTINCT` može da se koristi sa više kolona. U tom slučaju, jedinstvenost se određuje kombinacijom svih navedenih kolona. Redovi će biti smatrani duplikatima samo ako su sve navedene kolone identične.
 
