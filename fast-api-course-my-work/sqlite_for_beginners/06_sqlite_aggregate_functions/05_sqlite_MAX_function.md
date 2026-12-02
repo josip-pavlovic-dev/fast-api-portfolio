@@ -282,6 +282,8 @@ statement = (
 
 `label()` daje ime izrazu u rezultatu; ne kreira kolonu u tabeli. `NULL`, tipovi i redosled poređenja i dalje zavise od podataka i dijalekta baze.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/05_sqlite_max_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/05_sqlite_MAX_function.sql). Python primer koristi podupit i grupisani maksimum da vrati sve redove koji dele ekstremnu vrednost.
+
 ## Česte greške
 
 - **Tretiraš `MAX()` kao numeričku konverziju:** mešane tekstualne i numeričke storage klase mogu dati maksimum koji nije najveći broj.

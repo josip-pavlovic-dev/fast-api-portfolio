@@ -205,6 +205,14 @@ SELECT
 
 Oba rezultata su `NULL` (`UNKNOWN`), a ne `TRUE` ili `FALSE`. `WHERE` zadržava samo `TRUE`. Za pronalaženje nedostajućih vrednosti koristi `IS NULL`.
 
+Ako je `NULL` **granica**, a vrednost je poznata, rezultat ne mora biti `UNKNOWN`:
+
+```sql
+SELECT 1 BETWEEN NULL AND 0, 1 BETWEEN NULL AND 2, 1 NOT BETWEEN NULL AND 0;
+```
+
+Rezultat je `0, NULL, 1`: `UNKNOWN AND FALSE` je `FALSE`, a `UNKNOWN AND TRUE` je `UNKNOWN`. Negacija prvog rezultata zato daje `TRUE`.
+
 Kod tekstualnih vrednosti `BETWEEN` radi tekstualno poređenje prema kolaciji; ne traži prefiks i ne obavlja jezički opseg slova. SQLite ima fleksibilne klase skladištenja, pa su za numeričko poređenje važne dosledno sačuvane numeričke vrednosti.
 
 ### SQLAlchemy 2.0

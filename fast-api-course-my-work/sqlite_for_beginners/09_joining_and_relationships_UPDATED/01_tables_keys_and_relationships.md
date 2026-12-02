@@ -54,7 +54,9 @@ Zamisli tabelu u kojoj je svaki red porudžbine ponavljao ime, email, grad i adr
 Ako isti kupac ima četrnaest porudžbina, njegovi podaci bi se ponovili četrnaest puta. To stvara anomalije:
 
 - **Anomalija ažuriranja:** promena email-a mora da se uradi u svakom redu. Ako se neki propusti, baza sadrži dve verzije email-a.
+
 - **Anomalija umetanja:** u dizajnu koji zahteva porudžbinu možda ne možeš da sačuvaš novog kupca pre nego što kupac nešto naruči.
+
 - **Anomalija brisanja:** brisanje poslednje porudžbine moglo bi da ukloni i jedinu kopiju podataka o kupcu.
 
 Umesto toga, kupac se čuva u `customers`, a porudžbina u `orders`. U porudžbini ostaje `customer_id` — ključ koji omogućava da dođemo do reda kupca.
@@ -76,6 +78,8 @@ U Brightwater bazi:
 
 Na primer, ime nije dobar primarni ključ za kupca: dve osobe mogu imati isto ime, a istoj osobi ime može da se promeni. Identifikator je stabilniji izbor. Takav identifikator se često zove **surrogate key** (surogatni ključ); vrednost nema poslovno značenje osim identifikacije reda.
 
+---
+
 ### Ključ ne mora biti jedna kolona
 
 Primarni ključ može biti **kompozitni** — sastavljen od više kolona. Tabela `order_items` predstavlja redove stavki unutar porudžbine. Njena šema koristi:
@@ -84,7 +88,9 @@ Primarni ključ može biti **kompozitni** — sastavljen od više kolona. Tabela
 PRIMARY KEY (order_id, line_no)
 ```
 
-To znači da broj reda `line_no` mora biti jedinstven unutar porudžbine; isti `line_no` sme se pojaviti u drugoj porudžbini. Zajedno, `order_id` i `line_no` identifikuju tačno jednu stavku. Zato nije tačno da svaka tabela mora imati jednu kolonu čiji naziv završava na `_id`.
+To znači da broj reda `line_no` mora biti jedinstven unutar porudžbine; isti `line_no` sme se pojaviti u drugoj porudžbini.
+
+Zajedno, `order_id` i `line_no` identifikuju tačno jednu stavku. Zato nije tačno da svaka tabela mora imati jednu kolonu čiji naziv završava na `_id`.
 
 U ovom primeru možeš pregledati deklaracije:
 
@@ -93,7 +99,11 @@ PRAGMA table_info(orders);
 PRAGMA table_info(order_items);
 ```
 
-U rezultatu `PRAGMA table_info`, vrednost `pk` označava primarni ključ; kod kompozitnog ključa redosledni brojevi pokazuju koje kolone učestvuju. `notnull` prikazuje deklaraciju `NOT NULL`, ali SQLite ima i posebna pravila za `INTEGER PRIMARY KEY`. U običnoj SQLite tabeli te kolone je alias za `rowid`; kada se za nju unese `NULL`, SQLite automatski dodeljuje identifikator umesto da sačuva `NULL`. Više detalja: [SQLite tipovi podataka — `INTEGER PRIMARY KEY`](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
+U rezultatu `PRAGMA table_info`, vrednost `pk` označava primarni ključ; kod kompozitnog ključa redosledni brojevi pokazuju koje kolone učestvuju. `notnull` prikazuje deklaraciju `NOT NULL`, ali SQLite ima i posebna pravila za `INTEGER PRIMARY KEY`.
+
+U običnoj SQLite tabeli te kolone je alias za `rowid`; kada se za nju unese `NULL`, SQLite automatski dodeljuje identifikator umesto da sačuva `NULL`.
+
+Više detalja: [SQLite tipovi podataka — `INTEGER PRIMARY KEY`](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
 
 ---
 
@@ -121,6 +131,8 @@ To pokazuje veze zapisane u DDL-u. Samo poklapanje naziva kolona — na primer, 
 
 Roditeljski ključ na koji se referencira mora biti `PRIMARY KEY` ili imati `UNIQUE` ograničenje/indeks. Strani ključ zato ne može bezbedno pokazivati na kolonu koja ima ponovljene vrednosti.
 
+---
+
 ### `NULL` u stranom ključu
 
 U `orders`, kolone `customer_id` i `store_id` nisu obavezne (`NOT NULL` nije deklarisan). Zato red porudžbine može postojati bez poznatog ili dodeljenog kupca, prodavnice, ili oba. `NULL` ne znači da postoji roditeljski red čiji ID glasi NULL; znači da vrednost veze nedostaje, pa nije moguće pratiti tu vezu.
@@ -136,6 +148,8 @@ FROM orders;
 ```
 
 U kopiji korišćenoj za proveru rezultat je `3413`, `472`, `1530`. To su podaci ove kopije, ne pravilo za sve Brightwater verzije. Da bi sačuvao redove sa nedostajućim ključem prilikom spajanja tabela, upit mora izričito uzeti u obzir `NULL`; temu obrađuju naredne lekcije o join-ovima.
+
+---
 
 ### Deklarisan FK nije isto što i aktivna provera
 
@@ -162,8 +176,9 @@ customers (jedan kupac)  ─────  (nula ili više porudžbina) orders
 
 Precizno čitanje za ovaj model:
 
-- jedna porudžbina po modelu može referencirati **nula ili jednog** kupca: nula kada je `customer_id IS NULL`, inače jednog; ako je provera FK uključena, zadati ID mora odgovarati postojećem kupcu;
-- jedan kupac može imati **nula ili više** porudžbina.
+- Jedna porudžbina po modelu može referencirati **nula ili jednog** kupca: nula kada je `customer_id IS NULL`, inače jednog; ako je provera FK uključena, zadati ID mora odgovarati postojećem kupcu u tabeli `customers` i ne može postojati nevažeći `customer_id`.
+
+- Jedan kupac može imati **nula ili više** porudžbina u tabeli `orders`.
 
 To je veza **jedan-prema-više** (one-to-many). Strani ključ stoji na strani „više“ — u `orders`.
 
@@ -181,11 +196,13 @@ orders  ─── više stavki ─── order_items ─── više stavki ─�
 
 Relacione baze obično razlažu tu vezu na dve veze jedan-prema-više pomoću **spojne tabele** (junction/bridge table) `order_items`:
 
-- `order_items.order_id` upućuje na porudžbinu;
-- `order_items.product_id` upućuje na proizvod;
+- `order_items.order_id` upućuje na porudžbinu u tabeli `orders`
+- `order_items.product_id` upućuje na proizvod u tabeli `products`
 - `quantity`, `unit_price` i `discount` opisuju samu stavku porudžbine.
 
-Spojna tabela je ovde više od spiska veza: sadrži atribute konkretne kupovine. `unit_price` može da čuva cenu koja je važila na računu, iako se cena u katalogu `products` kasnije promeni. Ne treba automatski zameniti tu istorijsku cenu trenutnom cenom proizvoda.
+Spojna tabela je ovde više od spiska veza. Ona sadrži **atribute konkretne kupovine** (stavke porudžbine `order_items`).
+
+`unit_price` može da čuva cenu koja je važila na računu u trenutku porudžbine (tj. kada je porudžbina kreirana pomoću `INSERT` u tabelu `orders`), iako se cena u katalogu `products` kasnije može promeniti i menja se u budućnosti što je logično. Za istorijske podatke važno je sačuvati tu vrednost cene **koja je važila** u trenutku porudžbine. Ne treba automatski zameniti tu istorijsku cenu trenutnom cenom proizvoda.
 
 ---
 
@@ -225,7 +242,9 @@ WHERE customer_id = (
 );
 ```
 
-Upit u zagradama je **skalarni podupit**: u ovom primeru vraća jednu vrednost `customer_id`. To je bezbedno zato što `order_id` primarni ključ ograničava rezultat na najviše jedan red. Ako porudžbina ne postoji ili njen `customer_id` jeste `NULL`, podupit daje `NULL`, a spoljašnje poređenje `customer_id = NULL` ne vraća red. U SQLite-u skalarni podupit koji bi vratio više redova uzima prvu vrednost; bez `ORDER BY` nije definisano koji red je prvi. Nemoj se oslanjati na taj slučaj — za lookup koristi ključ ili drugi uslov koji garantuje najviše jedan red.
+Upit u zagradama je **skalarni podupit**: u ovom primeru vraća jednu vrednost `customer_id`. To je bezbedno zato što `order_id` primarni ključ ograničava rezultat na najviše jedan red.
+
+Ako porudžbina ne postoji ili njen `customer_id` jeste `NULL`, podupit daje `NULL`, a spoljašnje poređenje `customer_id = NULL` ne vraća red. U SQLite-u `skalarni podupit` koji bi vratio više redova uzima **prvu vrednost** tj. red koji bi bio prvi po redosledu bez `ORDER BY` koji nije definisan. Nemoj se oslanjati na taj slučaj — za lookup koristi ključ ili drugi uslov koji garantuje najviše jedan red.
 
 Istu tehniku koristi za nalaženje grada prodavnice. Porudžbina `10004` u proveravanoj kopiji ima `store_id = 2`:
 
@@ -299,10 +318,17 @@ Kod SQLite-ja, ako želiš da baza proverava FK ograničenja, SQLAlchemy aplikac
 ## Vežbe
 
 1. U `orders` pronađi primarni ključ, oba strana ključa i kolone koje mogu biti `NULL`. Potvrdi odgovor pomoću `PRAGMA table_info(orders);` i `PRAGMA foreign_key_list(orders);`.
+
 2. Prati porudžbinu `10500` do kupca prvo pomoću dva odvojena upita, a zatim jednim upitom sa skalarnim podupitom. Uporedi rezultate.
+
 3. Prati porudžbinu `10004` do prodavnice. Zašto upotreba `10004` daje rezultat, a transkriptni `1777` ne daje red u ovoj kopiji?
+
 4. Pregledaj `PRAGMA table_info(order_items);` i `PRAGMA foreign_key_list(order_items);`. Objasni kompozitni primarni ključ i ulogu kolona `order_id` i `product_id`.
+
 5. Zašto su `quantity` i `unit_price` atributi `order_items`, a ne samo atributi proizvoda? Kako bi se izveštaj promenio kada bi umesto istorijske cene stavke koristio današnju cenu iz `products`?
+
 6. Proveri `PRAGMA foreign_keys;`. Šta možeš zaključiti iz rezultata, a šta ne možeš zaključiti samo na osnovu toga da se `REFERENCES` pojavljuje u DDL-u?
 
-Za praktične primere narednih lekcija, uključujući rešene upite, playground materijal će biti pripremljen kada završimo celu oblast.
+Za naredne lekcije, rešeni SQL upiti nalaze se u [playground SQL skriptama oblasti 09](../playground/sql/09_joining_and_relationships_UPDATED/), a ORM primeri za spajanja, agregate, podupite, CTE-je, set operatore i projekat nalaze se u [SQLAlchemy Brightwater README-u](../sqlalchemy_brightwater/README.md). Model iznad je namerno pojednostavljen; stvarna mapiranja za sve tabele nalaze se u [models.py](../sqlalchemy_brightwater/models.py). Ova uvodna lekcija se usredsređuje na ključeve, `PRAGMA` provere i modelovanje relacija.
+
+---

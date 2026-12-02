@@ -289,6 +289,8 @@ statement = (
 
 `label()` daje ime izrazu u rezultatu; ne kreira kolonu u tabeli. `NULL`, tipovi i redosled poređenja i dalje zavise od podataka i dijalekta baze.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/06_sqlite_min_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/06_sqlite_MIN_function.sql). Python primer vraća sve redove koji dele minimum, umesto da pretpostavi da je minimum jedinstven.
+
 ## Česte greške
 
 - **Očekuješ da `MIN()` vrati ceo red:** agregat vraća samo vrednost; za povezane kolone koristi podupit ili spajanje.

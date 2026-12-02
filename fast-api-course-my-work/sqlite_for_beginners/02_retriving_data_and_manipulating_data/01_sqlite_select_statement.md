@@ -322,3 +322,11 @@ Ne moraš još da znaš svaku funkciju napamet. Važno je da prepoznaš koji deo
 - `LIMIT 5` ograničava broj redova u rezultatu na 5.
 
 ---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 01](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py). Uporedi izraz bez `FROM` sa prvim SQL zadatkom.
+2. Uporedi `select(Album)` sa izborom kolona iz SQL vežbe 2: prvi vraća ORM objekte sa mapiranim kolonama, drugi samo izabrane vrednosti.
+3. Uporedi redosled i broj prvih pet albuma sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/01_sqlite_select_statement.sql).
+
+Python primer je rešenje za proveru; prvo pokušaj da sastaviš odgovarajući `select()` samostalno. Uputstvo za pokretanje nalazi se u [`sqlalchemy_chinook` README-u](../sqlalchemy_chinook/README.md).

@@ -87,3 +87,11 @@ SELECT
     NULL NOT BETWEEN 1 AND 10 AS null_not_between;
 
 -- Oba izraza vraćaju NULL, ne TRUE/FALSE. WHERE ne zadržava UNKNOWN.
+
+-- @block Ivični slučaj: NULL granica i poznata vrednost
+SELECT
+    1 BETWEEN NULL AND 0 AS false_result,
+    1 BETWEEN NULL AND 2 AS unknown_result,
+    1 NOT BETWEEN NULL AND 0 AS true_result;
+
+-- Očekivano: 0, NULL, 1. UNKNOWN AND FALSE je FALSE.

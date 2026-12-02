@@ -291,3 +291,10 @@ Objasni zašto prva dva izraza odgovaraju, a treći ne.
 ### Vežba 6 — SQLite šema
 
 Pokreni upit nad `sqlite_schema` koji bira objekte čija imena počinju sa doslovnim `sqlite_`. Objasni zašto se u obrascu koristi `'sqlite_*'`, a ne `'sqlite%*'` niti `'sqlite?*'`.
+
+### SQLAlchemy vežbe
+
+Uporedi [SQL skriptu](../playground/sql/04_some_sqlite_operators/04_sqlite_GLOB_operator.sql) sa [Python primerom](../sqlalchemy_chinook/playground/04_some_sqlite_operators/04_glob.py).
+
+1. Promeni obrazac `"Man*"` u `"*Man"` i uporedi rezultate sa SQL upitom.
+2. Pomoću ispisanih logičkih vrednosti objasni razliku između `?` i doslovne `_`, kao i osetljivost na velika i mala slova. `GLOB` ostaje SQLite specifičan i kada se poziva kroz SQLAlchemy.

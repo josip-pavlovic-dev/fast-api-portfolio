@@ -8,6 +8,8 @@ Prethodna lekcija: [Filtriranje redova pomoću `WHERE`](../02_retriving_data_and
 
 Operatori poput `BETWEEN`, `IN`, `LIKE` i `GLOB` pojavljivali su se i u ranijim primerima. Ova oblast ih obrađuje sistematski, tako da možeš prvo da pređeš gradivo, a zatim da ga ponavljaš.
 
+---
+
 ## Čemu služi `BETWEEN`
 
 `BETWEEN` proverava da li se izraz nalazi između donje i gornje granice:
@@ -59,6 +61,8 @@ WHERE (Total BETWEEN 5 AND 10)
 
 Ovaj upit traži račune čiji je `Total` između 5 i 10, uključujući granice, i koji su za kupce iz SAD.
 
+---
+
 ## Primer iz Chinook baze
 
 U transkriptu se operator demonstrira nad kolonom `Total` iz tabele `invoices`. Pošto transkript ne navodi konkretne granice iz upita, ovde koristimo opseg od 5 do 10:
@@ -102,6 +106,8 @@ WHERE Total BETWEEN 5 AND 10;
 
 Rezultat u istoj bazi je `115`.
 
+---
+
 ## Isključivanje opsega pomoću `NOT BETWEEN`
 
 Dodavanjem `NOT` tražiš vrednosti koje nisu unutar opsega:
@@ -124,9 +130,13 @@ Pošto je `BETWEEN` uključivao granice, `NOT BETWEEN` ih isključuje iz rezulta
 
 Ako je donja granica veća od gornje, na primer `Total BETWEEN 10 AND 5`, nijedna obična numerička vrednost ne može istovremeno biti bar 10 i najviše 5. Nemoj zameniti granice nasumično; prvo odluči koji opseg želiš da predstaviš.
 
+---
+
 ## Opsezi brojeva, teksta i datuma
 
 `BETWEEN` može porediti brojeve, tekst i datume, ali poređenje mora odgovarati načinu na koji su vrednosti sačuvane.
+
+---
 
 ### Brojevi
 
@@ -141,7 +151,11 @@ ORDER BY Milliseconds, TrackId;
 
 Ovaj uslov uključuje i numere koje traju tačno `180000` ili `240000` milisekundi. Brojeve piši bez navodnika kada želiš numeričko poređenje.
 
-SQLite koristi dinamički sistem tipova. U običnoj tabeli kolona može sadržati vrednosti različitih klasa skladištenja, a afinitet kolone može uticati na konverzije pri poređenju. Za pouzdane numeričke opsege čuvaj i poredi numeričke vrednosti dosledno; nemoj se oslanjati na slučajno mešanje brojeva i tekstualnih zapisa brojeva. Pogledaj i lekciju [Tipovi podataka i klase skladištenja u SQLite-u](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
+SQLite koristi dinamički sistem tipova. U običnoj tabeli kolona može sadržati vrednosti različitih klasa skladištenja, a afinitet kolone može uticati na konverzije pri poređenju.
+
+Za pouzdane numeričke opsege čuvaj i poredi numeričke vrednosti dosledno; nemoj se oslanjati na slučajno mešanje brojeva i tekstualnih zapisa brojeva. Pogledaj i lekciju [Tipovi podataka i klase skladištenja u SQLite-u](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
+
+---
 
 ### Tekst
 
@@ -152,6 +166,8 @@ SELECT 'pear' BETWEEN 'apple' AND 'plum' AS tekst_je_u_opsegu;
 ```
 
 U podrazumevanoj `BINARY` kolaciji ovaj izraz vraća `1`. Poređenje teksta može zavisiti od velikih i malih slova, kolacije i znakova u tekstu. To nije isto što i pretraga prefiksa: za obrasce teksta koristi `LIKE` ili `GLOB`, u zavisnosti od obrasca koji želiš.
+
+---
 
 ### Datumi i vremena
 
@@ -177,6 +193,8 @@ ORDER BY InvoiceDate, InvoiceId;
 
 Ovaj obrazac obuhvata sve vrednosti iz januara, uključujući bilo koje vreme tokom poslednjeg dana, bez potrebe da pogađaš poslednju moguću sekundu ili preciznost baze.
 
+---
+
 ## `NULL` i `BETWEEN`
 
 Ako je izraz ili neka granica `NULL`, poređenje uglavnom daje `NULL` — u logici SQL-a to je nepoznat rezultat (`UNKNOWN`), a ne `TRUE` ili `FALSE`:
@@ -197,6 +215,19 @@ WHERE Total IS NULL;
 
 U Chinook tabeli `invoices` kolona `Total` je obavezna, ali u drugim tabelama ili projektima vrednost koja se poredi može biti `NULL`.
 
+Kada je **granica** `NULL`, postoji važan izuzetak. Za obične izraze razmišljaj o `x BETWEEN donja AND gornja` kao o `(x >= donja) AND (x <= gornja)`:
+
+```sql
+SELECT
+    1 BETWEEN NULL AND 0 AS netacno,
+    1 BETWEEN NULL AND 2 AS nepoznato,
+    1 NOT BETWEEN NULL AND 0 AS tacno;
+```
+
+Rezultat je `0, NULL, 1`: `UNKNOWN AND FALSE` je `FALSE`, dok je `UNKNOWN AND TRUE` i dalje `UNKNOWN`. Zato `NOT BETWEEN` sa nepoznatom granicom ponekad može biti `TRUE` za poznatu vrednost. To se razlikuje od prethodnog primera u kojem je sama vrednost `NULL`.
+
+---
+
 ## Redosled klauzula
 
 Kada `BETWEEN` kombinuješ sa sortiranjem i ograničavanjem rezultata, klauzule pišeš u ovom redosledu:
@@ -210,6 +241,8 @@ LIMIT broj_redova;
 ```
 
 `WHERE` filtrira redove, `ORDER BY` određuje redosled, a `LIMIT` ograničava koliko redova se vraća.
+
+---
 
 ## Veza sa SQLAlchemy 2.0 i FastAPI-jem
 
@@ -234,59 +267,131 @@ Primer pretpostavlja da ORM model `Invoice` ima atribute `invoice_id` i `total`.
 
 Za opseg datuma i vremena koji treba da uključi ceo dan ili mesec koristi isti poluotvoreni obrazac: `>= početak` i `< početak_narednog_perioda`. U SQLAlchemy-ju se to može zapisati kao dva `.where()` uslova.
 
+---
+
 ## Indeksi i opsežno filtriranje
 
 Ako često filtriraš veliku tabelu prema istoj koloni, indeks na toj koloni ponekad može pomoći i upitima sa `BETWEEN`. To ne znači da svaki `BETWEEN` automatski koristi indeks ili da je indeks uvek koristan. Indeksiranje zavisi od šeme, podataka i plana upita; kada budeš učio indekse, proveravaj ga pomoću `EXPLAIN QUERY PLAN` i stvarnih podataka.
+
+---
 
 ## Česte greške
 
 - **Pretpostaviš da su granice isključene:** `BETWEEN` uključuje i donju i gornju granicu.
 - **Koristiš pogrešan `AND`:** `AND` između granica pripada sintaksi `BETWEEN`; dodatni uslovi idu posle cele provere opsega.
+
 - **Očekuješ da `NOT BETWEEN` pronađe `NULL`:** `NULL` ne postaje obična vrednost van opsega; koristi `IS NULL`.
 - **Navedeš granice obrnutim redosledom:** numerički opseg od 10 do 5 ne predstavlja opseg od 5 do 10.
 - **Porediš brojeve kao tekst:** mešanje klasa skladištenja može dati neočekivano poređenje; koristi dosledne tipove vrednosti.
+
 - **Koristiš `BETWEEN` sa tekstom kao da je pretraga prefiksa:** tekst se poredi prema kolaciji; za obrasce koristi `LIKE` ili `GLOB`.
+
 - **Koristiš datum bez vremena kao krajnju granicu za timestamp:** `'2025-01-31'` ne obuhvata automatski ostatak tog dana; koristi `>= početak AND < početak_sledećeg_perioda`.
+
 - **Očekuješ da `LIMIT` menja kriterijum opsega:** `LIMIT` samo skraćuje prikazani rezultat.
+
+---
 
 ## Provera razumevanja
 
 1. Šta proverava operator `BETWEEN`?
+
+- Proverava da li je vrednost unutar datog opsega, uključujući donju i gornju granicu.
+- Vrednosti van opsega neće proći, uključujući one koje su manje od donje granice ili veće od gornje granice.
+
 2. Da li su donja i gornja granica uključene?
+
+- Da, `BETWEEN` uključuje i donju i gornju granicu opsega.
+- Ako želiš da isključiš granice, moraš koristiti eksplicitne uslove sa `<` i `>`.
+
 3. Koji uslov je ekvivalentan izrazu `Total BETWEEN 5 AND 10`?
+
+- `Total >= 5 AND Total <= 10`, zato što `BETWEEN 5 AND 10` uključuje obe granice (donju i gornju).
+
 4. Šta vraća `NOT BETWEEN` za vrednosti na samim granicama?
+
+- `NOT BETWEEN 5 AND 10` vraća `FALSE` za vrednosti 5 i 10, jer su obe uključene u opseg.
+
 5. Zašto `NULL NOT BETWEEN 1 AND 10` nije isto što i `TRUE`?
+
+- U SQL-u, `NULL` predstavlja nepoznatu vrednost. Bilo koji upit koji uključuje `NULL` u poređenju sa opsegom (`BETWEEN` ili `NOT BETWEEN`) vraća `NULL`, što se tretira kao `FALSE` u kontekstu WHERE klauzule. Dakle, `NULL NOT BETWEEN 1 AND 10` ne vraća `TRUE`, već `NULL`.
+
 6. Zašto je opseg `BETWEEN 10 AND 5` problematičan za uobičajene numeričke vrednosti?
+
+- Za numeričke vrednosti, donja granica treba biti manja ili jednaka gornjoj. `BETWEEN 10 AND 5` nikada neće vratiti `TRUE` za standardne brojeve, jer nijedna vrednost ne može biti istovremeno veća ili jednaka 10 i manja ili jednaka 5.
+
 7. Zašto opseg tekstualnih vrednosti zavisi od kolacije?
+
+- Tekstualne vrednosti se porede prema kolaciji baze podataka, koja definiše redosled i pravila poređenja karaktera. Različite kolacije mogu dati različite rezultate za isti opseg tekstualnih vrednosti.
+
 8. Zašto `InvoiceDate BETWEEN '2025-01-01' AND '2025-01-31'` može propustiti timestampove tokom 31. januara?
+
+- Ako `InvoiceDate` uključuje vreme (timestamp), upit sa krajnjom granicom `'2025-01-31'` obuhvata samo `'2025-01-31 00:00:00'`. Timestampovi kasnije tokom dana 31. januara neće biti uključeni. Zato je bolje koristiti `>= '2025-01-01' AND < '2025-02-01'`.
+
 9. Kada je korisno koristiti `>= početak AND < početak_narednog_perioda` umesto `BETWEEN`?
+
+- Kada radiš sa timestampovima ili vremenskim periodima gde krajnja granica treba da bude ekskluzivna, ovaj pristup osigurava da svi podaci unutar željenog perioda budu uključeni, bez rizika da propustiš vrednosti kasnije tokom krajnjeg dana.
+
 10. Da li `LIMIT` menja koje vrednosti ispunjavaju `BETWEEN` uslov?
+
+- Ne, `LIMIT` samo ograničava broj prikazanih redova. Kriterijum opsega ostaje isti, i sve vrednosti koje zadovoljavaju `BETWEEN` uslov su i dalje validne, ali možda neće biti sve prikazane zbog ograničenja broja redova.
+
+---
 
 ## Vežbe
 
+> U ovim vežbama koristićeš `BETWEEN` operator da filtriraš podatke po opsegu vrednosti. Obrati pažnju na uključive granice i specifičnosti za numeričke, tekstualne i vremenske podatke.
+>
+> Napomena: `BETWEEN` uključuje granice, dok `NOT BETWEEN` isključuje vrednosti unutar opsega. Kada radiš sa datumima i timestampovima, obrati pažnju na to da krajnja granica može biti ekskluzivna ako uključuje vreme. Za timestampove je često sigurnije koristiti `>= početak AND < početak_narednog_perioda` kako bi se obuhvatile sve vrednosti unutar željenog perioda.
+
+---
+
 ### Vežba 1 — Filtriraj račune po iznosu
+
+U ovoj vežbi ćeš koristiti `BETWEEN` operator da filtriraš račune po ukupnom iznosu. Obrati pažnju na uključive granice i proveri kako `LIMIT` utiče na prikaz rezultata.
 
 1. U tabeli `invoices` prikaži `InvoiceId`, `BillingAddress` i `Total` za račune čiji je `Total` između 5 i 10.
 2. Uključi `ORDER BY Total, InvoiceId`.
 3. Koliko redova odgovara uslovu? Proveri broj pomoću `COUNT(*)`.
 4. Dodaj `LIMIT 5` i uporedi prikazan broj redova sa ukupnim brojem koji odgovara uslovu.
 
+---
+
 ### Vežba 2 — Proveri uključive granice
 
 Pokreni upit koji poredi vrednosti `5` i `10` sa opsegom `BETWEEN 5 AND 10`. Objasni zašto obe vrednosti prolaze, a vrednosti `4.99` i `10.01` ne prolaze.
+
+---
 
 ### Vežba 3 — Izdvoji vrednosti izvan opsega
 
 Prikaži `InvoiceId` i `Total` za račune čiji iznos nije između 5 i 10. U prvih deset rezultata proveri da li svaki iznos zadovoljava `Total < 5 OR Total > 10`.
 
+---
+
 ### Vežba 4 — Kombinuj opseg sa dodatnim uslovom
 
 Prikaži račune sa `Total` između 5 i 10 koji imaju `BillingCountry = 'USA'`. Uveri se da su granice deo jednog `BETWEEN` uslova, a država dodatni uslov.
+
+---
 
 ### Vežba 5 — Opseg trajanja numera
 
 Iz tabele `tracks` prikaži `TrackId`, `Name` i `Milliseconds` za numere koje traju između 180.000 i 240.000 milisekundi. Uključi granice, sortiraj po trajanju i zatim po `TrackId`.
 
+---
+
 ### Vežba 6 — Opseg datuma sa vremenom
 
 Napiši upit za sve račune iz januara 2009. Ako koristiš kolonu sa datumom i vremenom, izaberi oblik koji obuhvata ceo januar, uključujući poslednji dan, bez oslanjanja na pretpostavku da je poslednja moguća sekunda `23:59:59`.
+
+---
+
+### SQLAlchemy vežbe
+
+Uporedi [SQL skriptu](../playground/sql/04_some_sqlite_operators/01_sqlite_BETWEEN_operator.sql) sa [Python primerom](../sqlalchemy_chinook/playground/04_some_sqlite_operators/01_between.py). Oba koriste read-only Chinook kopiju.
+
+1. Promeni granice `Decimal` opsega i proveri da su uključene. Uporedi prvih pet redova sa istim SQL upitom.
+2. Dodaj filter za `Invoice.billing_country == "USA"`; zatim objasni razliku između `NULL` vrednosti i `NULL` granice u ispisanim izrazima.
+
+---

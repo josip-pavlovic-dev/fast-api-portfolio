@@ -239,6 +239,8 @@ statement = (
 
 `GROUP_CONCAT()` je SQLite specifično ime; drugi dijalekti mogu koristiti drugačiju funkciju ili sintaksu, na primer `string_agg`. `label()` imenuje rezultatnu kolonu i ne kreira kolonu u tabeli. Ovaj ORM primer ne određuje redosled elemenata unutar liste; za njega je potreban `ORDER BY` unutar agregatnog izraza, uz podršku odgovarajućeg dijalekta i SQLite verzije.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/07_sqlite_group_concat_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/07_sqlite_GROUP_CONCAT_function.sql). Python primer demonstrira prilagođeni separator, `NULL`, prazan tekst i uklanjanje duplikata preko podupita; redosled stavki nije garantovan.
+
 ## Česte greške
 
 - **Očekuješ da je redosled elemenata podrazumevano stabilan:** navedi `ORDER BY` unutar agregata.

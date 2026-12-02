@@ -65,7 +65,7 @@ PRAGMA foreign_keys;
 -- INSERT INTO items (category_id, name, price) VALUES (1, 'Missing price', NULL);
 -- INSERT INTO items (category_id, name, price) VALUES (1, 'Text price', 'not-a-number');
 
--- @block Vežba 7: DEFAULT naspram eksplicitne vrednosti
+-- @block Dodatna provera: SQLite DEFAULT naspram eksplicitne vrednosti
 INSERT INTO items (category_id, name, price, stock)
 VALUES (1, 'Explicit zero', 0, 0);
 
@@ -73,4 +73,5 @@ SELECT id, name, stock
 FROM items
 ORDER BY id;
 
--- Tekstualni i SQLAlchemy zadaci iz lekcije rešavaju se u komentarima/beleškama.
+-- Vežba 7 poredi SQLAlchemy default sa baznim server_default; izvršiv primer
+-- je u pitanja_i_odgovori/dan_07_creating_database_tables_updating_data_deleting_records.md.

@@ -52,6 +52,32 @@ Brojevi su provereni nad trenutnom `chinook_practice.db` kopijom. Drugačiji pod
 
 Ove vrednosti služe kao kontrola konkretnih primera, ne kao definicija funkcija.
 
+## Upareni SQLAlchemy 2.0 playground
+
+Za svaku lekciju postoji Python primer koji koristi postojeće ORM modele i `SessionLocal` nad istom Chinook kopijom u read-only režimu. Pokušaj SQL upit prvo, pa uporedi ga sa uparenim Python primerom. Pokretanje iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.py
+```
+
+Zameni poslednje ime fajla odgovarajućim primerom:
+
+| Lekcija | Python primer |
+| --- | --- |
+| 01 — Uvod | [01_introduction_to_sqlite_aggregate_functions.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.py) |
+| 02 — `AVG()` | [02_sqlite_avg_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/02_sqlite_avg_function.py) |
+| 03 — `COUNT()` | [03_sqlite_count_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/03_sqlite_count_function.py) |
+| 04 — `SUM()` | [04_sqlite_sum_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/04_sqlite_sum_function.py) |
+| 05 — `MAX()` | [05_sqlite_max_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/05_sqlite_max_function.py) |
+| 06 — `MIN()` | [06_sqlite_min_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/06_sqlite_min_function.py) |
+| 07 — `GROUP_CONCAT()` | [07_sqlite_group_concat_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/07_sqlite_group_concat_function.py) |
+| 08 — `GROUP BY` | [08_sqlite_group_by_clause.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/08_sqlite_group_by_clause.py) |
+| 09 — `HAVING` | [09_sqlite_having_clause.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/09_sqlite_having_clause.py) |
+
+Primeri nad Chinook tabelama samo čitaju podatke. Rubni primeri koriste CTE izraze unutar upita; ne kreiraju tabele niti menjaju bazu. Detalji o modelima, putanji i read-only vezi su u [SQLAlchemy Chinook README-u](../sqlalchemy_chinook/README.md#oblast-06--agregatne-funkcije).
+
 ---
 
 ## Rešenja i objašnjenja vežbi

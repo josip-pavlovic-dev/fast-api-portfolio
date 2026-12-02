@@ -339,6 +339,8 @@ statement = (
 
 Uslov nad agregatom dodaje se pomoću `.having(...)`, a uslov nad pojedinačnim redovima pomoću `.where(...)`. I ovde izabrane negrupisane kolone treba izbeći; SQLite-ovo popustljivije ponašanje nije prenosivo na druge dijalekte.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/08_sqlite_group_by_clause.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/08_sqlite_GROUP_BY_clause.sql). Primer poredi grupisani i negrupisani upit nad praznim ulazom i prikazuje grupu čiji je ključ `NULL`.
+
 ## Česte greške
 
 - **Izostaviš grupni izraz iz `GROUP BY`:** svaka kombinacija grupnih vrednosti mora biti obuhvaćena.

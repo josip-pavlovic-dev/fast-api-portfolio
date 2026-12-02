@@ -243,3 +243,11 @@ Napiši upit koji vraća iste četiri kolone, ali ih navedi ovim redosledom: `Na
 U rezultatu Vežbe 1 proveri da li neka vrednost u `Composer` nedostaje. Zapiši njen prikaz i objasni zašto `NULL` nije isto što i prazan tekst. U narednoj lekciji o `NULL` naučićeš kako se takve vrednosti pravilno proveravaju u SQL-u.
 
 ---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 03](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/03_selected_columns.py) i izdvoji `TrackId`, naziv, kompozitora i cenu.
+2. Promeni redosled izabranih atributa; proveri kako se menja redosled kolona u Python rezultatu, a ne broj redova.
+3. Uporedi pet numera i pet izvođača sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/03_querying_data_from_specific_columns_in_a_table.sql).
+
+Python primer je rešenje za proveru. Izaberi atribute koji su potrebni umesto da učitavaš nepotrebne kolone celog ORM objekta.

@@ -263,3 +263,11 @@ Napiši upit koji bira numere sa `AlbumId` 1 ili 2, ali samo ako traju duže od 
 ### Vežba 5 — Pronađi nepoznate vrednosti
 
 Prikaži identifikator i naziv numere za koju `Composer` nema vrednost. Zatim napiši drugi upit koji prikazuje samo numere sa poznatim kompozitorom.
+
+---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 06](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/06_where.py). Izrazi „album 1 ili album 2, i trajanje veće od 240000 ms“ pomoću `or_()` i odvojenog `.where()` uslova.
+2. Uporedi filtriranje kupaca po državi i po prefiksu imena sa SQL zadacima 3–4.
+3. Uporedi rezultate sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/06_filtering_data_with_where_clause.sql). Vrednosti se prosleđuju kroz SQLAlchemy izraze; ne sastavljaj uslov spajanjem stringova.

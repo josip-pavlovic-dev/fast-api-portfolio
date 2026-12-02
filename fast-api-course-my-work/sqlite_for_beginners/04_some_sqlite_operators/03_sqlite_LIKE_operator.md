@@ -279,3 +279,10 @@ Pretpostavi da FastAPI endpoint prima pojam za pretragu. Objasni razliku između
 
 1. prosleđivanja korisničkog pojma kao vezanog parametra;
 2. escapovanja `%` i `_` kada korisnik želi doslovno pretraživanje tih znakova.
+
+### SQLAlchemy vežbe
+
+Uporedi [SQL skriptu](../playground/sql/04_some_sqlite_operators/03_sqlite_LIKE_operator.sql) sa [Python primerom](../sqlalchemy_chinook/playground/04_some_sqlite_operators/03_like.py).
+
+1. Promeni obrazac iz `"Wild%"` u `"%Wild%"` i uporedi rezultate i redosled sa SQL upitom.
+2. U izrazu `.contains("%_", autoescape=True)` isprobaj i tekst bez tih doslovnih znakova. Objasni zašto su vezani parametri i escapovanje dve različite stvari.

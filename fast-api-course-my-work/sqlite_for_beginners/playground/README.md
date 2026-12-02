@@ -30,7 +30,7 @@ playground/
     └── 09_joining_and_relationships_UPDATED/
 ```
 
-Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja.
+Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja. Oblasti 02, 04, 05 i 06 imaju i uparene ORM primere u [`sqlalchemy_chinook/playground/`](../sqlalchemy_chinook/playground/), koji se izvršavaju nad Chinook kopijom read-only.
 
 **Tekstualne i dijagramske zadatke rešavaj u komentarima ili svojim beleškama.**
 
@@ -57,7 +57,7 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
 ## Rad na SQL vežbama
 
 1. Otvori teorijsku lekciju i pročitaj zadatke u odeljku **Vežbe**.
-2. Otvori istoimeni `.sql` fajl u odgovarajućem podfolderu `sql/`.
+2. Otvori istoimeni `.sql` fajl u odgovarajućem podfolderu `sql/`. Za oblasti 02, 04, 05 i 06 prati i link ka uparenom `.py` primeru u teorijskom fajlu ili [SQLAlchemy Chinook README-u](../sqlalchemy_chinook/README.md).
 3. Prvo pokušaj svaki zadatak samostalno. Zatim pokreni odgovarajući SQL blok da proveriš rezultat; tekstualne ili dijagramske odgovore dopiši u komentarima ili svojim beleškama.
 
 4. Izaberi bazu prema vrsti vežbe:
@@ -165,6 +165,16 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
    - Oblast `09_joining_and_relationships_UPDATED` dobija po jednu SQL skriptu uz svaku obrađenu lekciju. Otvori `brightwater_practice.db` sa `-readonly`; zasebne CLI beleške dodajemo samo kada lekcija sadrži CLI-specifične komande ili postupak. Skripta za lekciju 03 koristi `RIGHT JOIN` i `FULL OUTER JOIN`, pa zahteva SQLite 3.39.0 ili noviji. Uređeni `GROUP_CONCAT` u skripti lekcije 06 zahteva SQLite 3.44.0 ili noviji.
 
    - CLI tokovi za upoznavanje Brightwater-a i memorijsku bazu opisani su u `cli/05_brightwater_cli_setup_and_tour.txt` i `cli/06_create_delete_in_memory_database.txt`. Drugi fajl ne otvara niti pravi memorijsku bazu: najpre pokreni `sqlite3 :memory:` iz Bash-a, pa tek onda učitaj `.txt` fajl pomoću `.read`.
+
+## SQLAlchemy 2.0 vežbe za oblast 02
+
+Devet Python primera u `../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/` prati devet teorijskih lekcija oblasti 02. Svaki `.py` fajl je ORM pandan istoimenoj SQL vežbi: pokreni ga iz korena repozitorijuma preko komande iz [SQLAlchemy Chinook README-a](../sqlalchemy_chinook/README.md). Primeri koriste `SessionLocal` i `chinook_practice.db` u read-only režimu; ne prosleđuj im drugu bazu i ne pozivaju `create_all()`.
+
+Za oblast 04 postoji pet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/04_some_sqlite_operators/), po jedan za svaku lekciju. Pokretanje je opisano u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-04--operatori). I oni koriste istu read-only konekciju; SQL skripte i Python primeri dopunjuju jedni druge.
+
+Za oblast 05 postoje četiri primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/05_table_joins/), po jedan za svaku lekciju. Pogledaj komande u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-05--spajanje-tabela); primeri koriste read-only Chinook `SessionLocal`.
+
+Za oblast 06 postoji devet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/), po jedan za svaku lekciju. Pogledaj komandu za pokretanje i opis rubnih slučajeva u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-06--agregatne-funkcije). Primeri koriste read-only Chinook `SessionLocal`; CTE primeri rade nad izrazima u upitu i ne menjaju postojeće tabele.
 
 ---
 

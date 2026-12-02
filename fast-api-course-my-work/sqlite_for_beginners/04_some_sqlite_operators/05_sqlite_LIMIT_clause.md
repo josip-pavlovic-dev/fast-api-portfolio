@@ -316,3 +316,10 @@ Pokreni upite sa `LIMIT 0`, negativnim `LIMIT`, negativnim `OFFSET` i `OFFSET` v
 ### Vežba 6 — Izbroj pogodke odvojeno od prikaza
 
 Nad tabelom `tracks` izračunaj koliko redova ispunjava `AlbumId = 1`. Zatim prikaži samo četiri reda istog skupa, sortirana po `TrackId`. Uporedi broj iz `COUNT(*)` sa brojem prikazanih redova.
+
+### SQLAlchemy vežbe
+
+Uporedi [SQL skriptu](../playground/sql/04_some_sqlite_operators/05_sqlite_LIMIT_clause.sql) sa [Python primerom](../sqlalchemy_chinook/playground/04_some_sqlite_operators/05_limit.py).
+
+1. Prikaži prvu i treću stranicu od po pet redova; objasni kako računaš `.offset()` i zašto je `ORDER BY` važan.
+2. Promeni ID albuma i uporedi ukupan `COUNT(*)` sa brojem prikazanih redova. Ispitaj i `.limit(0)`.

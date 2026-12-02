@@ -627,3 +627,9 @@ Ovi upiti su samo izrazi i ne menjaju nijednu tabelu.
 Rešenja proveri u odgovarajućim blokovima fajla [08_sqllite_data_types.sql](../playground/sql/02_retriving_data_and_manipulating_data/08_sqllite_data_types.sql).
 
 ---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 08](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/08_data_types.py). Uporedi SQLAlchemy mapiranje `NUMERIC(10, 2)` sa rezultatom SQLite `typeof(UnitPrice)`.
+2. Objasni zašto Python vrednost može biti `Decimal`, dok SQLite prijavi `real` za skladišnu klasu iste vrednosti.
+3. Uporedi sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/08_sqllite_data_types.sql). Provere afiniteta i `STRICT` rade se SQL `TEMP` tabelama; Chinook ORM primer samo čita postojeće vrednosti i ne pokušava da menja šemu.

@@ -235,6 +235,33 @@ U trenutnoj kopiji to je `3503` parova i `347` albuma. Pre agregacije odluči š
 - **Računaš prosek nad neispravnim tekstualnim vrednostima:** SQLite ih može tretirati kao nulu, a ne kao nevažeće i zanemarljive.
 - **Mešaš jednu ukupnu agregaciju sa grupisanjem:** bez `GROUP BY` dobijaš jedan rezultatni red; sa `GROUP BY` po jedan za svaku grupu.
 
+## Veza sa SQLAlchemy 2.0
+
+SQLAlchemy izrazi poput `func.count()`, `func.sum()` i `func.avg()` grade SQL agregate, ali ne menjaju njihova pravila. `NULL`, tipovi vrednosti, grupisanje i SQLite funkcije i dalje se ponašaju prema SQLite-u. Primer pretpostavlja postojeće ORM modele `Invoice` i `Track`:
+
+```python
+from sqlalchemy import func, select
+
+invoice_summary = select(
+    func.count().label("invoice_rows"),
+    func.sum(Invoice.total).label("total_sum"),
+    func.avg(Invoice.total).label("average_total"),
+    func.min(Invoice.total).label("minimum_total"),
+    func.max(Invoice.total).label("maximum_total"),
+)
+
+track_album_counts = (
+    select(
+        Track.album_id,
+        func.count(Track.track_id).label("track_count"),
+    )
+    .group_by(Track.album_id)
+    .order_by(Track.album_id)
+)
+```
+
+`.group_by()` grupiše redove, a `label()` imenuje rezultatnu kolonu; ne kreira kolone u bazi. Pokreni upareni [SQLAlchemy primer](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.py) i uporedi ga sa [SQL vežbom](../playground/sql/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.sql). Python primer koristi postojeću Chinook sesiju u read-only režimu.
+
 ## Vežbe
 
 1. Nad `invoices` prikaži ukupan broj redova, broj popunjenih `Total` vrednosti, zbir, prosek, minimum i maksimum.

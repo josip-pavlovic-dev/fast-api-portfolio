@@ -207,3 +207,11 @@ Uporedi rezultate i objasni zašto uslovi traže različite vrednosti.
 1. Pronađi numere čiji je `Composer` `NULL`.
 2. Napiši drugi upit za numere sa `Composer IS NOT NULL`.
 3. U oba upita prikaži `TrackId`, `Name` i `Composer`.
+
+---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 07](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/07_null_values.py) i uporedi `.is_(None)` sa `.is_not(None)`.
+2. Uporedi `COUNT(*)` i `COUNT(Track.composer)`; objasni zašto brojevi nisu jednaki kada je kompozitor `NULL`.
+3. Proveri iste slučajeve u [SQL Playground skripti](../playground/sql/02_retriving_data_and_manipulating_data/07_identifying_null_values.sql). U Python-u poredi se sa `None`, a SQLAlchemy generiše `IS NULL` / `IS NOT NULL`.

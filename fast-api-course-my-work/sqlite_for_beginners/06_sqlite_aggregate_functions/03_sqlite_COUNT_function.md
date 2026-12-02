@@ -361,6 +361,8 @@ statement = (
 
 Za brojanje svih redova bez grupisanja koristi `select(func.count()).select_from(Track)`. Za jedinstvene vrednosti koristi `func.count(func.distinct(Track.album_id))`. Kao i kod SQL-a, izaberi izraz prema tome da li želiš da brojiš redove, nenulte vrednosti ili različite vrednosti.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/03_sqlite_count_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/03_sqlite_COUNT_function.sql). Python primer prikazuje i razliku između `COUNT(*)` i brojanja ključa desne tabele u `LEFT JOIN`-u.
+
 ## Česte greške
 
 - **Tumačiš `COUNT(*)` kao broj kolona:** broji ulazne redove, ne broj kolona niti broj popunjenih ćelija.

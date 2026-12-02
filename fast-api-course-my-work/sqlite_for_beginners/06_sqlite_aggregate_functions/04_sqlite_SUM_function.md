@@ -252,6 +252,8 @@ statement = (
 
 `label()` daje ime izrazu u rezultatu; ne kreira kolonu u tabeli. `NULL`, tipovi i numerička preciznost i dalje zavise od vrednosti i dijalekta baze.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/04_sqlite_sum_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/04_sqlite_SUM_function.sql). Primer uključuje `SUM()` naspram `TOTAL()` nad praznim ulazom i približnu floating-point sumu.
+
 ## Česte greške
 
 - **Očekuješ da prazan skup da nulu:** `SUM()` vraća `NULL`; SQLite-ov `TOTAL()` vraća `0.0`.

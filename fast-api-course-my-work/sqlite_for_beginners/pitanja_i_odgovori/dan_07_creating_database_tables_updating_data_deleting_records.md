@@ -173,6 +173,51 @@ Važno je razlikovati:
 
 Ako je pravilo potrebno za sve upise, definiši ga na nivou baze. Sama Pydantic ili Python validacija ne štiti upise koji dolaze iz SQLite CLI-ja, SQLTools-a, migracije ili druge aplikacije. SQLAlchemy i SQLite grešku ograničenja obično prijavljuju kao `IntegrityError`; obradi je kao očekivan poslovni konflikt i ne izlaži korisniku internu poruku baze.
 
+### Vežba 7 — SQLAlchemy `default` i bazni `server_default`
+
+Ovaj samostalan primer pravi **novu memorijsku bazu**, ne koristi Chinook modele ni `SessionLocal`. Pokreni ga u Python-u iz `.venv` okruženja:
+
+```python
+from sqlalchemy import create_engine, select, text
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+
+
+class PracticeBase(DeclarativeBase):
+    pass
+
+
+class DefaultExample(PracticeBase):
+    __tablename__ = "default_example"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    python_default: Mapped[int | None] = mapped_column(default=7)
+    database_default: Mapped[int | None] = mapped_column(server_default=text("8"))
+
+
+engine = create_engine("sqlite:///:memory:")
+PracticeBase.metadata.create_all(engine)
+
+with Session(engine) as session:
+    session.add(DefaultExample())
+    session.commit()
+
+    session.execute(text("INSERT INTO default_example DEFAULT VALUES"))
+    session.commit()
+
+    rows = session.execute(
+        select(DefaultExample.id, DefaultExample.python_default, DefaultExample.database_default)
+        .order_by(DefaultExample.id)
+    ).all()
+    print(rows)
+
+engine.dispose()
+```
+
+Rezultat za novopravljenu bazu: `[(1, 7, 8), (2, None, 8)]`.
+Prvi red je unet ORM-om: SQLAlchemy je primenio `default=7`, a baza `server_default=8`. Drugi red je direktna SQL naredba koja izostavlja obe kolone: baza ne zna za SQLAlchemy `default`, pa `python_default` postaje `NULL`, dok bazni `DEFAULT 8` i dalje važi. `None` je Python prikaz SQL vrednosti `NULL`.
+
+Ovo poredi **izostavljene kolone**. Direktno slanje SQL vrednosti `NULL` nije izostavljanje i samo po sebi ne aktivira bazni `DEFAULT`; ORM ima dodatna pravila pri slanju `None`, pa konkretan ORM slučaj treba proveriti zasebno. `create_all()` u ovom primeru radi samo na `engine`-u memorijske baze.
+
 ### Kratki odgovori na pitanja iz lekcije
 
 1. `NOT NULL` odbija odsutnu vrednost; `CHECK (length(trim(name)) > 0)` odbija prazan ili razmacima popunjen tekst.

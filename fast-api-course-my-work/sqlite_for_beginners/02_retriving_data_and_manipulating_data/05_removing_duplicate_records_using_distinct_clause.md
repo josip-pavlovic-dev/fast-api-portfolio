@@ -417,9 +417,8 @@ Takođe, možemo primeniti `COLLATE NOCASE` na izabrani izraz i na sortiranje. T
 
 ```python
 from sqlalchemy import select
-from sqlalchemy.sql import collate
 
-city_nocase = collate(Customer.city, "NOCASE")
+city_nocase = Customer.city.collate("NOCASE")
 statement = (
     select(city_nocase.label("city"))
     .distinct()
@@ -435,9 +434,11 @@ FROM customers
 ORDER BY customers.city COLLATE "NOCASE";
 ```
 
+`.collate("NOCASE")` je metod na SQLAlchemy izrazu; alternativno se može koristiti `collate(Customer.city, "NOCASE")` uz `from sqlalchemy.sql import collate`. Oba oblika ovde grade isti SQL. Metod ne zahteva poseban import funkcije `collate`.
+
 `COLLATE` uz izraz u `SELECT`-u utiče na poređenje pri `DISTINCT`, a `COLLATE` u `ORDER BY` na sortiranje.
 
-Samo po sebi, `.order_by(collate(Customer.city, "NOCASE"))` ne menja kolaciju izabranog izraza: ako kolona inače koristi `BINARY`, `Paris` i `PARIS` ostaju dve različite vrednosti. Ako kolona već ima deklarisanu `NOCASE` kolaciju, `DISTINCT` može da je koristi i bez eksplicitnog `COLLATE` u izrazu. Primer:
+Samo po sebi, `.order_by(Customer.city.collate("NOCASE"))` ne menja kolaciju izabranog izraza: ako kolona inače koristi `BINARY`, `Paris` i `PARIS` ostaju dve različite vrednosti. Ako kolona već ima deklarisanu `NOCASE` kolaciju, `DISTINCT` može da je koristi i bez eksplicitnog `COLLATE` u izrazu. Primer:
 
 ```sql
 -- Primer upita sa `COLLATE NOCASE` u `ORDER BY` ali ne u `SELECT`
@@ -554,5 +555,13 @@ SELECT City
 FROM customers
 ORDER BY City;
 ```
+
+---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 05](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/05_distinct.py) i uporedi jedinstvene gradove sa jedinstvenim parovima države i grada.
+2. Pregledaj izraz sa `Customer.city.collate("NOCASE")`; proveri da kolacija utiče na poređenje pri `DISTINCT` kada je primenjena na izabrani izraz, ne samo na sortiranje.
+3. Uporedi sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/05_removing_duplicate_records_using_distinct_clause.sql). Rezultat može prikazati bilo koju od tekstualnih varijanti koje se smatraju istom vrednošću; ne oslanjaj se na to koja će biti zadržana.
 
 ---

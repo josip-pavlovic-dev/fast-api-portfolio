@@ -207,6 +207,8 @@ statement = (
 
 `.having()` dodaje uslov za grupe; ne zamenjuje `.where()`. U SQL-u koji se generiše uslov se postavlja posle `GROUP BY`.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/09_sqlite_having_clause.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/09_sqlite_HAVING_clause.sql). Primer pokazuje `HAVING` sa i bez `GROUP BY`, uključujući grupu čiji je zbir `NULL`.
+
 ## Česte greške
 
 - **Staviš agregat u `WHERE`:** koristi `HAVING` za uslov nad agregatnim rezultatom.

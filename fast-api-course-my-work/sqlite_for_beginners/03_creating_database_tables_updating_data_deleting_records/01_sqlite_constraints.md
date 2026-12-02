@@ -6,11 +6,21 @@ U ovoj lekciji naučićeš kako ograničenja štite integritet podataka i kako s
 
 Primeri koriste male tabele `users` i `tasks`. Za povezivanje sa SQLAlchemy-jem 2.0 koristićemo savremeni Declarative stil sa `Mapped` i `mapped_column`.
 
+---
+
 ## Šta je ograničenje?
 
-Ograničenje je pravilo koje baza primenjuje na podatke prilikom upisa ili izmene. Na primer, ako je adresa e-pošte obavezna i mora biti jedinstvena, baza može odbiti red bez adrese ili red koji ponavlja već postojeću adresu.
+**Ograničenje je pravilo koje baza primenjuje na podatke prilikom upisa ili izmene**. Na primer, ako je adresa e-pošte obavezna i mora biti jedinstvena, baza može odbiti red bez adrese ili red koji ponavlja već postojeću adresu.
 
-Ograničenje u bazi je važno zato što podacima može pristupiti više delova sistema: FastAPI aplikacija, CLI, GUI alat, migracija ili skripta. Provera samo u Python kodu ne štiti bazu od svih tih načina upisa. Validacija aplikacije je korisna za jasnu poruku korisniku, a ograničenje u bazi je poslednja zaštita integriteta.
+**Ograničenje u bazi** je važno zato što podacima može pristupiti više delova sistema: `FastAPI` aplikacija, `CLI`, `GUI` alat, `migracija` ili `skripta`.
+
+**Provera (validacija podataka kroz Pydantic modele u FastAPI aplikaciji) samo u Python kodu ne štiti bazu od svih tih načina upisa**.
+
+Validacija aplikacije (`Pydantic` modeli u FastAPI aplikaciji) je korisna za jasnu poruku korisniku širom interfejsa šta nije u redu sa unetim podacima, dok su **ograničenja u bazi** poslednja zaštita integriteta podataka u samoj bazi. Baš zato je najbolje kombinovati oba pristupa:
+
+- `validaciju` u aplikaciji za korisnički dobar UX. U toku validacije možeš korisniku odmah prikazati greške i uputiti ga kako da ih ispravi.
+
+- `ograničenja` u bazi za sigurnost i integritet podataka. Ona osiguravaju da podaci ostanu konzistentni i validni bez obzira na to kako se upisuju u bazu.
 
 ```mermaid
 flowchart LR
@@ -22,6 +32,8 @@ flowchart LR
 ```
 
 Ograničenja se obično definišu prilikom kreiranja tabele. U nekim slučajevima mogu se dodati kasnije, ali mogućnosti zavise od baze. SQLite ima ograničenu podršku za `ALTER TABLE`; zato nemoj pretpostaviti da je svako ograničenje moguće dodati jednom kratkom naredbom nakon kreiranja tabele.
+
+---
 
 ## Ograničenja na nivou kolone i tabele
 
@@ -40,6 +52,8 @@ CONSTRAINT uq_tasks_owner_title UNIQUE (owner_id, title)
 Nivo tabele je potreban za pravila koja obuhvataju više kolona, kao što su složeni `UNIQUE` i složeni `PRIMARY KEY`. Pojedina ograničenja, kao `NOT NULL`, vezana su za kolonu. Nivo tabele ne znači da pravilo automatski proverava „sve kolone“ — pravilo važi za kolone koje navedeš.
 
 Imenovanje ograničenja pomoću `CONSTRAINT ime` čini šemu čitljivijom i olakšava održavanje/migracije. Konkretna poruka greške koju vrati baza ili drajver ne mora uvek da sadrži to ime.
+
+---
 
 ## Najčešća ograničenja
 
@@ -60,6 +74,8 @@ display_name TEXT NOT NULL
 
 `NOT NULL` govori da vrednost mora postojati; `CHECK` govori kakav sadržaj je dozvoljen.
 
+---
+
 ### `UNIQUE` — vrednost ili kombinacija vrednosti ne sme se ponoviti
 
 Jednokolonsko ograničenje:
@@ -79,6 +95,8 @@ Složeni `UNIQUE` sprečava ponavljanje **istog para** `(owner_id, title)`. Isti
 U SQLite-u, `NULL` vrednosti se u `UNIQUE` ograničenju smatraju različitim. Zato više redova može imati `NULL` u jedinstvenoj koloni. Ako vrednost mora biti obavezna i jedinstvena, koristi oba pravila: `NOT NULL` i `UNIQUE`.
 
 Poređenje teksta zavisi od kolacije. Podrazumevano poređenje može razlikovati `Ana@example.test` i `ana@example.test`. Ako domen zahteva poređenje bez obzira na velika/mala slova, definiši to namerno — na primer normalizacijom u aplikaciji ili odgovarajućom kolacijom/indeksom — i razmotri prenosivost kada promeniš bazu.
+
+---
 
 ### `PRIMARY KEY` — identitet reda
 
@@ -102,6 +120,8 @@ PRIMARY KEY (playlist_id, track_id)
 
 Ovo jedinstveno identifikuje **par**, ne svaku kolonu zasebno. `playlist_id` može se ponoviti sa drugim `track_id`, a `track_id` sa drugim `playlist_id`; isti par ne sme biti ponovljen.
 
+---
+
 ### `FOREIGN KEY` — referencijalna veza
 
 Strani ključ (`FOREIGN KEY`, FK) zahteva da vrednost deteta odgovara postojećem ključu roditeljske tabele, kada je provera FK uključena. FK kolona deteta **ne mora biti jedinstvena**: više zadataka može pripadati istom korisniku.
@@ -124,6 +144,8 @@ Provera treba biti uključena pre početka transakcije. Druga konekcija — na p
 
 FK može definisati i ponašanje pri brisanju roditelja, kao što je `ON DELETE RESTRICT` ili `ON DELETE CASCADE`. Izaberi ga prema pravilima aplikacije; `CASCADE` može obrisati zavisne redove, pa ga nemoj dodavati rutinski.
 
+---
+
 ### `CHECK` — uslov nad vrednostima reda
 
 `CHECK` odbija red kada uslov daje nulu (false). Na primer:
@@ -141,6 +163,8 @@ CHECK (end_date >= start_date)
 U SQLite-u `CHECK` koji daje `NULL` ne smatra se prekršenim. Zato `CHECK (age >= 18)` sam po sebi dozvoljava `NULL`; ako je starost obavezna, dodaj i `NOT NULL`. SQLite `CHECK` ne može sadržati podupit niti proveravati vrednosti u drugoj tabeli. Takve relacije se modeluju FK ograničenjem ili logikom aplikacije, u zavisnosti od pravila.
 
 `CHECK` proverava rezultat izraza, ne garantuje deklarisani tip vrednosti. U običnoj, fleksibilno tipizovanoj SQLite tabeli, `CHECK (price >= 0)` može prihvatiti nenumerički tekst: SQLite poredi storage klase, pa tekstualna vrednost može biti veća od broja. Ako pravilo zahteva numeričku cenu, koristi `STRICT` tabelu sa podržanim tipom ili dodaj proveru SQLite klase skladištenja, na primer `CHECK (typeof(price) IN ('integer', 'real') AND price >= 0)`. `typeof()` pristup je SQLite specifičan; proveri primer u playground skripti.
+
+---
 
 ### `DEFAULT` — vrednost kada je polje izostavljeno
 
@@ -164,6 +188,8 @@ Za dozvoljene vrednosti statusa koristi `CHECK`, a `DEFAULT` koristi kao pogodnu
 status TEXT NOT NULL DEFAULT 'open'
     CHECK (status IN ('open', 'in_progress', 'done'))
 ```
+
+---
 
 ## Primer SQLite šeme
 
@@ -216,11 +242,13 @@ U `users`:
 - `id` je primarni ključ i SQLite mu dodeljuje vrednost kada se izostavi.
 - `email` je obavezan i jedinstven.
 - `display_name` je obavezan i ne sme biti prazan ili sastavljen samo od razmaka.
+- `CHECK` ograničenja osiguravaju da vrednosti zadovoljavaju dodatne uslove, kao što su maksimalna dužina ili specifične dozvoljene vrednosti.
 
 U `tasks`:
 
 - `user_id` mora upućivati na postojećeg korisnika, a ne sme biti `NULL`.
 - `UNIQUE (user_id, title)` dozvoljava isti naslov različitim korisnicima, ali ne dva identična naslova istom korisniku. To je poslovno pravilo primera; ukloni ograničenje ako aplikacija treba dozvoliti duplirane naslove.
+
 - `status` i `priority` imaju podrazumevane vrednosti, a `CHECK` ograničava dozvoljene vrednosti.
 - `ON DELETE RESTRICT` sprečava brisanje korisnika dok postoje njegovi zadaci.
 
@@ -257,6 +285,8 @@ INSERT INTO users (display_name) VALUES ('Bez emaila');
 ```
 
 SQLite CLI će prijaviti grešku ograničenja za svaki nevažeći unos. Ograničenja se proveravaju pri `INSERT` i `UPDATE`, a ne služe kao filter koji automatski popravlja podatke.
+
+---
 
 ## Ista pravila u SQLAlchemy 2.0
 
@@ -385,14 +415,19 @@ Mapiranja u primeru:
 
 `relationship()` nije zamena za `ForeignKey`: relationship daje Python ORM-u navigaciju između objekata, dok FK ograničenje čuva referencijalni integritet u bazi.
 
+---
+
 ### SQLAlchemy `default` nije isto što i `server_default`
 
 Ovo je česta zabuna:
 
 - `default="open"` je SQLAlchemy/podatkovni sloj: SQLAlchemy koristi vrednost kada ORM pravi `INSERT`, ali to samo po sebi ne definiše DB `DEFAULT` za druge klijente.
+
 - `server_default=text("'open'")` ulazi u `CREATE TABLE` DDL; SQLite baza primenjuje ga kada bilo koji klijent izostavi kolonu iz `INSERT`.
 
 Ako pravilo mora važiti i za direktne SQL upise, definiši ga na nivou baze (`server_default` za početnu vrednost, `CHECK` za dozvoljene vrednosti). Ni jedno ni drugo nije zamena za `NOT NULL`.
+
+---
 
 ### Proveri FK postavku i DDL
 
@@ -413,6 +448,8 @@ Za pregled generisanog SQL-a možeš proveriti model ili bazu. U CLI-ju nad novo
 
 U SQLAlchemy modelu proveri `User.__table__.constraints` i `Task.__table__.constraints`. Tako vidiš razliku između deklaracije u Python-u i stvarne šeme baze.
 
+---
+
 ### Kako greške ograničenja stižu do aplikacije
 
 Ograničenje može da padne prilikom `flush()` ili `commit()`. SQLAlchemy obično to prijavi kao `IntegrityError`. Samo Pydantic validacija ili Python provera pre upisa ne mogu pouzdano zameniti ograničenje — na primer, dva istovremena zahteva mogu oba proveriti da je email slobodan pre nego što bilo koji od njih upiše red. Jedinstvenost mora biti potvrđena bazom.
@@ -421,17 +458,27 @@ U aplikaciji obradi očekivani konflikt smisleno (na primer, duplikat email-a ka
 
 Ne koristi `INSERT OR IGNORE` ili sličan mehanizam kao univerzalno rešenje za greške: može sakriti razlog zbog kog upis nije izvršen. Izaberi konfliktno ponašanje samo kada je to namerno poslovno pravilo.
 
+---
+
 ## Šta transkript pojednostavljuje — važne ispravke
 
 1. **„FK jedinstveno identifikuje red u drugoj tabeli“ nije precizno.** Roditeljski PK/UNIQUE identifikuje roditeljski red; strani ključ u tabeli deteta čuva referencu i može se ponavljati.
+
 2. **PK se često objašnjava kao `UNIQUE` + `NOT NULL`, ali SQLite ima istorijski izuzetak.** Posebno obrati pažnju na tekstualne i složene PK-ove; eksplicitno navedi `NOT NULL` gde je obavezno.
+
 3. **`DEFAULT` se često grupiše među „constraints“, ali ne ograničava skup dozvoljenih vrednosti.** On daje vrednost kada je kolona izostavljena. `CHECK` i `NOT NULL` su ograničenja koja odbijaju nevažeći unos.
+
 4. **SQLite nema opšti `ALTER TABLE ADD CONSTRAINT` za sva ograničenja.** SQLite ima ograničenu podršku za dodavanje/uklanjanje kolona i preimenovanja. Novije verzije (3.53.0+) mogu direktno postaviti ili ukloniti `NOT NULL`; dostupnost zavisi od SQLite verzije koju konkretni klijent koristi. `ADD COLUMN` takođe ima ograničenja i ne prihvata `PRIMARY KEY` ili `UNIQUE` na novoj koloni.
+
 5. Za složenije izmene postojeće šeme obično je potrebna kontrolisana migracija koja napravi novu tabelu, prebaci podatke i zameni staru tabelu. Ne menjaj ručno `sqlite_schema`. SQLAlchemy `create_all()` ne menja postojeće tabele; koristi Alembic migracije (SQLite podržava batch/rebuild pristup) i napravi rezervnu kopiju pre promene podataka.
+
+---
 
 ## Veza sa MySQL-om i PostgreSQL-om
 
 Ideja iza ograničenja — obaveznost, jedinstvenost, referencijalni integritet i pravila vrednosti — prenosi se na druge relacione baze. Sintaksa i detalji nisu uvek isti: ponašanje `NULL` vrednosti u jedinstvenim ograničenjima, tipovi, kolacije, izmene šeme i akcije pri konfliktu mogu se razlikovati. SQLAlchemy olakšava deklarisanje modela, ali ne briše razlike dijalekata. Kada promeniš bazu, pregledaj generisanu migraciju i testiraj ograničenja na ciljnom DBMS-u.
+
+---
 
 ## Vežbe
 
@@ -439,21 +486,56 @@ Izvršavaj SQL primere u novoj SQLite memorijskoj konekciji (`sqlite3 :memory:`)
 
 1. Napravi tabelu `categories` sa `id` kao PK, obaveznim `name` i jedinstvenim `name`.
 2. Dodaj `CHECK` koji sprečava prazan naziv ili naziv ispunjen običnim razmacima. Objasni zašto `NOT NULL` sam nije dovoljan.
+
 3. Napravi `items` tabelu sa obaveznim `category_id` FK-om ka `categories.id`, cenom koja nije negativna i `DEFAULT 0` za broj na zalihama.
+
 4. Umetni validan red pa pokušaj da uneseš kategoriju koja ne postoji. Pre pokušaja proveri `PRAGMA foreign_keys;`.
+
 5. Pokušaj da uneseš negativnu cenu i duplirani naziv kategorije. Zabeleži koje ograničenje odbija svaki unos.
+
 6. Mapiraj iste tabele u SQLAlchemy 2 sa `Mapped`, `mapped_column`, `ForeignKey`, `UniqueConstraint` i `CheckConstraint`. Uključi FK pragma pri svakom povezivanju.
+
 7. Pokaži razliku između SQLAlchemy `default` i `server_default`: uporedi ORM insert sa direktnim SQL insertom koji izostavlja kolonu.
+
+SQL rešenja su u [playground skripti](../playground/sql/03_creating_database_tables_updating_data_deleting_records/01_sqlite_constraints.sql), a objašnjenje i samostalan SQLAlchemy primer za sedmi zadatak nalaze se u [Danu 07](../pitanja_i_odgovori/dan_07_creating_database_tables_updating_data_deleting_records.md#vežba-7--sqlalchemy-default-i-bazni-server_default).
+
+---
 
 ## Provera razumevanja
 
 1. Koja je razlika između `NOT NULL` i `CHECK (length(trim(name)) > 0)`?
+
+- `NOT NULL` samo osigurava da kolona ne može biti `NULL`, ali ne sprečava prazne stringove ili stringove koji sadrže samo razmake. `CHECK (length(trim(name)) > 0)` dodatno osigurava da naziv sadrži bar jedan ne-razmak karakter.
+
+- `NOT NULL` je ograničenje na nivou kolone, dok `CHECK` može implementirati složenije uslove validacije koji se ne mogu izraziti samo sa `NOT NULL`.
+
 2. Zašto se `email` obično definiše kao `NOT NULL UNIQUE`, a ne samo `UNIQUE`?
+
+- `email` je obično definisan kao `NOT NULL UNIQUE` kako bi se osiguralo da svaki korisnik ima jedinstvenu i obaveznu email adresu. Samo `UNIQUE` ne sprečava `NULL` vrednosti, što bi omogućilo više korisnika sa `NULL` email adresom, što verovatno nije željeno ponašanje.
+
 3. Da li se FK kolona u detetabeli mora biti jedinstvena? Zašto?
+
+- Ne, FK kolona u detetabeli ne mora biti jedinstvena. FK ograničenje osigurava da vrednosti u detetabeli postoje u roditeljskoj tabeli, ali više redova u detetabeli može referencirati isti red u roditeljskoj tabeli. Jedinstvenost bi bila potrebna samo ako želimo da svaki roditeljski red bude referenciran najviše jednom.
+
 4. Kada se primenjuje `DEFAULT`, a šta se desi ako upit izričito pošalje `NULL`?
+
+- `DEFAULT` se primenjuje kada kolona nije eksplicitno navedena u `INSERT` upitu. Ako upit izričito pošalje `NULL`, `DEFAULT` se ne primenjuje i kolona će dobiti `NULL` vrednost, osim ako je definisana sa `NOT NULL`, što će izazvati grešku.
+
 5. Koja je razlika između SQLAlchemy `relationship()` i SQL `FOREIGN KEY`?
+
+- `relationship()` u SQLAlchemy definiše vezu između ORM modela i omogućava navigaciju između povezanih objekata, dok `FOREIGN KEY` u SQL-u definiše ograničenje na nivou baze podataka koje osigurava referencijalni integritet između tabela. `relationship()` je više na nivou ORM-a i ne kreira automatski FK ograničenje u bazi, dok `FOREIGN KEY` direktno utiče na strukturu baze i njena pravila integriteta.
+
+- `relationship()` se koristi u ORM-u za definisanje logičke veze između modela, dok `FOREIGN KEY` u SQL-u osigurava fizički referencijalni integritet u bazi podataka. Dakle, `relationship()` olakšava rad sa povezanim objektima u Python kodu, dok `FOREIGN KEY` garantuje da baza podataka ostaje konzistentna.
+
 6. Zašto promena ORM modela ne garantuje da je postojeća tabela izmenjena?
+
+- Promena ORM modela ne garantuje da je postojeća tabela izmenjena jer ORM modeli predstavljaju strukturu podataka u Python kodu, dok baza podataka ima svoju fizičku strukturu. Da bi se promena modela reflektovala u bazi, potrebno je izvršiti migracije ili ručno ažurirati tabelu u bazi podataka.
+
 7. Zašto moraš uključiti `PRAGMA foreign_keys = ON` za SQLAlchemy konekcije?
+
+- SQLite po defaultu ne primenjuje ograničenja stranih ključeva. Da bi se osiguralo da `FOREIGN KEY` ograničenja funkcionišu, potrebno je eksplicitno uključiti `PRAGMA foreign_keys = ON` za svaku konekciju. U kontekstu SQLAlchemy, ovo znači da treba postaviti ovu pragmu prilikom uspostavljanja konekcije kako bi referencijalni integritet bio aktivan.
+
+---
 
 ## Izvori za dalje čitanje
 
@@ -462,3 +544,5 @@ Izvršavaj SQL primere u novoj SQLite memorijskoj konekciji (`sqlite3 :memory:`)
 - [SQLite: Foreign Key Support](https://www.sqlite.org/foreignkeys.html)
 - [SQLAlchemy 2.0: SQLite dialect — Foreign Key Support](https://docs.sqlalchemy.org/en/20/dialects/sqlite.html#foreign-key-support)
 - [SQLAlchemy 2.0: Defining Constraints and Indexes](https://docs.sqlalchemy.org/en/20/core/constraints.html)
+
+---

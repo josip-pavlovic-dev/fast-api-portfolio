@@ -98,6 +98,36 @@ Self join može se koristiti i za poređenje redova iste tabele, na primer za pr
 
 Iako se self join-i mogu koristiti i za neke proračune, kao što su running totals, u savremenom SQLite-u su za kumulativne proračune obično jasnije funkcije prozora. Izaberi pristup prema cilju i podršci verzije baze.
 
+## Veza sa SQLAlchemy 2.0
+
+Za dve uloge iste ORM klase koristi `aliased()`. Uslov spajanja ostaje isti kao u SQL-u:
+
+```python
+from sqlalchemy import select
+from sqlalchemy.orm import aliased
+
+manager = aliased(Employee, name="manager")
+direct_report = aliased(Employee, name="direct_report")
+
+statement = (
+    select(
+        manager.employee_id,
+        manager.first_name,
+        manager.last_name,
+        direct_report.employee_id,
+        direct_report.first_name,
+        direct_report.last_name,
+    )
+    .select_from(direct_report)
+    .join(manager, manager.employee_id == direct_report.reports_to)
+    .order_by(manager.employee_id, direct_report.employee_id)
+)
+```
+
+`aliased()` napravi dve odvojene reference na `Employee`, pa su kolone rukovodioca i zaposlenog nedvosmislene. Za zadržavanje svih zaposlenih koristi `.outerjoin(...)`; za redove bez rukovodioca filtriraj `manager.employee_id.is_(None)`.
+
+Uporedi sa [SQL skriptom](../playground/sql/05_table_joins/04_sqlite_SELF_join.sql) i pokreni izvršivi [SQLAlchemy primer](../sqlalchemy_chinook/playground/05_table_joins/04_self_join.py). Oba primera čitaju Chinook bazu read-only.
+
 ## Česte greške
 
 - **Zaboraviš da tabelu navedeš dva puta:** svaka uloga mora biti zasebna referenca u `FROM`/`JOIN`.

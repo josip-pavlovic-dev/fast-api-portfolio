@@ -325,3 +325,10 @@ Prikaži numere čiji `MediaTypeId` nije `1` niti `2`. Zatim dodaj `NULL` u list
 ### Vežba 6 — Proveri `NULL` i praznu listu
 
 Pokreni izraze `NULL IN (1, 2)`, `5 IN ()` i `5 NOT IN ()`. Zapiši rezultate u SQLite-u i objasni zašto ne treba mešati praznu listu sa listom koja sadrži `NULL`.
+
+### SQLAlchemy vežbe
+
+Uporedi [SQL skriptu](../playground/sql/04_some_sqlite_operators/02_sqlite_IN_operator.sql) sa [Python primerom](../sqlalchemy_chinook/playground/04_some_sqlite_operators/02_in.py).
+
+1. Promeni listu tipova medija i uporedi `.in_()` sa SQL `IN`; zatim isprobaj podupit za drugi račun.
+2. Objasni rezultate `.not_in([1, 2, None])` i prazne liste. SQLAlchemy za praznu listu generiše odgovarajući prazan skup, umesto da jednostavno ukloni filter.

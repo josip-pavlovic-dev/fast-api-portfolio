@@ -410,3 +410,11 @@ LIMIT 5;
 - Uvek je važno razmotriti kontekst aplikacije i specifične zahteve kada odlučujemo koje kolone da izaberemo u upitu. Ako nam trebaju sve kolone za određenu operaciju, korišćenje `tabela.*` je opravdano, ali kada nam trebaju samo određene kolone, selektivno biranje kolona je efikasnije i jasnije za održavanje.
 
 ---
+
+## Vežba u SQLAlchemy 2.0
+
+1. U [ORM primeru za lekciju 02](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/02_all_columns.py) pokreni `select(Album)` i uporedi ga sa `select(Album.album_id, Album.title)`.
+2. Objasni zašto `select(Album)` vraća ORM objekat, a ne običan red sa svim tabelama baze.
+3. Proveri da li oba upita vraćaju iste albume i isti redosled kao [SQL Playground skripta](../playground/sql/02_retriving_data_and_manipulating_data/02_querying_data_from_all_columns_in_a_table.sql).
+
+Python primer je rešenje za proveru i koristi read-only Chinook sesiju. Uputstvo za pokretanje je u [`sqlalchemy_chinook` README-u](../sqlalchemy_chinook/README.md).

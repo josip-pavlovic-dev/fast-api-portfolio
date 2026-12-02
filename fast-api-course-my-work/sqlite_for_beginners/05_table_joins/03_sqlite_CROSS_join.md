@@ -6,7 +6,7 @@ U ovoj lekciji naučićeš kako `CROSS JOIN` pravi sve moguće kombinacije redov
 
 Koristićemo `albums` i `media_types` iz Chinook baze. Njihove kolone ne moraju da imaju međusobno povezane vrednosti da bi se napravio `CROSS JOIN`.
 
-Prethodne lekcije: [`LEFT JOIN`](./01_sqlite_LEFT_join.md) i [`INNER JOIN`](./02_sqlite_INNER_join.md). Izvor za ovu lekciju: [transkript `CROSS JOIN`-a](../transcripts/05_table_joins/03_sqlite_CEOSS_join_transcript.txt).
+Prethodne lekcije: [`LEFT JOIN`](./01_sqlite_LEFT_join.md) i [`INNER JOIN`](./02_sqlite_INNER_join.md). Izvor za ovu lekciju: [transkript `CROSS JOIN`-a](../transcripts/05_table_joins/03_sqlite_CROSS_join_transcript.txt).
 
 ## Šta je `CROSS JOIN`
 
@@ -136,6 +136,26 @@ ORDER BY a.AlbumId, m.MediaTypeId;
 ```
 
 Za stabilno sortiranje koristi kolone koje zajedno jednoznačno određuju redove — ovde `AlbumId` i `MediaTypeId`.
+
+## Veza sa SQLAlchemy 2.0
+
+Kada u `SELECT` upit uključiš više ORM tabela bez uslova povezivanja, SQLAlchemy formira Dekartov proizvod. Za eksplicitniji izraz možeš spojiti ih uslovom koji je uvek tačan:
+
+```python
+from sqlalchemy import select, true
+
+statement = (
+    select(Album.album_id, Album.title, MediaType.media_type_id, MediaType.name)
+    .select_from(Album)
+    .join(MediaType, true())
+    .order_by(Album.album_id, MediaType.media_type_id)
+    .limit(10)
+)
+```
+
+`.join(..., true())` generiše spoj sa uslovom `ON 1 = 1`, pa rezultat sadrži sve kombinacije. To nije relacija iz modela; u SQLAlchemy izrazu služi da se namerno izrazi Dekartov proizvod. Izračunaj očekivani broj redova pre nego što pokreneš takav upit nad velikim tabelama.
+
+Uporedi primer sa [SQL skriptom](../playground/sql/05_table_joins/03_sqlite_CROSS_join.sql) i pokreni ga iz [SQLAlchemy playground-a](../sqlalchemy_chinook/playground/05_table_joins/03_cross_join.py). Oba primera su read-only.
 
 ## Česte greške
 

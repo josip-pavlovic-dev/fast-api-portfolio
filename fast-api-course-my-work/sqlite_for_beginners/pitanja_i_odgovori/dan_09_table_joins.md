@@ -15,6 +15,8 @@ Ovaj vodič povezuje teoriju i proverene SQL primere:
 
 - [teorija oblasti 05](../05_table_joins/)
 - [SQL vežbe oblasti 05](../playground/sql/05_table_joins/)
+- [SQLAlchemy vežbe oblasti 05](../sqlalchemy_chinook/playground/05_table_joins/)
+- [Uputstvo za pokretanje SQLAlchemy primera](../sqlalchemy_chinook/README.md#oblast-05--spajanje-tabela)
 - [Playground uputstvo](../playground/README.md)
 - [plan učenja](../plan_ucenja/sta_je_vazno.md)
 - prethodni vodič za [SQLite operatore](./dan_08_some_sqlite_operators.md)
@@ -204,7 +206,7 @@ Vrednost `1` se poklapa sa `1`, ali `NULL = NULL` nije `TRUE`. Red sa `NULL` na 
 
 Teorija: [02_sqlite_INNER_join.md](../05_table_joins/02_sqlite_INNER_join.md); radni fajl: [02_sqlite_INNER_join.sql](../playground/sql/05_table_joins/02_sqlite_INNER_join.sql)
 
-### Vežba 1 — Spoji numere i albume
+### Primer — Spoji numere i albume
 
 ```sql
 SELECT
@@ -229,7 +231,7 @@ JOIN albums AS a
     ON a.AlbumId = t.AlbumId
 ```
 
-### Vežba 2 — Prebroj rezultate i različite ključeve
+### Primer — Prebroj rezultate i različite ključeve
 
 ```sql
 SELECT
@@ -245,7 +247,7 @@ Očekivano: `3503 | 3503 | 347`. Svaka numera u ovoj kopiji ima poklopljeni albu
 
 Nemoj zaključiti da je broj redova spajanja uvek jednak broju redova prve tabele. Rezultat zavisi od uslova i kardinalnosti: jedan red može imati nula, jedno ili više poklapanja. Kod ovog ključa album je jedinstven, pa se jedna numera poklapa sa najviše jednim albumom.
 
-### Vežba 3 — Naslov albuma koji se ponavlja
+### Primer — Naslov albuma koji se ponavlja
 
 ```sql
 SELECT
@@ -275,7 +277,7 @@ ORDER BY a.AlbumId;
 
 `DISTINCT` menja oblik rezultata, ne podatke u tabeli. Ne koristi ga samo da bi sakrio ponovljen naslov, jer više različitih redova numera može ispravno pripadati istom albumu.
 
-### Vežba 5 — Poređenje sa `LEFT JOIN`-om
+### Primer — Poređenje sa `LEFT JOIN`-om
 
 ```sql
 SELECT COUNT(*) AS inner_join_rows
@@ -301,7 +303,7 @@ WHERE a.AlbumId IS NULL;
 
 U trenutnoj kopiji nema takvih redova. U drugoj bazi rezultat može da se razlikuje. Jednaki brojevi na ovom uzorku ne čine `INNER JOIN` i `LEFT JOIN` semantički zamenljivim.
 
-### Vežba 6 — Filter u `ON`-u i `WHERE`-u
+### Primer — Filter u `ON`-u i `WHERE`-u
 
 ```sql
 SELECT COUNT(*) AS matching_tracks
@@ -359,6 +361,8 @@ statement = (
     .order_by(Track.track_id)
 )
 ```
+
+Izvršivi primeri za sve četiri lekcije, uključujući `LEFT JOIN`, `CROSS JOIN` i `SELF JOIN`, nalaze se u [SQLAlchemy playground-u oblasti 05](../sqlalchemy_chinook/playground/05_table_joins/). Uporedi izlaz sa SQL blokovima iznad; pokreću se nad postojećom Chinook kopijom read-only.
 
 ### Kratki odgovori za `INNER JOIN`
 

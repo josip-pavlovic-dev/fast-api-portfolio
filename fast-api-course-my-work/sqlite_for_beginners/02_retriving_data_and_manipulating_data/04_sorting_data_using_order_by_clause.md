@@ -338,3 +338,9 @@ Prikaži `Name` i `AlbumId`, ali sortiraj po `Milliseconds` rastuće. Ograniči 
 Napiši upit koji prikazuje deset najdužih numera. Ako dve numere imaju isto trajanje, sortiraj ih po `TrackId` rastuće. Objasni zašto je drugi kriterijum koristan.
 
 ---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 04](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/04_order_by.py) i potvrdi da se najduže numere sortiraju po trajanju opadajuće, pa po ID-ju rastuće.
+2. U drugom upitu proveri `.nulls_last()` za `Customer.company`; objasni kako se razlikuje `NULL` od praznog teksta. U trenutnoj kopiji prvih 15 redova obuhvata 10 poznatih kompanija i 5 vrednosti `NULL`, pa je granica vidljiva. Ako se podaci promene, prilagodi `LIMIT`.
+3. Uporedi ponašanje sa [SQL Playground skriptom](../playground/sql/02_retriving_data_and_manipulating_data/04_sorting_data_using_order_by_clause.sql). `NULLS FIRST/LAST` zahteva SQLite 3.30.0 ili noviji.

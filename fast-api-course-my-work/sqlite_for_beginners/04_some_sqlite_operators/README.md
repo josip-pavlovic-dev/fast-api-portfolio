@@ -28,7 +28,7 @@ Temeljno nauči značenje uslova i logiku `NULL`; ne oslanjaj se samo na to da u
 
 - `BETWEEN` uključuje i donju i gornju granicu. `NOT BETWEEN` ih isključuje iz skupa vrednosti koje vraća.
 - Obrnute granice, kao `BETWEEN 10 AND 5`, ne znače da će se redosled automatski ispraviti; za uobičajene numeričke vrednosti neće biti poklapanja.
-- Ako je vrednost ili granica `NULL`, uslov je `UNKNOWN`, ne `TRUE`. `NOT BETWEEN` ne pronalazi `NULL`; za to koristi `IS NULL`.
+- Ako je vrednost `NULL`, rezultat je `UNKNOWN`; sa `NULL` granicom može biti i `FALSE` ako druga provera već nije zadovoljena. Za pronalaženje `NULL` vrednosti koristi `IS NULL`.
 - Tekstualni opseg zavisi od kolacije. Datumi i vreme u SQLite-u nemaju zasebnu storage klasu; za timestampove koristi dosledan format i često poluotvoren opseg `>= početak AND < početak_sledećeg_perioda`, da obuhvatiš ceo dan ili mesec.
 - Ne mešaj `BETWEEN`-ov `AND` između granica sa dodatnim `AND` uslovom u `WHERE`.
 
@@ -74,6 +74,8 @@ Zatim učitaj jednu skriptu iz SQLite CLI prompta, na primer:
 Sledeće skripte možeš učitati u istoj read-only konekciji jer ne prave niti menjaju tabele i podatke. U SQLTools-u izaberi `ChinookPractice`, proveri da pokazuje na `playground/databases/chinook_practice.db` i pokreći pojedinačne `-- @block` odeljke. `.read` je SQLite CLI meta-komanda, a ne SQL upit.
 
 Očekivani brojevi u komentarima i vodiču odnose se na priloženu Chinook kopiju; razlikovaće se ako su podaci promenjeni. Detaljna objašnjenja, očekivani rezultati i provera razumevanja nalaze se u [danu 08](../pitanja_i_odgovori/dan_08_some_sqlite_operators.md). Oznaka „Dan 08“ obuhvata vežbe iz cele oblasti 04 i ne znači da sav materijal treba završiti za jedan dan. Za opšta pravila rada u Playground-u pogledaj [Playground README](../playground/README.md).
+
+Za svaku lekciju postoji i [SQLAlchemy primer](../sqlalchemy_chinook/playground/04_some_sqlite_operators/), povezan iz teorijskog fajla. Primeri koriste Chinook modele i `SessionLocal`, čiji je `engine` read-only; ne kreiraju tabele. Uputstvo za pokretanje je u [SQLAlchemy Chinook README-u](../sqlalchemy_chinook/README.md#oblast-04--operatori).
 
 ### Proverene vežbe
 

@@ -101,6 +101,22 @@ U SQLTools-u izaberi `ChinookPractice`, proveri da pokazuje na `playground/datab
 
 Svih devet SQL skripti uspešno je izvršeno u read-only režimu nad `chinook_practice.db`. Provereni su i očekivani rezultati u [danu 10](../pitanja_i_odgovori/dan_10_sqlite_aggregate_functions.md). Brojevi u vodiču odnose se na trenutnu kopiju i razlikovaće se ako su podaci promenjeni.
 
+### SQLAlchemy 2.0 vežbe
+
+Za svaku lekciju postoji i upareni [SQLAlchemy Chinook primer](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/) koji koristi `SessionLocal` i čita istu radnu kopiju u read-only režimu. Primeri su povezani iz odgovarajućih teorijskih lekcija, a pokretanje je opisano u [SQLAlchemy Chinook README-u](../sqlalchemy_chinook/README.md#oblast-06--agregatne-funkcije). Ne pozivaju `create_all()` i ne menjaju tabele ni podatke.
+
+| Lekcija | Python primer |
+| --- | --- |
+| 01 — Uvod | [01_introduction_to_sqlite_aggregate_functions.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.py) |
+| 02 — `AVG()` | [02_sqlite_avg_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/02_sqlite_avg_function.py) |
+| 03 — `COUNT()` | [03_sqlite_count_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/03_sqlite_count_function.py) |
+| 04 — `SUM()` | [04_sqlite_sum_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/04_sqlite_sum_function.py) |
+| 05 — `MAX()` | [05_sqlite_max_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/05_sqlite_max_function.py) |
+| 06 — `MIN()` | [06_sqlite_min_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/06_sqlite_min_function.py) |
+| 07 — `GROUP_CONCAT()` | [07_sqlite_group_concat_function.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/07_sqlite_group_concat_function.py) |
+| 08 — `GROUP BY` | [08_sqlite_group_by_clause.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/08_sqlite_group_by_clause.py) |
+| 09 — `HAVING` | [09_sqlite_having_clause.py](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/09_sqlite_having_clause.py) |
+
 ### Prenosivo znanje i SQLite specifičnosti
 
 Agregati, `GROUP BY`, `HAVING`, `NULL` pravila i razlika između filtriranja redova i grupa predstavljaju osnovne SQL koncepte. Ipak, proveri ponašanje pri prelasku na drugu bazu:

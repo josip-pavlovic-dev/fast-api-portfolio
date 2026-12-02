@@ -296,6 +296,8 @@ statement = (
 
 `label()` daje ime izrazu u rezultatu; ne kreira kolonu u tabeli. Rezultati i dalje zavise od tipova kolona, podataka, `NULL` vrednosti i dijalekta baze.
 
+Upari ovu lekciju sa [SQLAlchemy primerom](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/02_sqlite_avg_function.py) i [SQL vežbama](../playground/sql/06_sqlite_aggregate_functions/02_sqlite_AVG_function.sql). Python primer poredi grupne proseke, deljenje, uslovni prosek i SQLite-ovo ponašanje prema tekstu.
+
 ## Česte greške
 
 - **Očekuješ da `AVG()` računa `NULL` kao nulu:** `NULL` se ignoriše; eksplicitna nula se računa.

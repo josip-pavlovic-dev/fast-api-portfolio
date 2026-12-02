@@ -227,3 +227,11 @@ Izmeni upit iz Vežbe 2 tako da:
 ### Vežba 4 — Prepoznaj opseg aliasa
 
 Izvrši upit sa aliasom kolone `CustomerId AS id`, a zatim u novom upitu pokušaj da koristiš `id` kao da je trajni naziv kolone tabele. Objasni zašto alias iz prvog upita nije promenio šemu baze.
+
+---
+
+## Vežba u SQLAlchemy 2.0
+
+1. Pokreni [ORM primer za lekciju 09](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/09_aliases.py). Pronađi gde se alias tabele pravi pomoću `aliased()` i gde se aliasi rezultata definišu pomoću `.label()`.
+2. Uporedi Python nazive `first_name` i `city` sa stvarnim nazivima kolona u Chinook šemi; aliasi ne menjaju mapiranje ni bazu.
+3. Proveri iste namere u [SQL Playground skripti](../playground/sql/02_retriving_data_and_manipulating_data/09_sqlite_aliases.sql).
