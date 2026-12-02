@@ -217,11 +217,433 @@ Ovo koristi `-c`, pa je prva stavka `sys.path` drugačija nego pri direktnom izv
 
 ---
 
+## Pitanje: Šta znače `literal_column`, `Row`, `one()`, `first()` i `scalars()`?
+
+Razmotri [01_select.py](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py). Skripta ima **dva odvojena upita**:
+
+1. Prvi bira tri SQL izraza bez tabele i vraća **jedan red sa tri vrednosti**.
+2. Drugi čita prvih pet albuma i vraća **više redova**, iz kojih dobijamo ORM objekte.
+
+Upiti se izvršavaju nad Chinook radnom kopijom kroz read-only sesiju; nisu potrebni `CREATE TABLE` ni `create_all()`.
+
+---
+
+### 1. `literal_column()` — doslovni tekst SQL izraza
+
+`literal_column()` pravi SQLAlchemy objekat koji predstavlja **SQL izraz napisan kao tekst**. Taj tekst se pri generisanju SQL-a umeće kao izraz, bez automatskog citiranja kao naziva kolone i bez pretvaranja samog teksta u vezani parametar.
+
+U skripti:
+
+```python
+literal_column("7 + 7", type_=Integer).label("sum")
+```
+
+Komponente znače:
+
+- `"7 + 7"`: SQL izraz; SQLite ga računa kada izvrši upit.
+- `type_=Integer`: SQLAlchemy tip izraza; pomaže tipizaciji, operacijama nad izrazom i po potrebi obradi rezultata. To **nije SQL `CAST`**, ne menja šemu i ne garantuje da SQLite mora proizvesti celobrojnu vrednost.
+
+- `.label("sum")`: daje rezultatskoj koloni alias, kao SQL `AS sum`.
+
+Ceo prvi upit iz skripte na SQLite-u daje:
+
+```sql
+SELECT 7 + 7 AS sum,
+       5 / 2 AS integer_division,
+       5.0 / 2 AS real_division;
+```
+
+Proveren rezultat je jedan red `(14, 2, 2.5)`:
+
+| SQL izraz | Rezultat | Objašnjenje                         |
+| --------- | -------: | ----------------------------------- |
+| `7 + 7`   |     `14` | sabiranje dva broja                 |
+| `5 / 2`   |      `2` | SQLite deli dva celobrojna operanda |
+| `5.0 / 2` |    `2.5` | jedan operand je realan broj        |
+
+SQLAlchemy ovde prenosi doslovni SQL, pa za ovaj primer ne treba pretpostaviti da je svaka Python operacija `/` prevedena identično.
+
+**Važna razlika:** `literal_column("7 + 7")` predstavlja SQL izraz koji baza izračunava. `literal("7 + 7")` predstavlja Python tekstualnu vrednost koja se uobičajeno šalje kao vezani parametar; ta vrednost je string `7 + 7`, a ne zahtev bazi da sabere dva broja.
+
+`literal_column()` ne proverava niti bezbedno parametrizuje proizvoljan SQL tekst. Nemoj u njega spajati korisnički unos: vrednosti prosleđuj kroz SQLAlchemy izraze i vezane parametre, npr. `.where(Album.title == trazeni_naziv)`. Takvi parametri služe za **vrednosti**, ne za proizvoljne nazive tabela, kolona ili SQL sintaksu.
+
+---
+
+### 2. `Row[tuple[int, int, float]]` — anotacija jednog rezultatskog reda
+
+```python
+from sqlalchemy.engine import Row
+
+expressions: Row[tuple[int, int, float]] = session.execute(...).one()
+```
+
+`session.execute(...)` daje objekat rezultata, a `.one()` iz njega vraća **jedan SQLAlchemy `Row`**. `Row` predstavlja jedan red sa izabranim vrednostima i ponaša se slično imenovanom tuple-u, ali je posebna SQLAlchemy klasa, nije običan `tuple`.
+
+Anotacija `Row[tuple[int, int, float]]` opisuje red čije su tri vrednosti redom `int`, `int` i `float`. To je informacija za čitaoca i statički proveravač, ne SQL naredba.
+
+Sama anotacija ne proverava sadržaj u izvršavanju niti pretvara vrednosti; red u anotaciji mora odgovarati stvarnom upitu. `type_=Integer` u SQL izrazu i Python anotacija `int` imaju različite uloge, iako sarađuju pri tipizaciji.
+
+| Položaj u redu | Vrednost | Očekivani Python tip |
+| -------------- | -------: | -------------------- |
+| prvi           |     `14` | `int`                |
+| drugi          |      `2` | `int`                |
+| treći          |    `2.5` | `float`              |
+
+Kod trenutne skripte provereno je:
+
+```text
+(14, 2, 2.5)
+```
+
+Pristup je moguć po indeksu ili kroz mapiranje imena:
+
+```python
+print(expressions[0])                 # 14
+print(expressions[1])                 # 2
+print(expressions[2])                 # 2.5
+print(expressions._mapping["sum"])     # 14
+zbir, celobrojno, realno = expressions
+```
+
+Alias `sum` pripada rezultatu upita; ne dodaje kolonu u šemu. `Row` sa jednom vrednošću i dalje je red: npr. `(14,)` nije isto što i broj `14`.
+
+---
+
+### 3. Zašto `.one()`, a ne `.first()`?
+
+`one()` proverava očekivanje: **u rezultatu mora biti tačno jedan red**.
+
+| Broj redova | `result.one()`                | `result.first()`                 |
+| ----------- | ----------------------------- | -------------------------------- |
+| 0           | podiže `NoResultFound`        | vraća `None`                     |
+| 1           | vraća taj `Row`               | vraća taj `Row`                  |
+| više        | podiže `MultipleResultsFound` | vraća prvi red i odbacuje ostale |
+
+Prvi upit u skripti je `SELECT` tri izraza bez `FROM` i bez filtriranja. U ovom SQLite primeru rezultat ima tačno jedan red, pa `.one()` izražava to očekivanje i prijavljuje odstupanje umesto da ga prikrije. Broj izabranih kolona je tri, ali je **broj redova jedan**.
+
+`first()` je smislen kada je dovoljan prvi red i prihvatljivo je da ga nema ili da postoje drugi. U SQLAlchemy 2.0 `Result.first()` **ne dodaje SQL `LIMIT 1`**: poziva se nakon što je upit izvršen, zatvara rezultat i odbacuje ostale redove. Ako želiš da sama baza vrati najviše jedan red, dodaj `.limit(1)` u `select()`. Bez odgovarajućeg `ORDER BY` „prvi“ nije pouzdano određen.
+
+Na primer, unutar otvorene sesije:
+
+```python
+statement = select(Album).order_by(Album.album_id).limit(1)
+album_row = session.execute(statement).first()
+```
+
+Ovde `.limit(1)` ograničava SQL upit, dok `.first()` uzima prvi rezultat ili vraća `None` ako ga nema. Kada se uslovom traži jedinstveni ID i očekuje se da album mora postojati, `one()` bolje iskazuje to očekivanje.
+
+Slično, `.one()` ne menja upit automatskim `LIMIT`-om; proverava kardinalnost rezultata. `.one_or_none()` vraća `None` ako nema reda, jedan `Row` ako postoji tačno jedan i grešku ako ih je više. `result.scalar_one()` zahteva tačno jedan **red** i iz njega vraća vrednost prve kolone, ne proverava da je izabrana samo jedna kolona.
+
+---
+
+### 4. `scalars()` — prva izabrana vrednost iz svakog reda
+
+```python
+statement = select(Album).order_by(Album.album_id).limit(5)
+for album in session.scalars(statement):
+    print(album.album_id, album.title, album.artist_id)
+```
+
+`select(Album)` bira ORM entitet. SQLAlchemy generiše izbor mapiranih kolona, npr.:
+
+```sql
+SELECT albums."AlbumId", albums."Title", albums."ArtistId"
+FROM albums
+ORDER BY albums."AlbumId"
+LIMIT ? OFFSET ?;
+```
+
+`?` su mesta za parametre, uključujući limit 5; konkretan SQL prikaz može zavisiti od dijalekta. SQL vraća kolone, a ORM od njih pravi `Album` objekat za svaki rezultat.
+
+`session.execute(statement)` vraća `Result` čiji redovi imaju oblik `(Album objekat,)`. `session.scalars(statement)` izvršava upit i vraća `ScalarResult` koji podrazumevano iz svakog reda izdvaja njegov **prvi element**. Za ovaj upit to je `Album` objekat, pa u petlji direktno koristiš `album.title`. To je praktično isto što i `session.execute(statement).scalars()`.
+
+Prikaz razlike u obliku rezultata:
+
+```text
+session.execute(select(Album))       session.scalars(select(Album))
+
+(Album objekat,)                    Album objekat
+(Album objekat,)                    Album objekat
+...                                ...
+```
+
+Imaj na umu da je ovo šematski prikaz. `execute()` ne vraća listu automatski: daje rezultat čije redove možeš iterirati ili preuzeti, na primer sa `.all()`. Isto važi za rezultat koji vraća `scalars()`.
+
+**Scalar ne znači nužno broj:** to je jedna vrednost iz reda; ona može biti broj, tekst, `None` ili ORM objekat. `scalars()` ne znači „vrati samo jedan red“ niti „pretvori više kolona u više vrednosti“. Broj redova ostaje određen upitom.
+
+Na primer:
+
+```python
+stmt = select(Album.album_id, Album.title).order_by(Album.album_id).limit(2)
+print(session.execute(stmt).all())  # [(1, '...'), (2, '...')]
+print(session.scalars(stmt).all())  # [1, 2] — samo prvi element svakog reda
+```
+
+U početnoj Chinook kopiji prva dva reda sadrže naslove `For Those About To Rock We Salute You` i `Balls to the Wall`. Svaki poziv `session.execute(stmt)` odnosno `session.scalars(stmt)` u primeru zasebno izvršava upit; ne pokušavamo dva puta da potrošimo isti rezultat.
+
+Ako želiš i ID i naziv, koristi `execute()` i redove. Za `select(Album.title)` poziv `scalars()` vraća naslove. `Result.scalars(index=...)` može odabrati i drugu poziciju ili ključ, ali podrazumevana vrednost je prva.
+
+`session.scalars(stmt)` vraća rezultat za iteraciju, ne odmah listu; `.all()` ga preuzima kao listu. `session.scalars(stmt).one()` očekuje jedan red i vraća njegov prvi element; `.first()` vraća prvi element ili `None`. Ako prvi element sam po sebi može biti SQL `NULL`, `None` iz `scalars().first()` može značiti i prvi red sa `NULL` i da nema reda. Kada je razlika važna, koristi `execute(...).first()` ili `.one_or_none()`: red `(None,)` razlikuje se od odsustva reda `None`.
+
+---
+
+### Pitanje: Šta tačno `session.scalars(stmt)` vraća i kako `for` prolazi kroz njega?
+
+U tvojoj skripti [01_select1.py](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py):
+
+```python
+stmt = select(Album).order_by(Album.album_id).limit(5)
+
+for album in session.scalars(stmt):
+    print(album.album_id, album.title, album.artist_id)
+```
+
+Važno je razlikovati **rezultat** od pojedinačnih **elemenata rezultata**:
+
+1. `stmt` je SQLAlchemy objekat koji opisuje upit. Samo njegovo kreiranje ne izvršava upit.
+2. `session.scalars(stmt)` izvršava upit i vraća **`ScalarResult`** — objekat rezultata kroz koji može da se iterira. Nije lista niti jedan `Album`.
+
+3. Pri iteraciji `ScalarResult` iz svakog rezultatskog reda podrazumevano izdvaja prvi element. Kod `select(Album)` taj element je ORM objekat `Album`.
+
+4. Svakim prolazom petlje promenljiva `album` dobija sledeći objekat `Album`. Petlja se završava kada nema više elemenata.
+
+Koristan mentalni model je:
+
+```text
+stmt                         → opis upita
+session.scalars(stmt)        → ScalarResult[Album]
+prvi prolaz for petlje       → prvi Album objekat
+drugi prolaz for petlje      → drugi Album objekat
+...
+```
+
+`ScalarResult[Album]` ovde objašnjava **tip rezultata i njegovih elemenata**. U kodu ne treba ručno da praviš `ScalarResult`; vraća ga `session.scalars()`. Oblik elementa zavisi od upita: kod `select(Album.title)` elementi su naslovi, a ne `Album` objekti.
+
+---
+
+#### Kako `for` dobija sledeći element?
+
+Python nad objektom posle `in` poziva `iter(...)`, a zatim iz dobijenog iteratora uzima elemente dok se ne potroši. To je mehanizam iteracije; `ScalarResult` ga podržava, pa se može direktno koristiti u `for` petlji. Ne mora unapred da se pretvori u listu.
+
+Možeš da ga izdvojiš u promenljivu, što je istovetno tvojoj petlji:
+
+```python
+result = session.scalars(stmt)
+
+print(type(result).__name__)  # ScalarResult
+
+for album in result:
+    print(album.album_id, album.title)
+```
+
+Promenljiva `result` je objekat rezultata; **nije isto što i** promenljiva `album`, koja tokom petlje predstavlja jedan njegov element. Ako `SELECT` ne pronađe nijedan red, rezultat je i dalje `ScalarResult`, ali se telo petlje neće izvršiti nijednom.
+
+---
+
+#### Rezultat se troši
+
+Iteracija prolazi kroz preostale elemente rezultata. U proveri nad read-only Chinook kopijom:
+
+```python
+result = session.scalars(stmt)
+iterator = iter(result)
+
+prvi_album = next(iterator)  # prvi Album
+print(prvi_album.album_id)   # 1
+
+print([album.album_id for album in result])  # [2, 3, 4, 5]
+print(list(result))                          # []
+
+# Nakon što su svi elementi potrošeni, rezultat je prazan. Ponovna iteracija nad istim rezultatom neće vratiti elemente.
+```
+
+Prvi album je već preuzet pomoću `next()`, pa sledeća iteracija nastavlja od drugog. Kada su svi elementi potrošeni, ponovna iteracija nad **istim rezultatom** ne počinje ispočetka. `next(iterator)` bez podrazumevane vrednosti podiže `StopIteration` ako elemenata više nema; `for` sam obrađuje taj završetak.
+
+Ako želiš rezultat ponovo, možeš ponovo izvršiti upit:
+
+```python
+ponovo = session.scalars(stmt)
+```
+
+Ili unapred preuzmi elemente u listu kada želiš više prolazaka:
+
+```python
+albumi = session.scalars(stmt).all()
+
+for album in albumi:
+    print(album.title)
+
+for album in albumi:
+    print(album.artist_id)
+```
+
+`.all()` preuzima preostale elemente u listu, što je praktično za ponovnu upotrebu, ali kod velikih rezultata može potrošiti više memorije.
+
+Pokretanje upita ponovo može vratiti i drugačije podatke ako se baza u međuvremenu promenila. Upite i obradu rezultata obavljaj unutar `with SessionLocal() as session:` bloka; naročito pristup ORM relacijama može zahtevati otvorenu sesiju.
+
+---
+
+### Pitanje: Kada `session.execute(stmt)`, a kada `session.scalars(stmt)`?
+
+Oba poziva **izvršavaju upit**. Razlikuju se po tome **kakav oblik rezultata želiš u Python-u**:
+
+| Poziv                   | Objekat rezultata | Svaki element                          |
+| ----------------------- | ----------------- | -------------------------------------- |
+| `session.execute(stmt)` | `Result`          | `Row` sa izabranim vrednostima         |
+| `session.scalars(stmt)` | `ScalarResult`    | podrazumevano prvi element svakog reda |
+
+Ovo nije pravilo da se `execute()` koristi isključivo za kolone, a `scalars()` isključivo za ORM modele: **oba mogu izvršiti iste SELECT upite**. Izaberi ih prema tome da li želiš ceo red ili jednu izdvojenu vrednost iz svakog reda.
+
+---
+
+#### Tvoj primer 1: tri SQL izraza
+
+U [01_select1.py](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py) prvi upit bira tri izraza:
+
+```python
+expressions = session.execute(
+    select(
+        literal_column("7 + 7", type_=Integer).label("zbir"),
+        literal_column("5/2", type_=Integer).label("celobrojno_deljenje"),
+        literal_column("5.0/2", type_=Float).label("decimalno_deljenje"),
+    )
+).one()
+```
+
+`execute()` je prirodan izbor jer želiš sve tri vrednosti u jednom redu: `(14, 2, 2.5)`. Zatim `one()` zahteva da postoji tačno jedan red. Kada bi isti upit izvršio preko `session.scalars(...).one()`, dobio bi samo prvu vrednost `14`, ne i oba rezultata deljenja.
+
+---
+
+#### Tvoj primer 2: ORM objekti albuma
+
+```python
+stmt = select(Album).order_by(Album.album_id).limit(5)
+
+for album in session.scalars(stmt):
+    print(album.album_id, album.title, album.artist_id)
+```
+
+Ovde biraš jedan ORM entitet `Album` i želiš da u svakoj iteraciji direktno dobiješ **objekat `Album`**. `scalars()` to radi izvlačenjem prvog elementa svakog rezultatskog reda.
+
+Mogao bi upotrebiti i `execute()`, ali tada dobijaš red koji sadrži objekat:
+
+```python
+for row in session.execute(stmt):
+    album = row[0]
+    print(album.album_id, album.title, album.artist_id)
+```
+
+Dakle, `execute()` nije pogrešan: `scalars()` je ovde praktičniji zato što ne moraš ručno izdvajati objekat iz svakog reda.
+
+---
+
+#### Tvoj primer 3: naziv i kompozitor
+
+```python
+statement = select(Track.name, Track.composer).order_by(Track.track_id).limit(5)
+
+for name, composer in session.execute(statement):
+    print(name, composer)
+```
+
+Ovde ti trebaju **obe izabrane vrednosti**, pa je `execute()` dobar izbor. Svaki `Row` sadrži `(name, composer)` i Python ih raspakuje u dve promenljive. Ako kompozitor u bazi ima SQL `NULL`, Python vrednost je `None`; red se ne izostavlja samo zbog `NULL` vrednosti.
+
+Ako bi umesto toga napisao:
+
+```python
+for name in session.scalars(statement):
+    print(name)
+```
+
+Dobio bi samo `Track.name`, prvu izabranu vrednost iz svakog reda. Kompozitor se ne vraća kroz taj `ScalarResult`. Korišćenje `for name, composer in session.scalars(statement)` ovde je pogrešno: element je string naziva, a ne red sa dve kolone; pokušaj njegovog raspakivanja može podići grešku ili nenamerno raspakovati znakove.
+
+---
+
+#### Kada je `scalars()` koristan za običnu kolonu?
+
+Kada ti je potreban samo naziv:
+
+```python
+names = select(Track.name).order_by(Track.track_id).limit(5)
+
+for name in session.scalars(names):
+    print(name)
+```
+
+Rezultat je niz pojedinačnih string vrednosti, ne `Row` objekata. Ako ti treba lista, možeš pozvati `session.scalars(names).all()`; bez `.all()` rezultat je pogodan za iteraciju i troši se kako ga obrađuješ.
+
+---
+
+#### Kratko pravilo za odluku
+
+- **Sve izabrane vrednosti u redu?** `execute()`.
+- **Samo prva izabrana vrednost u svakom redu?** `scalars()`.
+- **Jedan ORM entitet kao `Album`?** Često `scalars()`, jer želiš direktno objekat.
+- **Jedna ili više vrednosti u istom redu?** Za sve koristi `execute()`; `scalars()` podrazumevano izdvoji samo prvu.
+
+`session.scalars(stmt)` praktično odgovara `session.execute(stmt).scalars()`: to su dva načina da dobiješ isti oblik rezultata, ne dva nezavisna upita ako se koristi samo jedan od njih.
+
+`Result.scalars(index=...)` omogućava i izbor druge pozicije; `Session.scalars(stmt)` podrazumevano koristi prvu.
+
+Izvršio sam tvoje oblike upita nad `chinook_practice.db` u read-only režimu: `execute()` za albume daje `Row` koji sadrži `Album`, a `scalars()` direktno `Album`. Za `Track.name, Track.composer` prvi daje oba polja, dok drugi daje samo nazive.
+
+---
+
+### Kratak pregled
+
+| Pojam                         | Suština                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `literal_column("7 + 7")`     | SQL izraz zapisan kao doslovni tekst                               |
+| `Row[tuple[int, int, float]]` | anotacija jednog rezultatskog reda sa tri vrednosti                |
+| `.first()`                    | vraća prvi red ili `None`; ne dodaje `LIMIT`                       |
+| `.one()`                      | zahteva tačno jedan red i baca grešku ako nema ili ima više redova |
+| `.all()`                      | vraća sve preostale redove kao listu                               |
+| `.scalars()`                  | iz svakog reda podrazumevano izdvaja prvi element                  |
+| `.scalars(index=...)`         | iz svakog reda izdvaja element sa specificiranim indeksom          |
+
+---
+
+### Za samostalnu proveru
+
+**1. U prvom upitu promeni SQL izraz na `7 + 8`. Ko izračunava rezultat i gde se vidi alias?**
+
+- Rezultat se izračunava u SQL-u, a alias se vidi u ispisu rezultata u Python-u.
+
+- U Python-u se rezultat prikazuje kao red ili lista redova, a alias se koristi kao ključ za pristup vrednosti u svakom redu. Na primer, ako je alias `rezultat`, vrednost se dobija kao `red["rezultat"]` gde se pod red podrazumeva instanca `Row` objekta. U slučaju kada se koristi `scalars()`, rezultat je pojedinačna vrednost iz svakog reda, a ne kompletan `Row` objekat.
+
+- Takođe, moguće je koristiti atributni pristup, npr. `red.rezultat`, što je često zgodnije kada se radi sa ORM objektima ili kada su kolone jasno definisane.
+
+**2. Uporedi `execute(select(Album)).first()` i `scalars(select(Album)).first()` uz isti `ORDER BY`. Koji je tip rezultata i kako dolaziš do naslova?**
+
+- `execute(select(Album)).first()` vraća prvi red kao `Row` objekat, dok `scalars(select(Album)).first()` vraća prvi element iz svakog reda, što je u ovom slučaju `Album` objekat.
+
+- Da bi se došlo do naslova albuma, u prvom slučaju koristi se `red[Album.title]` ili `red.title`, dok u drugom slučaju direktno pristupamo atributu `title` na `Album` objektu, npr. `album.title`.
+
+- U prvom slučaju rezultat je `Row` objekat i potrebno je koristiti ključ ili atribut da bi se došlo do vrednosti, dok u drugom slučaju rezultat je direktno `Album` objekat i pristup atributu je jednostavan.
+
+- **ZAKLJUČAK:** Kada se koristi `scalars()`, SQLAlchemy automatski izvlači prvi element iz svakog reda, što je korisno kada je upit fokusiran na jednu kolonu ili ORM objekat, dok `execute()` vraća kompletan red i omogućava pristup svim kolonama.
+
+**3. Pokreni `select(Album.album_id, Album.title)` jednom sa `execute()`, a jednom sa `scalars()`. Koja se vrednost ne pojavljuje u drugom ispisu?**
+
+- Kada se koristi `scalars()` sa više kolona, SQLAlchemy automatski uzima samo prvu kolonu iz svakog reda. U ovom slučaju, `Album.album_id` će se pojaviti u drugom ispisu, dok `Album.title` neće.
+
+- **Napomena:** Ako je potrebno dobiti više kolona, treba koristiti `execute()` umesto `scalars()`.
+
+**4. Uporedi `one()` i `first()` na upitu za nepostojeći ID; zatim na upitu koji vraća više albuma. Pre poziva upoznaj se sa izuzecima iz tabele.**
+
+- `one()` baca `NoResultFound` ako nema rezultata, dok `first()` vraća `None`. Ako upit vraća više redova, `one()` baca `MultipleResultsFound`, dok `first()` vraća prvi red. Dakle, `one()` je strožiji i zahteva tačno jedan rezultat, dok `first()` omogućava fleksibilnije rukovanje rezultatima.
+
+- **Napomena:** `one()` je koristan kada očekujemo tačno jedan rezultat i želimo da greška bude jasno signalizirana, dok je `first()` pogodniji kada želimo da dobijemo prvi rezultat ili `None` bez podizanja izuzetka. Uvek je dobro rukovati izuzecima `NoResultFound` i `MultipleResultsFound` kada koristimo `one()`, kako bi aplikacija mogla pravilno reagovati na različite scenarije.
+
+Primeri su provereni sa **SQLAlchemy 2.0.38**: Chinook upiti su izvršavani u read-only režimu, dok su slučajevi sa nulom, jednim i više redova testirani u zasebnoj memorijskoj bazi.
+
+---
+
 ## Provera Python vežbi 01–04 i priprema oblasti 03
 
-U prve četiri SQLAlchemy skripte oblasti 02 izmene Quick Fix-a zadržavaju nameru primera: u lekciji 01 dodati su tipovi izrazima i rezultatu, a u lekcijama 03 i 04 različita imena promenljivih za rezultate različitog oblika. Lekcija 02 poredi ORM `Album` objekat sa redom izabranih kolona.
+U prve četiri `SQLAlchemy` skripte za oblast `02_retriving_data_and_manipulating_data` izmene **Quick Fix-a** zadržavaju nameru primera: U **lekciji 01** dodati su tipovi izrazima i rezultatu, a u **lekcijama 03 i 04** različita imena promenljivih za rezultate različitog oblika. **Lekcija 02** poredi ORM `Album` objekat sa redom izabranih kolona.
 
-Za vežbu sortiranja u lekciji 04 proširen je prikaz kompanija na 15 redova: u trenutnoj kopiji to pokazuje svih 10 redova sa poznatom kompanijom, pa pet `NULL` vrednosti na kraju. Ako se sadržaj kopije promeni, broj poznatih vrednosti može biti drugačiji, pa prilagodi `LIMIT`.
+**Za vežbu sortiranja u lekciji 04 proširen je prikaz kompanija na 15 redova**: U trenutnoj kopiji to pokazuje svih 10 redova sa poznatom kompanijom, pa pet `NULL` vrednosti na kraju. Ako se sadržaj kopije promeni, broj poznatih vrednosti može biti drugačiji, pa prilagodi `LIMIT`.
 
 Svih sedam **SQL skripti oblasti 03 izvršava se samostalno, svaka u novoj `:memory:` bazi**.
 
@@ -231,7 +653,11 @@ U [Danu 07](./dan_07_creating_database_tables_updating_data_deleting_records.md)
 
 ## Plan za preostale oblasti starog i ažuriranog kursa
 
-Oblasti 04, 05 i 06 pripadaju starom delu kursa i pripremamo ih za vežbanje na **Chinook** kopiji. Oblast 07 i naredne oblasti korisnik radi tek po završetku starog dela. U ažuriranom kursu **Brightwater** je primarna baza za vežbanje, a Chinook sekundarna, za dodatne primere ili poređenja. Upiti se prilagođavaju šemi konkretne baze, jer tabele i kolone nisu nužno identične.
+**Oblasti 04, 05 i 06** pripadaju starom delu kursa i pripremamo ih za vežbanje na **Chinook** kopiji.
+
+**Oblast 07 i naredne oblasti** korisnik radi tek po završetku starog dela. U ažuriranom kursu od oblasti 07 pa nadalje, **Brightwater** je primarna baza za vežbanje, a **Chinook** sekundarna, za dodatne primere ili poređenja. Upiti se prilagođavaju šemi konkretne baze, jer tabele i kolone nisu nužno identične.
+
+---
 
 ### Šta je pronađeno u početnom pregledu
 
