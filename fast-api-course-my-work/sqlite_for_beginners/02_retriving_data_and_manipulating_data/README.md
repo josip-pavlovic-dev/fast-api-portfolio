@@ -60,9 +60,23 @@ Za `STRICT` primere proveri verziju baš onog SQLite klijenta koji koristiš, je
 
 ---
 
-### Prenosivo znanje i SQLite specifičnosti
+### Prenosivo znanje i SQLite specifičnosti iz ove oblasti
 
-`SELECT`, izbor kolona, filtriranje, sortiranje, `DISTINCT` i pravilno rukovanje sa `NULL` predstavljaju temeljno SQL znanje koje će ti koristiti i u MySQL-u i PostgreSQL-u. SQLite storage klase, afinitet, `STRICT` i ugrađene kolacije treba praktično da razumeš, ali ne moraš sada pamtiti njihove interne detalje. Kada promeniš bazu, ponovo proveri konkretne razlike u tipovima, kolacijama i straničenju.
+- Izbor kolona (`SELECT`), filtriranje (`WHERE`), sortiranje (`ORDER BY`) i povezivanje tabela (`JOIN`) predstavljaju osnovu za rad sa relacijama u `SQL`-u. `JOIN` omogućava kombinovanje podataka iz više tabela na osnovu zajedničkih kolona, što je ključna tehnika u radu sa relacijama i njega zasebno obrađujemo u lekcijama o spajanju tabela.
+
+- `DISTINCT` u kombinaciji sa `SELECT` omogućava izdvajanje jedinstvenih vrednosti iz rezultata upita, što je korisno kada želiš da eliminišeš duplikate i dobiješ precizniji pregled podataka.
+
+- Pravilno rukovanje sa `NULL` predstavljaju temeljno SQL znanje koje će ti koristiti i u `MySQL`-u i u `PostgreSQL`-u. U praksi to znači razumevanje kako `NULL` utiče na upite, agregatne funkcije i logičke izraze, jer `NULL` nije jednako ničemu i zahteva posebnu pažnju prilikom filtriranja i kombinovanja podataka.
+
+**NAPOMENA ŠTA NE TREBA DETALJNO PAMTITI:**
+
+- **`SQLite storage klase` i njihovo ponašanje u praksi, uključujući `afinitet kolone`, `STRICT režim` i `ugrađene kolacije`, treba da razumeš praktično, ali ne moraš sada pamtiti sve interne detalje**.
+
+- `Afinitet kolone` predstavlja **razliku između deklarisanog tipa kolone i stvarnog tipa vrednosti u sqlite upitu**. Npr. kolona deklarisana kao `INTEGER` može sadržati tekst koji nije konvertibilan u broj (npr. `'abc'`), ali će `SQLite` pokušati konverziju kada je to moguće (npr. konverziju `'123'` u broj), a rezultat može biti `NULL` ako konverzija nije moguća kao u slučaju `'abc'`. Ovo treba praktično razumeti, ali ne treba sada pamtiti sve interne detalje.
+
+- `STRICT` i ugrađene kolacije (`COLLATE`) za potrebe poređenja i sortiranja u SQLite-u (npr. `BINARY`, `NOCASE`, `RTRIM`) treba praktično razumeti, ali ne treba sada pamtiti njegove detaljne interne detalje.
+
+**NAPOMENA:** Kada promeniš bazu, ponovo proveri konkretne razlike u `tipovima`, `kolacijama` i `straničenju`.
 
 Ovaj prioritet prati [plan učenja](../plan_ucenja/sta_je_vazno.md): prvo savladaj prenosive SQL koncepte i ponašanje podataka; SQLite specifičnosti nauči dovoljno da prepoznaš njihov uticaj u praksi.
 
@@ -72,12 +86,13 @@ Ovaj prioritet prati [plan učenja](../plan_ucenja/sta_je_vazno.md): prvo savlad
 
 Za svaku lekciju postoje dva komplementarna načina vežbanja:
 
-1. SQL upit napiši samostalno, pa ga proveri u odgovarajućem `.sql` fajlu u Playground-u.
-2. Ponovi istu nameru pomoću SQLAlchemy 2.0 i ORM modela iz `sqlalchemy_chinook`; odgovarajući `.py` fajl je rešenje za proveru, ne moraš ga gledati pre pokušaja.
+1. `SQL upit` napiši samostalno, pa ga proveri u odgovarajućem `.sql` fajlu u Playground-u.
+2. Ponovi istu nameru pomoću `SQLAlchemy 2.0` i `ORM modela` iz `sqlalchemy_chinook`.
+3. Odgovarajući `.py` fajl je rešenje za proveru, ne moraš ga gledati pre pokušaja.
 
-Obe varijante čitaju istu `chinook_practice.db` kopiju. SQLAlchemy sesija je read-only, a SQLite vežbe koje prave `TEMP` tabele rade samo u trenutnoj CLI konekciji. **Ne koristi glavnu `chinook/chinook.db` za vežbanje.**
+Obe varijante čitaju istu `chinook_practice.db` kopiju. `SQLAlchemy` sesija je `read-only`, a `SQLite` vežbe koje prave `TEMP` tabele rade samo u trenutnoj `CLI` konekciji. **Ne koristi glavnu `chinook/chinook.db` za vežbanje.**
 
-Detaljna uputstva, objašnjena SQL rešenja i proveru razumevanja naći ćeš u [dnevniku vežbi za dan 06](../pitanja_i_odgovori/dan_06_retriving_data_and_manipulating_data_vezbe.md). ORM komande i objašnjenje read-only zaštite nalaze se u [`sqlalchemy_chinook` README-u](../sqlalchemy_chinook/README.md).
+Detaljna uputstva, objašnjena `SQL` rešenja i proveru razumevanja naći ćeš u [dnevniku vežbi za dan 06](../pitanja_i_odgovori/dan_06_retriving_data_and_manipulating_data_vezbe.md). ORM komande i objašnjenje `read-only` zaštite nalaze se u [`sqlalchemy_chinook` README-u](../sqlalchemy_chinook/README.md).
 
 ---
 
@@ -96,3 +111,5 @@ Detaljna uputstva, objašnjena SQL rešenja i proveru razumevanja naći ćeš u 
 | 09 — aliasi          | [09_sqlite_aliases.sql](../playground/sql/02_retriving_data_and_manipulating_data/09_sqlite_aliases.sql)                                                                     | [09_aliases.py](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/09_aliases.py)                   |
 
 Nazad na [glavni README kursa](../README.md).
+
+---

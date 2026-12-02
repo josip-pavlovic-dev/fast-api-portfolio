@@ -1,6 +1,6 @@
-# Dan 12 — Kreiranje tabela, izmena i brisanje podataka
+# Dan 12 — SQLAlchemy Chinook playground
 
-> U ovom danu se fokusiramo na kreiranje tabela, izmenu i brisanje podataka u SQLite bazama koristeći SQLAlchemy i direktno SQL. Posebno se obraća pažnja na razliku između read-only i memorijskih baza, kao i na pravilno korišćenje `create_all()` metode.
+> Danas počinjem da vežbam u SQLAlchemy Chinook playground-u. Pitanja obuhvataju Python skripte, modele i sesije, pokretanje preko `.venv` i `PYTHONPATH`, kao i razliku između read-only Chinook baze i zasebnih memorijskih primera za kreiranje i izmenu podataka.
 
 ## Pitanje: Kako radi SQLAlchemy Chinook playground i kada se koristi `create_all()`?
 
@@ -67,6 +67,153 @@ PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
 ```
 
 Za drugu lekciju zameni ime poslednjeg `.py` fajla. `python.analysis.extraPaths` pomaže editoru da razreši importe, ali **ne menja** Pythonovu runtime putanju; zato terminalska komanda i dalje navodi `PYTHONPATH`.
+
+---
+
+## Pitanje: Kako da vežbam u svojoj Python skripti umesto u Python promptu?
+
+Možeš da napraviš svoju `.py` datoteku pored rešenog primera i da je pokrećeš iz Bash terminala. Deo [README-a](../sqlalchemy_chinook/README.md#pokretanje-prve-vežbe) prvo pokazuje interaktivni Python prompt; niže, u odeljku za oblast 02, nalazi se i komanda za pokretanje cele skripte. Oba načina koriste iste modele i read-only sesiju; razlikuje se način unosa koda.
+
+---
+
+### 1. Napravi svoj fajl
+
+U VS Code Explorer-u otvori [folder SQLAlchemy vežbi oblasti 02](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/), klikni desnim tasterom na folder, izaberi **New File** i upiši `01_select1.py`. Ovo je tvoja zasebna vežba; [01_select.py](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py) ostaje sačuvano rešenje.
+
+Fajl možeš napraviti potpuno prazan i postepeno ga popunjavati. Prazan Python fajl se uspešno pokreće, ali ne ispisuje ništa. Na primer, u njega možeš uneti i sačuvati:
+
+```python
+from sqlalchemy import select
+from sqlalchemy_chinook.db.database import SessionLocal
+from sqlalchemy_chinook.models import Album
+
+with SessionLocal() as session:
+    statement = select(Album.album_id, Album.title).order_by(Album.album_id).limit(5)
+    for album_id, title in session.execute(statement):
+        print(album_id, title)
+```
+
+`select()` gradi upit, `session.execute()` ga izvršava, a `for` i `print()` ispisuju redove. `with` zatvara sesiju na kraju bloka. Ovo je pojednostavljena vežba izbora kolona, ne kopija svih primera iz rešenog `01_select.py`.
+
+---
+
+### 2. Pokreni fajl iz korena repozitorijuma
+
+Otvori VS Code terminal i proveri trenutni direktorijum komandom `pwd`. Ako nisi u korenu, pređi u njega:
+
+```bash
+cd /home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio
+```
+
+Zatim, u **Bash** promptu, ne u Python promptu `>>>`, pokreni:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py
+```
+
+Ovo očekuje da si prethodno napravio i sačuvao `01_select1.py`. Za rešeni primer u poslednjoj putanji zameni ime sa `01_select.py`. Program ispiše rezultat i vrati te u Bash; ne treba unositi `exit()` kao pri izlasku iz Python prompta.
+
+`.venv/bin/python` bira projektni interpreter. `PYTHONPATH` dodaje kursni folder u putanju za **tu komandu**, tako da Python može da pronađe paket `sqlalchemy_chinook`; ne menja fajl ni trajno podešavanje terminala. Putanje u komandi su relativne prema korenu repozitorijuma, zato je važno gde se nalazi terminal. Moguće je pokrenuti skriptu i iz drugog direktorijuma, ali tada treba prilagoditi putanje.
+
+VS Code `python.analysis.extraPaths` pomaže Pylance-u da razreši importe, ali sam po sebi ne podešava `PYTHONPATH` za pokrenuti program. Zato zeleno dugme za pokretanje može imati drugačije okruženje; navedena Bash komanda je pouzdan postupak za ovaj projekat.
+
+`SessionLocal` iz Chinook paketa otvara postojeću `chinook_practice.db` sa `mode=ro`; ovaj primer samo čita podatke i ne traži `Base.metadata.create_all()`. Read-only režim važi za tu konekciju, ne za druge programe ili konekcije.
+
+---
+
+### Da li prethodno treba aktivirati `.venv`?
+
+Ne moraš. Komanda iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners .venv/bin/python
+```
+
+direktno pokreće interpreter iz `.venv`; `source` nije potreban. Pošto nije navedena skripta, komanda otvara interaktivni Python prompt `>>>`; izađi sa `exit()`.
+
+Ako želiš, u Bash-u možeš prvo aktivirati okruženje i zatim pozvati `python` bez pune putanje:
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners python
+```
+
+Aktivacija podešava trenutnu terminalsku sesiju, prvenstveno njen `PATH`, tako da `python` pronalazi interpreter iz `.venv`. I dalje navodiš `PYTHONPATH` radi pronalaženja kursnog paketa. Posle izlaska iz Python prompta aktivaciju možeš završiti komandom `deactivate` u Bash-u. Ako navodiš `.venv/bin/python`, ta putanja se koristi i bez aktivacije; `source` pre nje je dozvoljen, ali suvišan.
+
+Za vežbanje u `.py` fajlu umesto interaktivnog prompta, iza `.venv/bin/python` ili aktiviranog `python` dodaj putanju do skripte kao u prethodnom primeru.
+
+---
+
+### Šta je `PYTHONPATH` i kako nastaje komanda?
+
+`PYTHONPATH` je promenljiva okruženja koju Python, pri pokretanju, koristi da doda direktorijume u svoju listu putanja za traženje modula, `sys.path`. Kada skripta sadrži:
+
+```python
+from sqlalchemy_chinook.models import Album
+```
+
+Python traži paket `sqlalchemy_chinook` u direktorijumima dostupnim za import. U ovom projektu struktura je:
+
+```text
+fast-api-portfolio/                         # koren repozitorijuma
+├── .venv/bin/python                        # projektni interpreter
+└── fast-api-course-my-work/
+    └── sqlite_for_beginners/               # direktorijum za PYTHONPATH
+        └── sqlalchemy_chinook/             # paket koji želimo da uvezemo
+            ├── models.py
+            └── playground/
+                └── 02_retriving_data_and_manipulating_data/
+                    ├── 01_select.py
+                    └── 01_select1.py       # kada napraviš svoju skriptu
+```
+
+U `PYTHONPATH` stavljamo **roditeljski direktorijum paketa**, `fast-api-course-my-work/sqlite_for_beginners`, a ne putanju do `models.py`, skripte ili same baze. Python zatim unutar njega pronalazi `sqlalchemy_chinook`. `.venv` daje interpreter i instalirane biblioteke, kao SQLAlchemy; aktivacija sama ne dodaje ovaj kursni direktorijum u putanju za import.
+
+Komanda iz **korena repozitorijuma**:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py
+```
+
+Čita se sleva nadesno:
+
+1. `PYTHONPATH=...` postavlja vrednost u okruženju samo za ovaj pokrenuti program i njegove potomke. U Bash-u ovo ne menja trajno vrednost u tekućem terminalu. Ako je ranije postojala, za ovu komandu je zamenjena, a posle ostaje kakva je bila.
+
+2. `.venv/bin/python` je program koji se pokreće, konkretno projektni Python interpreter.
+
+3. Poslednja putanja je argument interpreteru: to je **fajl koji treba izvršiti**. `01_select1.py` moraš prethodno napraviti i sačuvati; za postojeći rešeni primer koristi `01_select.py`.
+
+4. Obrnuta kosa crta `\` na kraju reda u Bash-u spaja naredni red sa tekućim. Nije deo Python putanje. Iza nje ne sme biti razmaka; cela komanda može se napisati i u jednom redu.
+
+Sve tri putanje su ovde relativne prema trenutnom direktorijumu Bash-a. Pre pokretanja proveri `pwd` i po potrebi pređi u koren repozitorijuma. `PYTHONPATH` ne određuje radni direktorijum i ne otvara bazu: Chinook `SessionLocal` otvara svoju radnu kopiju preko read-only `engine`-a definisanog u paketu.
+
+**Sa aktivnim `.venv` u istom terminalu**, možeš da izostaviš `.venv/bin/` i pozoveš `python`:
+
+```bash
+source .venv/bin/activate
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py
+```
+
+`source` menja `PATH` te Bash sesije; `command -v python` proverava koji će se `python` pokrenuti. `deactivate` vraća izmene aktivacije. Aktiviranje u jednom terminalu ne aktivira drugi.
+
+Za proveru Python putanja iz korena:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python -c "import sys; print('\n'.join(sys.path))"
+```
+
+Ovo koristi `-c`, pa je prva stavka `sys.path` drugačija nego pri direktnom izvršavanju `.py` fajla: kod `-c` predstavlja trenutni direktorijum, a pri izvršavanju skripte polazno se koristi direktorijum skripte. Zato činjenica da komandu unosiš iz korena ne znači automatski da je kursni direktorijum dostupan za import.
+
+**NAPOMENA** Provera postojećeg `01_select.py` bez `PYTHONPATH` u ovoj okolini prijavila je `ModuleNotFoundError: No module named 'sqlalchemy_chinook'`; sa aktiviranim `.venv` i `PYTHONPATH` skripta je uspešno izvršena.
+
+`PATH` i `PYTHONPATH` nisu isto: prvi pomaže Bash-u da nađe izvršivi program kao `python`, a drugi Python-u da pronađe module. Pylance podešavanje `python.analysis.extraPaths` pomaže analizi u editoru, ali samo po sebi ne podešava import putanje pokrenutog programa.
 
 ---
 
