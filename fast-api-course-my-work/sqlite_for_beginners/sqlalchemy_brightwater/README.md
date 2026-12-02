@@ -39,74 +39,55 @@ PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
 
 Zameni poslednji argument putanjom željene skripte iz tabela. `python.analysis.extraPaths` pomaže editoru pri analizi, ali sam po sebi ne podešava `PYTHONPATH` terminala.
 
-Vežbe koriste read-only Brightwater radnu kopiju. Izuzetak je lekcija 07/06: ona kreira posebnu tabelu i upisuje probni red **samo u novu memorijsku bazu**, ne u postojeću bazu. Modeli opisuju početnu šemu, a `create_all()` nije postupak usklađivanja postojeće baze.
+Vežbe koriste read-only Brightwater radnu kopiju. Izuzetak je lekcija 07/06: ona kreira posebnu tabelu i upisuje probni red **samo u novu memorijsku bazu**, ne u postojeću bazu. Modeli opisuju početnu šemu, a `create_all()` nije postupak usklađivanja postojeće baze. Primer 07/03 samostalno gradi read-only URL i izračunava putanju relativno prema trenutnom direktorijumu: pokreni ga iz korena repozitorijuma.
 
 `FULL OUTER JOIN` u lekciji 09/03 zahteva SQLite 3.39.0 ili noviji u Python-ovom SQLite drajveru, što se može razlikovati od verzije CLI-ja. Brightwater ostaje primarni skup; Chinook ima zasebne modele i konekciju.
 
+---
+
 ### Oblast 07
 
-| Lekcija | Izvršivi Python primer |
-| --- | --- |
-
-| [01 welcome to updated course](../07_course_updates_intro/01_welcome_to_updated_course.md) | [01_welcome_to_updated_course.py](./playground/07_course_updates_intro/01_welcome_to_updated_course.py) |
-
+| Lekcija                                                                                                        | Izvršivi Python primer                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| [01 welcome to updated course](../07_course_updates_intro/01_welcome_to_updated_course.md)                     | [01_welcome_to_updated_course.py](./playground/07_course_updates_intro/01_welcome_to_updated_course.py)                     |
 | [02 what sqlite is and where it is used](../07_course_updates_intro/02_what_sqlite_is_and_where_it_is_used.md) | [02_what_sqlite_is_and_where_it_is_used.py](./playground/07_course_updates_intro/02_what_sqlite_is_and_where_it_is_used.py) |
+| [03 set up sqlite](../07_course_updates_intro/03_set_up_sqlite.md)                                             | [03_set_up_sqlite.py](./playground/07_course_updates_intro/03_set_up_sqlite.py)                                             |
+| [04 open the brightwater database](../07_course_updates_intro/04_open_the_brightwater_database.md)             | [04_open_the_brightwater_database.py](./playground/07_course_updates_intro/04_open_the_brightwater_database.py)             |
+| [05 tour of DB browser for SQlite](../07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.md)             | [05_tour_of_DB_browser_for_SQlite.py](./playground/07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.py)             |
+| [06 create and delete database](../07_course_updates_intro/06_create_and_delete_database.md)                   | [06_create_and_delete_database.py](./playground/07_course_updates_intro/06_create_and_delete_database.py)                   |
 
-| [03 set up sqlite](../07_course_updates_intro/03_set_up_sqlite.md) | [03_set_up_sqlite.py](./playground/07_course_updates_intro/03_set_up_sqlite.py) |
-
-| [04 open the brightwater database](../07_course_updates_intro/04_open_the_brightwater_database.md) | [04_open_the_brightwater_database.py](./playground/07_course_updates_intro/04_open_the_brightwater_database.py) |
-
-| [05 tour of DB browser for SQlite](../07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.md) | [05_tour_of_DB_browser_for_SQlite.py](./playground/07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.py) |
-
-| [06 create and delete database](../07_course_updates_intro/06_create_and_delete_database.md) | [06_create_and_delete_database.py](./playground/07_course_updates_intro/06_create_and_delete_database.py) |
+---
 
 ### Oblast 08
 
-| Lekcija | Izvršivi Python primer |
-| --- | --- |
-
-| [01 SELECT columns expressions and aliases](../08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.md) | [01_SELECT_columns_expressions_and_aliases.py](./playground/08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.py) |
-
+| Lekcija                                                                                                                   | Izvršivi Python primer                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 SELECT columns expressions and aliases](../08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.md)     | [01_SELECT_columns_expressions_and_aliases.py](./playground/08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.py)     |
 | [02 filtering with WHERE AND OR and brackets](../08_querying_data_UPDATED/02_filtering_with_WHERE_AND_OR_and_brackets.md) | [02_filtering_with_WHERE_AND_OR_and_brackets.py](./playground/08_querying_data_UPDATED/02_filtering_with_WHERE_AND_OR_and_brackets.py) |
+| [03 IN BETWEEN LIKE and GLOB](../08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.md)                                 | [03_IN_BETWEEN_LIKE_and_GLOB.py](./playground/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.py)                                 |
+| [04 NULL the missing value](../08_querying_data_UPDATED/04_NULL_the_missing_value.md)                                     | [04_NULL_the_missing_value.py](./playground/08_querying_data_UPDATED/04_NULL_the_missing_value.py)                                     |
+| [05 ORDER BY LIMIT OFFSET and DISTINCT](../08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.md)             | [05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py](./playground/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py)             |
+| [06 CASE if then logic in a query](../08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md)                       | [06_CASE_if_then_logic_in_a_query.py](./playground/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.py)                       |
+| [07 text and number functions](../08_querying_data_UPDATED/07_text_and_number_functions.md)                               | [07_text_and_number_functions.py](./playground/08_querying_data_UPDATED/07_text_and_number_functions.py)                               |
+| [08 dates and times in SQlite](../08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md)                               | [08_dates_and_times_in_SQlite.py](./playground/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.py)                               |
+| [09 PROJECT 1 the october store report](../08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.md)             | [09_PROJECT_1_the_october_store_report.py](./playground/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.py)             |
 
-| [03 IN BETWEEN LIKE and GLOB](../08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.md) | [03_IN_BETWEEN_LIKE_and_GLOB.py](./playground/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.py) |
-
-| [04 NULL the missing value](../08_querying_data_UPDATED/04_NULL_the_missing_value.md) | [04_NULL_the_missing_value.py](./playground/08_querying_data_UPDATED/04_NULL_the_missing_value.py) |
-
-| [05 ORDER BY LIMIT OFFSET and DISTINCT](../08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.md) | [05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py](./playground/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py) |
-
-| [06 CASE if then logic in a query](../08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md) | [06_CASE_if_then_logic_in_a_query.py](./playground/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.py) |
-
-| [07 text and number functions](../08_querying_data_UPDATED/07_text_and_number_functions.md) | [07_text_and_number_functions.py](./playground/08_querying_data_UPDATED/07_text_and_number_functions.py) |
-
-| [08 dates and times in SQlite](../08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md) | [08_dates_and_times_in_SQlite.py](./playground/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.py) |
-
-| [09 PROJECT 1 the october store report](../08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.md) | [09_PROJECT_1_the_october_store_report.py](./playground/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.py) |
+---
 
 ### Oblast 09
 
-| Lekcija | Izvršivi Python primer |
-| --- | --- |
-
-| [01 tables keys and relationships](../09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.md) | [01_tables_keys_and_relationships.py](./playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py) |
-
-| [02 INNER JOIN](../09_joining_and_relationships_UPDATED/02_INNER_JOIN.md) | [02_INNER_JOIN.py](./playground/09_joining_and_relationships_UPDATED/02_INNER_JOIN.py) |
-
-| [03 LEFT RIGHT and FULL OUTER JOIN](../09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.md) | [03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py](./playground/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py) |
-
-| [04 self joins and cross joins](../09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.md) | [04_self_joins_and_cross_joins.py](./playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py) |
-
-| [05 aggregate functions COUNT SUM AVG MIN and MAX](../09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.md) | [05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py](./playground/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py) |
-
-| [06 GROUP BY HAVING and group concat](../09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.md) | [06_GROUP_BY_HAVING_and_group_concat.py](./playground/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.py) |
-
-| [07 subqueries](../09_joining_and_relationships_UPDATED/07_subqueries.md) | [07_subqueries.py](./playground/09_joining_and_relationships_UPDATED/07_subqueries.py) |
-
+| Lekcija                                                                                                                                                 | Izvršivi Python primer                                                                                                                                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 tables keys and relationships](../09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.md)                                         | [01_tables_keys_and_relationships.py](./playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py)                                         |
+| [02 INNER JOIN](../09_joining_and_relationships_UPDATED/02_INNER_JOIN.md)                                                                               | [02_INNER_JOIN.py](./playground/09_joining_and_relationships_UPDATED/02_INNER_JOIN.py)                                                                               |
+| [03 LEFT RIGHT and FULL OUTER JOIN](../09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.md)                                       | [03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py](./playground/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py)                                       |
+| [04 self joins and cross joins](../09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.md)                                               | [04_self_joins_and_cross_joins.py](./playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py)                                               |
+| [05 aggregate functions COUNT SUM AVG MIN and MAX](../09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.md)         | [05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py](./playground/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py)         |
+| [06 GROUP BY HAVING and group concat](../09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.md)                                   | [06_GROUP_BY_HAVING_and_group_concat.py](./playground/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.py)                                   |
+| [07 subqueries](../09_joining_and_relationships_UPDATED/07_subqueries.md)                                                                               | [07_subqueries.py](./playground/09_joining_and_relationships_UPDATED/07_subqueries.py)                                                                               |
 | [08 common table expressions including recursive CTEs](../09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md) | [08_common_table_expressions_including_recursive_CTEs.py](./playground/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.py) |
-
-| [09 UNION INTERSECT AND EXCEPT](../09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md) | [09_UNION_INTERSECT_AND_EXCEPT.py](./playground/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.py) |
-
-| [10 PROJECT 2 sales analysis for the head of retail](../09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md) | [10_PROJECT_2_sales_analysis_for_the_head_of_retail.py](./playground/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.py) |
+| [09 UNION INTERSECT AND EXCEPT](../09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)                                               | [09_UNION_INTERSECT_AND_EXCEPT.py](./playground/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.py)                                               |
+| [10 PROJECT 2 sales analysis for the head of retail](../09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md)     | [10_PROJECT_2_sales_analysis_for_the_head_of_retail.py](./playground/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.py)     |
 
 ---
 
@@ -114,7 +95,7 @@ Vežbe koriste read-only Brightwater radnu kopiju. Izuzetak je lekcija 07/06: on
 
 - Podrazumevani `engine` koristi **isključivo** `playground/databases/brightwater_practice.db` u read-only režimu (`mode=ro`).
 
-- Putanja se određuje prema lokaciji paketa, ne trenutnom direktorijumu. Ako baza ne postoji, povezivanje prijavljuje grešku umesto da kreira praznu bazu.
+- Putanja podrazumevanog `engine`-a određuje se prema lokaciji paketa, ne trenutnom direktorijumu. Ako baza ne postoji, povezivanje prijavljuje grešku umesto da kreira praznu bazu. Izolovani primer 07/03 posebno gradi svoj URL i zahteva pokretanje iz korena repozitorijuma.
 
 - `mode=ro` štiti glavnu bazu te konekcije, a ne druge konekcije, programe ili naknadno priključene baze.
 
@@ -272,6 +253,8 @@ U početnoj Brightwater kopiji rezultat je `(10500, 'Linen Napkins Set of 4', 2,
 
 `outerjoin()` pravi `LEFT OUTER JOIN`: zadržava sve redove sa leve strane upita, a kada nema poklapanja, kolone druge tabele u rezultatu su `None` u Python-u. Kao i kod prethodnih primera, `SessionLocal` koristi read-only Brightwater kopiju.
 
+---
+
 ### Proizvodi bez stavki porudžbine
 
 ```python
@@ -405,6 +388,8 @@ with SessionLocal() as session:
 
 `Employee` je zaposleni, a `manager` je druga referenca na isti model. `outerjoin()` zadržava i Grace Okafor, jedinu osobu u početnoj kopiji bez rukovodioca; njene kolone rukovodioca su `None`.
 
+---
+
 ### Kategorije i roditeljske kategorije
 
 Ista tehnika radi za samoreferentnu vezu `Category.parent_id`:
@@ -436,6 +421,8 @@ with SessionLocal() as session:
 
 Ovo prikazuje neposrednog roditelja, ne sve nivoe hijerarhije. `aliased()` utiče samo na konstrukciju upita; ne pravi novu tabelu niti menja bazu.
 
+---
+
 ### CROSS JOIN prodavnica i jedinstvenih kanala
 
 ```python
@@ -463,6 +450,8 @@ with SessionLocal() as session:
 ```
 
 Podupit vraća tri jedinstvena kanala. `.join(channels, true())` ne odbacuje nijedan par, pa se dobijaju svih 6 × 3 = 18 kombinacija. To je mreža za analizu, ne dokaz da svaka prodavnica ima prodaju kroz svaki kanal.
+
+---
 
 ## Agregatne funkcije
 
@@ -497,6 +486,8 @@ with SessionLocal() as session:
 
 U proveravanoj kopiji rezultat sadrži 6826 linija, 17067 jedinica, prodaju `1135477.02`, prosečnu cenu linije `67.33`, minimum `12` i maksimum `899`. `func.count()` broji sve ulazne redove; `func.count(Order.customer_id)` bi brojao samo redove sa kupcem.
 
+---
+
 ### Broj porudžbina sa kupcem i jedinstveni kupci
 
 ```python
@@ -515,6 +506,8 @@ with SessionLocal() as session:
 ```
 
 `COUNT(column)` preskače `NULL`, a `COUNT(DISTINCT column)` dodatno broji svaku nenultu vrednost samo jednom. U ovoj kopiji to je 2941 porudžbina sa kupcem i 496 različitih kupaca među porudžbinama.
+
+---
 
 ### Prosek površine prodavnica i nedostajući podatak
 
@@ -536,6 +529,8 @@ with SessionLocal() as session:
 ```
 
 U kopiji su 6 prodavnica, ali samo 5 poznatih veličina. `AVG(Store.sq_ft)` daje `11400`; zbir podeljen sa šest daje `9500`, što pretpostavlja da nedostajuću veličinu treba tretirati kao nulu. SQLAlchemy ne uklanja tu razliku u značenju.
+
+---
 
 ### Količina i prosečan popust za proizvod
 
@@ -566,6 +561,8 @@ with SessionLocal() as session:
 ```
 
 U proveravanoj kopiji proizvod 7 je `Dutch Oven 6qt`; ima 89 linija, ukupno 199 jedinica i prosečan popust po liniji od `2.08%`. Ako želiš prosek ponderisan količinom, koristi `SUM(quantity * discount) / SUM(quantity)` umesto `AVG(discount)`.
+
+---
 
 ## Grupisanje, HAVING i GROUP_CONCAT
 
@@ -612,7 +609,15 @@ with SessionLocal() as session:
 
 U proveravanoj kopiji prvi upit vraća `Store: 1883`, `Online: 1360` i `Phone: 170`. Upit za kupce vraća deset ID-jeva sa najmanje 12 porudžbina. Transkript navodi 1083 Store porudžbine, ali taj broj ne odgovara radnoj kopiji. `GROUP_CONCAT()` pravi po jedan string zaposlenih za svaku prodavnicu; bez `ORDER BY` unutar agregata redosled imena nije garantovan. Za sortiranje elemenata koristi SQLite sintaksu `GROUP_CONCAT(value, ', ' ORDER BY sort_key)`, dostupnu od SQLite 3.44.0; ORM primer iznad namerno prikazuje osnovni poziv funkcije.
 
+---
+
 ## Podupiti
+
+> Podupiti omogućavaju kreiranje upita koji zavise od rezultata drugih upita. Oni se često koriste za filtriranje, agregaciju ili proveru postojanja povezanih podataka.
+>
+> Postoje različite vrste podupita: skalarni podupiti koji vraćaju jednu vrednost, podupiti koji vraćaju više redova i kolona, i `EXISTS`/`NOT EXISTS` podupiti koji proveravaju postojanje povezanih zapisa.
+
+---
 
 ### Skalarni podupit i lista za `IN`
 
@@ -652,6 +657,8 @@ with SessionLocal() as session:
 
 U proveravanoj kopiji 17 proizvoda su iznad prosečne cene; 78 kupaca imaju bar jednu vraćenu porudžbinu. `LIMIT 10` je na spoljašnjem upitu i prikazuje prvih deset kupaca prema `customer_id`.
 
+---
+
 ### `NOT EXISTS` za nepostojeće veze
 
 ```python
@@ -690,6 +697,8 @@ with SessionLocal() as session:
 ```
 
 Negacija sa `~` primenjena na `Exists` izražava `NOT EXISTS`. U ovom paketu `orders.customer_id` može biti `NULL`, zato `NOT IN (select customer_id from orders)` ne bi bio zamena: `NULL` bi učinio rezultat poređenja nepoznatim. Provera je read-only.
+
+---
 
 ### Izvedena tabela i maksimum po kategoriji
 
@@ -740,6 +749,8 @@ with SessionLocal() as session:
 ```
 
 `.subquery()` daje izvedenoj tabeli ime; njene kolone se koriste preko `.c`, na primer `per_customer.c.order_count`. Prosek je `5.929` porudžbina za 496 kupaca. Upit za maksimum vraća 13 kategorija sa proizvodima; ako više proizvoda deli maksimalnu cenu, biće vraćeni svi. Kategorija `Kitchen` trenutno nema proizvode.
+
+---
 
 ## Common Table Expressions (CTE)
 
@@ -822,6 +833,8 @@ with SessionLocal() as session:
 
 U proveravanoj kopiji prodaja po prodavnicama počinje sa Austin `134744.59`; kategorija CTE vraća 14 redova, a najdublji nivo je 2. Broj zaposlenih po nivoima je `1, 2, 7, 31` za nivoe `0–3`. Kao i kod SQL-a, CTE nije trajna tabela, a rekurzivni CTE mora imati pravilnu vezu i strategiju za sprečavanje ciklusa kada su podaci potencijalno ciklični.
 
+---
+
 ## Set operatori
 
 SQLAlchemy 2.0 kombinuje `Select` objekte pomoću `.union()`, `.union_all()`, `.intersect()` i `.except_()`. Svaki `SELECT` mora da izloži isti broj kolona istim redosledom, kao i u običnom SQL-u:
@@ -890,6 +903,8 @@ with SessionLocal() as session:
 ```
 
 U Brightwater kopiji `UNION` daje 21 jedinstvenu lokaciju, `UNION ALL` spaja 541 osobu, `INTERSECT` vraća šest zajedničkih gradova, a `EXCEPT` vraća proizvode 46 i 56. `.subquery()` omogućava da se compound rezultat koristi kao izvor kolona za spoljašnji `SELECT` i da mu se doda završni `ORDER BY` ili `LIMIT`. Rezultat set operatora i dalje određuju pravila SQLite-a.
+
+---
 
 ## Projekt 2: analiza prodaje
 
@@ -981,6 +996,8 @@ with SessionLocal() as session:
 ```
 
 Proverena Brightwater kopija daje 22 mesečna reda (`2025-01` do `2026-10`), 13 kategorija, kanalske udele `Store 55.2%`, `Online 39.8%`, `Phone 5.0%` i 12 redova prodavnica/godina. `COUNT(DISTINCT Order.order_id)` je potreban zato što JOIN sa `OrderItem` daje po jedan red za svaku stavku. Udeo kanala izračunat je nad svim porudžbinama, dok prihod isključuje samo otkazane i uključuje vraćene porudžbine prema definiciji projekta.
+
+---
 
 ## Provera
 

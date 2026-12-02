@@ -10,8 +10,9 @@ playground/
 │   ├── README.md
 │   ├── chinook_practice.db            # lokalna kopija Chinook baze
 │   ├── brightwater_practice.db        # lokalna kopija Brightwater baze
-│   └── sandbox.db                     # prazna baza za sopstvene eksperimente
+│   └── sandbox.db                     # lokalna probna baza za eksperimente
 ├── cli/                               # beleške i vežbe za SQLite CLI alat
+│   ├── README.md
 │   ├── 01_what_is_sqlite3_tool.txt
 │   ├── 02_some_commonly_used_sqlite3_commands.txt
 │   ├── 03_sqlite_dump_command.txt
@@ -30,7 +31,13 @@ playground/
     └── 09_joining_and_relationships_UPDATED/
 ```
 
-Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja. Oblasti 02, 04, 05 i 06 imaju i uparene ORM primere u [`sqlalchemy_chinook/playground/`](../sqlalchemy_chinook/playground/), koji se izvršavaju nad Chinook kopijom read-only. Za oblasti 07, 08 i 09, SQLAlchemy primeri nalaze se u [Brightwater playground-u](../sqlalchemy_brightwater/playground/) i povezani su iz pojedinačnih lekcija; uputstvo za pokretanje je u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja.
+
+Oblasti `02`, `04`, `05` i `06` imaju i uparene ORM primere u [`sqlalchemy_chinook/playground/`](../sqlalchemy_chinook/playground/), koji se izvršavaju nad Chinook kopijom read-only.
+
+Za oblasti `07`, `08` i `09`, SQLAlchemy primeri nalaze se u [Brightwater playground-u](../sqlalchemy_brightwater/playground/) i povezani su sa [SQL skriptama](./sql/) iz pojedinačnih lekcija.
+
+Uputstvo za pokretanje je u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
 
 **Tekstualne i dijagramske zadatke rešavaj u komentarima ili svojim beleškama.**
 
@@ -58,20 +65,21 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
 
 1. Otvori teorijsku lekciju i pročitaj zadatke u odeljku **Vežbe**.
 2. Otvori istoimeni `.sql` fajl u odgovarajućem podfolderu `sql/`. Za oblasti 02, 04, 05 i 06 prati i link ka uparenom `.py` primeru u teorijskom fajlu ili [SQLAlchemy Chinook README-u](../sqlalchemy_chinook/README.md).
+
 3. Prvo pokušaj svaki zadatak samostalno. Zatim pokreni odgovarajući SQL blok da proveriš rezultat; tekstualne ili dijagramske odgovore dopiši u komentarima ili svojim beleškama.
 
 4. Izaberi bazu prema vrsti vežbe:
-   - Oblast 00: `01_what_is_sqlite.sql` i `03_how_to_connect_to_sqlite.sql` su provere za Chinook kopiju; `02_attaching_sample_database_to_sqlite.sql` i `04_database_concepts.sql` pokreći iz root-a u svežoj `:memory:` konekciji. Skripta 02 priključuje postojeće Chinook fajlove kao read-only; skripta 04 pravi i popunjava sopstvene tabele samo u memoriji.
+   - **Oblast 00:** `01_what_is_sqlite.sql` i `03_how_to_connect_to_sqlite.sql` su provere za Chinook kopiju; `02_attaching_sample_database_to_sqlite.sql` i `04_database_concepts.sql` pokreći iz root-a u svežoj `:memory:` konekciji. Skripta 02 priključuje postojeće Chinook fajlove kao read-only; skripta 04 pravi i popunjava sopstvene tabele samo u memoriji.
 
-   - Oblasti 02, 04, 05 i 06 sadrže upite za čitanje Chinook baze. Koristi `databases/chinook_practice.db` samo za čitanje. Agregatne funkcije u oblasti 06 uključuju i CTE primere nad privremenim vrednostima, ali ne menjaju bazu.
+   - **Oblasti 02, 04, 05 i 06** sadrže upite za čitanje **Chinook baze**. Koristi `databases/chinook_practice.db` samo za čitanje. Agregatne funkcije u oblasti 06 uključuju i CTE primere nad privremenim vrednostima, ali ne menjaju bazu.
 
-   - Oblast 03 kreira tabele i menja ili briše podatke. Za CLI otvori novu memorijsku bazu iz root-a repozitorijuma:
+   - **Oblast 03** kreira tabele i menja ili briše podatke. Za CLI otvori novu memorijsku bazu iz root-a repozitorijuma:
 
    ```bash
    sqlite3 :memory:
    ```
 
-   U SQLTools-u koristi novu/praznu `databases/sandbox.db` konekciju, nikada Chinook ili bazu aplikacije. SQL skripte oblasti 03 nisu namenjene za pokretanje više puta nad istom već popunjenom bazom; napravi novu probnu bazu ili je bezbedno resetuj pre ponovnog izvršavanja.
+   U SQLTools-u koristi namensku novu/praznu probnu bazu, nikada Chinook ili bazu aplikacije. Postojeću `databases/sandbox.db` ne smatraj automatski praznom i ne menjaj je ili resetuj bez izričitog dogovora. SQL skripte oblasti 03 nisu namenjene za pokretanje više puta nad istom već popunjenom bazom.
 
 5. U SQLite CLI-ju pokreni odgovarajuću skriptu komandom `.read`, na primer za oblast 02:
 
@@ -115,68 +123,79 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.sql
    ```
 
-   Primer iz oblasti 09, lekcija 04:
+   **Primer iz oblasti 09, lekcija 04:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.sql
    ```
 
-   Primer iz oblasti 09, lekcija 05:
+   **Primer iz oblasti 09, lekcija 05:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.sql
    ```
 
-   Primer iz oblasti 09, lekcija 06 (SQLite 3.44.0 ili noviji za uređeni `GROUP_CONCAT`):
+   **Primer iz oblasti 09, lekcija 06 (SQLite 3.44.0 ili noviji za uređeni `GROUP_CONCAT`):**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.sql
    ```
 
-   Primer iz oblasti 09, lekcija 07:
+   **Primer iz oblasti 09, lekcija 07:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/07_subqueries.sql
    ```
 
-   Primer iz oblasti 09, lekcija 08:
+   **Primer iz oblasti 09, lekcija 08:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.sql
    ```
 
-   Primer iz oblasti 09, lekcija 09:
+   **Primer iz oblasti 09, lekcija 09:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.sql
    ```
 
-   Primer iz oblasti 09, završni projekat:
+   **Primer iz oblasti 09, završni projekat:**
 
    ```sql
    .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.sql
    ```
 
 6. Materijali za ažurirani kurs:
-   - Oblast `07_course_updates_intro` koristi Brightwater radnu kopiju za čitanje. Skripte `03_set_up_sqlite.sql`, `04_open_the_brightwater_database.sql` i `05_tour_of_DB_browser_for_SQlite.sql` su read-only. `06_create_and_delete_database.sql` kreira tabelu i unosi probni red, zato ga pokreći **isključivo u novoj `sqlite3 :memory:` konekciji**.
+   - Oblast `07_course_updates_intro` koristi Brightwater radnu kopiju za čitanje.
+   - Skripte `03_set_up_sqlite.sql`, `04_open_the_brightwater_database.sql` i `05_tour_of_DB_browser_for_SQlite.sql` su read-only.
 
-   - Oblast `08_querying_data_UPDATED` sadrži po jednu read-only SQL skriptu za svaku od devet lekcija. Koristi `brightwater_practice.db` otvorenu sa `-readonly`; SQL fajlove možeš izvršavati pojedinačno ili učitati pomoću `.read`.
+   - `06_create_and_delete_database.sql` kreira tabelu i unosi probni red, zato ga pokreći **isključivo u novoj `sqlite3 :memory:` konekciji**.
 
-   - Oblast `09_joining_and_relationships_UPDATED` dobija po jednu SQL skriptu uz svaku obrađenu lekciju. Otvori `brightwater_practice.db` sa `-readonly`; zasebne CLI beleške dodajemo samo kada lekcija sadrži CLI-specifične komande ili postupak. Skripta za lekciju 03 koristi `RIGHT JOIN` i `FULL OUTER JOIN`, pa zahteva SQLite 3.39.0 ili noviji. Uređeni `GROUP_CONCAT` u skripti lekcije 06 zahteva SQLite 3.44.0 ili noviji.
+   - Oblast `08_querying_data_UPDATED` sadrži po jednu read-only SQL skriptu za svaku od devet lekcija. Koristi `brightwater_practice.db` otvorenu sa `-readonly` a **SQL fajlove možeš izvršavati pojedinačno ili učitati pomoću `.read`.**
+
+   - Oblast `09_joining_and_relationships_UPDATED` ima devet SQL skripti **za lekcije 02–10**.
+
+   - **Uvodna lekcija 01** ima provere ključeva u teoriji i SQLAlchemy primer. Otvori `brightwater_practice.db` sa `-readonly`.
+
+   - **Skripta za lekciju 03** koristi `RIGHT JOIN` i `FULL OUTER JOIN`, pa zahteva SQLite 3.39.0 ili noviji.
+
+   - Uređeni `GROUP_CONCAT` u **skripti lekcije 06** zahteva SQLite 3.44.0 ili noviji.
 
    - SQLAlchemy primeri oblasti 07–09 koriste read-only Brightwater radnu kopiju, osim lekcije 07/06, koja namerno pravi zasebnu bazu u memoriji. Koristi komandu i pregled primera iz [Brightwater README-a](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
 
    - CLI tokovi za upoznavanje Brightwater-a i memorijsku bazu opisani su u `cli/05_brightwater_cli_setup_and_tour.txt` i `cli/06_create_delete_in_memory_database.txt`. Drugi fajl ne otvara niti pravi memorijsku bazu: najpre pokreni `sqlite3 :memory:` iz Bash-a, pa tek onda učitaj `.txt` fajl pomoću `.read`.
 
+---
+
 ## SQLAlchemy 2.0 vežbe za oblast 02
 
 Devet Python primera u `../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/` prati devet teorijskih lekcija oblasti 02. Svaki `.py` fajl je ORM pandan istoimenoj SQL vežbi: pokreni ga iz korena repozitorijuma preko komande iz [SQLAlchemy Chinook README-a](../sqlalchemy_chinook/README.md). Primeri koriste `SessionLocal` i `chinook_practice.db` u read-only režimu; ne prosleđuj im drugu bazu i ne pozivaju `create_all()`.
 
-Za oblast 04 postoji pet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/04_some_sqlite_operators/), po jedan za svaku lekciju. Pokretanje je opisano u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-04--operatori). I oni koriste istu read-only konekciju; SQL skripte i Python primeri dopunjuju jedni druge.
+**Za oblast 04** postoji pet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/04_some_sqlite_operators/), po jedan za svaku lekciju. Pokretanje je opisano u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-04--operatori). I oni koriste istu read-only konekciju; SQL skripte i Python primeri dopunjuju jedni druge.
 
-Za oblast 05 postoje četiri primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/05_table_joins/), po jedan za svaku lekciju. Pogledaj komande u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-05--spajanje-tabela); primeri koriste read-only Chinook `SessionLocal`.
+**Za oblast 05** postoji četiri primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/05_table_joins/), po jedan za svaku lekciju. Pogledaj komande u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-05--spajanje-tabela); primeri koriste read-only Chinook `SessionLocal`.
 
-Za oblast 06 postoji devet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/), po jedan za svaku lekciju. Pogledaj komandu za pokretanje i opis rubnih slučajeva u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-06--agregatne-funkcije). Primeri koriste read-only Chinook `SessionLocal`; CTE primeri rade nad izrazima u upitu i ne menjaju postojeće tabele.
+**Za oblast 06** postoji devet primera u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/playground/06_sqlite_aggregate_functions/), po jedan za svaku lekciju. Pogledaj komandu za pokretanje i opis rubnih slučajeva u [SQLAlchemy README-u](../sqlalchemy_chinook/README.md#oblast-06--agregatne-funkcije). Primeri koriste read-only Chinook `SessionLocal`; CTE primeri rade nad izrazima u upitu i ne menjaju postojeće tabele.
 
 ---
 
@@ -210,7 +229,9 @@ SQL naredbu završi tačka-zarezom `;`. `.read` je SQLite CLI komanda koja učit
 
 ## Rad na SQLite CLI vežbama
 
-Fajlovi u `cli/` služe za beleženje komandi koje počinju tačkom, kao što su `.tables`, `.schema`, `.mode` i `.dump`. To su komande SQLite alata, a ne SQL naredbe; pokreći ih u SQLite CLI-ju, ne kao obične SQL upite u editoru. Možeš ih izvršavati pojedinačno ili učitati tekstualni fajl iz CLI-ja pomoću `.read`, na primer:
+Fajlovi u `cli/` služe za beleženje komandi koje počinju tačkom, kao što su `.tables`, `.schema`, `.mode` i `.dump`. To su komande SQLite alata, a ne SQL naredbe; pokreći ih u SQLite CLI-ju, ne kao obične SQL upite u editoru.
+
+Pregled svake skripte i odgovarajuće konekcije nalazi se u [CLI README-u](./cli/README.md). Možeš ih izvršavati pojedinačno ili učitati tekstualni fajl iz CLI-ja pomoću `.read`, na primer:
 
 ```sql
 .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/02_some_commonly_used_sqlite3_commands.txt
