@@ -1,4 +1,5 @@
 from sqlalchemy import func, literal, select, union_all
+from sqlalchemy.sql import Select
 from sqlalchemy_chinook.db.database import SessionLocal
 from sqlalchemy_chinook.models import Album, Track
 
@@ -49,7 +50,7 @@ def main() -> None:
         func.min(values.c.value).label("minimum"),
         func.typeof(func.min(values.c.value)).label("result_type"),
     )
-    scalar_minimum = select(
+    scalar_minimum: Select[tuple[int, int | None]] = select(
         func.min(10, 20, 5).label("scalar_minimum"),
         func.min(10, None, 5).label("scalar_minimum_with_null"),
     )
@@ -63,8 +64,8 @@ def main() -> None:
             print(row)
 
         print("First ten tracks tied for their album's minimum:")
-        for row in session.execute(tracks_with_album_minimum.limit(10)):
-            print(row)
+        for album_minimum_row in session.execute(tracks_with_album_minimum.limit(10)):
+            print(album_minimum_row)
 
         print("MIN with mixed SQLite storage classes:")
         print(session.execute(mixed_storage_classes).one())

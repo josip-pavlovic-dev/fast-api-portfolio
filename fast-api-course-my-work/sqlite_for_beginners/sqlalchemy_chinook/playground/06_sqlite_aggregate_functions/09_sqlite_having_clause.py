@@ -64,8 +64,8 @@ def main() -> None:
             print(row)
 
         print("Countries with at least ten invoices:")
-        for row in session.execute(countries_with_ten_invoices):
-            print(row)
+        for country_row in session.execute(countries_with_ten_invoices):
+            print(country_row)
 
         print("HAVING keeps the implicit aggregate group:")
         print(session.execute(implicit_group_kept).all())

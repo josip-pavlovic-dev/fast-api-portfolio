@@ -1,4 +1,5 @@
 from sqlalchemy import func, literal, select, union_all
+from sqlalchemy.sql import Select
 from sqlalchemy_chinook.db.database import SessionLocal
 from sqlalchemy_chinook.models import Album, Track
 
@@ -49,7 +50,7 @@ def main() -> None:
         func.max(values.c.value).label("maximum"),
         func.typeof(func.max(values.c.value)).label("result_type"),
     )
-    scalar_maximum = select(
+    scalar_maximum: Select[tuple[int, int | None]] = select(
         func.max(10, 20, 5).label("scalar_maximum"),
         func.max(10, None, 5).label("scalar_maximum_with_null"),
     )
@@ -63,8 +64,8 @@ def main() -> None:
             print(row)
 
         print("First ten tracks tied for their album's maximum:")
-        for row in session.execute(tracks_with_album_maximum.limit(10)):
-            print(row)
+        for album_maximum_row in session.execute(tracks_with_album_maximum.limit(10)):
+            print(album_maximum_row)
 
         print("MAX with mixed SQLite storage classes:")
         print(session.execute(mixed_storage_classes).one())

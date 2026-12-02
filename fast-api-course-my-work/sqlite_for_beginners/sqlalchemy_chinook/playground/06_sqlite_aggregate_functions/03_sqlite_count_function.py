@@ -64,8 +64,8 @@ def main() -> None:
             print(row)
 
         print("Artists without albums: COUNT(*) includes the LEFT JOIN row")
-        for row in session.execute(left_join_counts):
-            print(row)
+        for artist_row in session.execute(left_join_counts):
+            print(artist_row)
 
         print("Distinct country-city pairs:", session.scalar(distinct_pairs_count))
         print("Rows versus non-NULL values in a CTE:")
