@@ -276,6 +276,10 @@ Samostalno: prikaži treću stranicu proizvoda po ceni uz pet proizvoda po stran
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Prikaži drugu stranicu proizvoda uz stabilan `ORDER BY` i `.offset()`, pa ispitaj različite države pomoću `.distinct()`.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

@@ -264,6 +264,10 @@ Ovi oblici nisu uvek međusobno zamenljivi bez promene duplikata ili `NULL` pona
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [07_subqueries.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/07_subqueries.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pronađi proizvode skuplje od proseka skalarnim podupitom i kupce bez porudžbina pomoću `NOT EXISTS`. Objasni uticaj `NULL` kod `NOT IN`.
+
 SQLAlchemy 2.0 izražava podupite kroz `select()`. Skalarni podupit pravi se sa `.scalar_subquery()`, a izvedena tabela sa `.subquery()`. `EXISTS` se pravi pozivom `.exists()` i negira se pomoću `~`.
 
 ```python

@@ -228,6 +228,10 @@ Nemoj pokretati nastavne skripte za izmenu šeme ili podataka tokom ovih vežbi.
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [04_open_the_brightwater_database.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/04_open_the_brightwater_database.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Izmeni upit tako da najpre prikaže prodavnice po državi i gradu, a zatim kategorije bez roditelja. Razlikuj ORM relaciju od stranog ključa.
+
 Za Python vežbe kreiran je paket [sqlalchemy_brightwater](../sqlalchemy_brightwater/README.md), po uzoru na Chinook paket. On mapira osam postojećih tabela, njihove strane ključeve i veze; `SessionLocal` podrazumevano otvara Brightwater radnu kopiju read-only.
 
 Iz korena repozitorijuma, u **Bash-u**:

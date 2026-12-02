@@ -302,6 +302,10 @@ Za ovu lekciju postoji SQL playground skripta. Zaseban CLI `.txt` fajl nije potr
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [02_INNER_JOIN.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/02_INNER_JOIN.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Uporedi eksplicitni JOIN sa JOIN-om preko relacije i prikaži stavke porudžbine `10500`. Zašto INNER JOIN izostavlja porudžbine bez kupca?
+
 SQLAlchemy može da izvede JOIN iz mapirane relacije ili da dobije uslov eksplicitno. U oba slučaja baza izvršava spajanje; ORM ne menja pravilo da se `INNER JOIN`-om izostavljaju redovi bez poklapanja.
 
 Za primer ispod, iz korena repozitorijuma pokreni projektni Python:

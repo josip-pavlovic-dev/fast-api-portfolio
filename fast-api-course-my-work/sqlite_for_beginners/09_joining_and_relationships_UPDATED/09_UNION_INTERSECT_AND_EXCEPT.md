@@ -238,6 +238,10 @@ SQLite podržava `UNION ALL`, ali ne i `INTERSECT ALL` ili `EXCEPT ALL`. `INTERS
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [09_UNION_INTERSECT_AND_EXCEPT.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Uporedi `UNION`, `UNION ALL`, `INTERSECT` i `EXCEPT` na gradovima iz primera. Objasni koje operacije uklanjaju duplikate.
+
 SQLAlchemy 2.0 može da kombinuje `Select` objekte pomoću `.union()`, `.union_all()`, `.intersect()` i `.except_()`. Rezultat je `CompoundSelect`; možeš ga koristiti kao podupit pomoću `.subquery()` ako želiš da nad njim primeniš `ORDER BY`, `LIMIT` ili dodatnu projekciju.
 
 ```python

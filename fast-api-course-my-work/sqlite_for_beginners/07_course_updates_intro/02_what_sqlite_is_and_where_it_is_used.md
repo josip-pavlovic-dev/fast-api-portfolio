@@ -291,6 +291,10 @@ graph TD
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [02_what_sqlite_is_and_where_it_is_used.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/02_what_sqlite_is_and_where_it_is_used.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** U Core primeru za kupce iz Teksasa dodaj `last_name`, pa uporedi redove sa SQL upitom iz lekcije. Zašto isti opis kolona ne možeš bez provere koristiti za Chinook?
+
 SQLAlchemy može da sastavi SQL i bez ručnog pisanja celog SQL stringa. Sledeći primer koristi **Core**, ne ORM model: `table()` i `column()` opisuju imena postojećih objekata za potrebe upita, ali ne kreiraju tabelu niti proveravaju celu njenu šemu.
 
 Najpre u Python promptu napravi read-only `engine` prema [primeru iz lekcije 03](./03_set_up_sqlite.md#10-veza-sa-sqlalchemy-20), pa u istom promptu:

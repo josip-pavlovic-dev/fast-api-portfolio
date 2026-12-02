@@ -318,6 +318,10 @@ Za vežbu samostalno prikaži prodavnice sa samo dve oznake: `Known` za unetu po
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [06_CASE_if_then_logic_in_a_query.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Dodaj granu u `case()` izrazu i proveri šta se ispisuje za ostale statusne vrednosti putem `else_`.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

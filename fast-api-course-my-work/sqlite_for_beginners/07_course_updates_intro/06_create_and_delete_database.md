@@ -214,6 +214,10 @@ Sve vežbe rade u **novoj `sqlite3 :memory:` sesiji**, ne nad postojećim fajlov
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [06_create_and_delete_database.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/06_create_and_delete_database.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** U izolovanom memorijskom primeru dodaj još jednu belešku i prikaži obe po ID-ju. Nemoj koristiti `create_all()` nad postojećom bazom.
+
 Kod SQLAlchemy-ja važno je razlikovati:
 
 | Pojam                              | Uloga                                                                                      |

@@ -297,6 +297,10 @@ Dodatno, u read-only konekciji:
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [01_SELECT_columns_expressions_and_aliases.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Prikaži naziv i cenu proizvoda uz izraz za razliku cene i troška. Uporedi pet redova sa SQL primerom i objasni ulogu `label()`.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju samo za čitanje. Iz korena repozitorijuma u Bash-u:
 
 ```bash

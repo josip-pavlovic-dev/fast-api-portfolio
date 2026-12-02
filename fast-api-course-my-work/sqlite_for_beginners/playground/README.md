@@ -30,7 +30,7 @@ playground/
     └── 09_joining_and_relationships_UPDATED/
 ```
 
-Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja. Oblasti 02, 04, 05 i 06 imaju i uparene ORM primere u [`sqlalchemy_chinook/playground/`](../sqlalchemy_chinook/playground/), koji se izvršavaju nad Chinook kopijom read-only.
+Fajlovi `sql/` i `cli/` prate lekcije. SQL skripte sadrže proverene primere, rešenja i komentare za samostalnu proveru; prvo pokušaj zadatak bez gledanja rešenja. Oblasti 02, 04, 05 i 06 imaju i uparene ORM primere u [`sqlalchemy_chinook/playground/`](../sqlalchemy_chinook/playground/), koji se izvršavaju nad Chinook kopijom read-only. Za oblasti 07, 08 i 09, SQLAlchemy primeri nalaze se u [Brightwater playground-u](../sqlalchemy_brightwater/playground/) i povezani su iz pojedinačnih lekcija; uputstvo za pokretanje je u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
 
 **Tekstualne i dijagramske zadatke rešavaj u komentarima ili svojim beleškama.**
 
@@ -163,6 +163,8 @@ Detalji o lokalnim bazama i kreiranju Brightwater kopije nalaze se u [databases/
    - Oblast `08_querying_data_UPDATED` sadrži po jednu read-only SQL skriptu za svaku od devet lekcija. Koristi `brightwater_practice.db` otvorenu sa `-readonly`; SQL fajlove možeš izvršavati pojedinačno ili učitati pomoću `.read`.
 
    - Oblast `09_joining_and_relationships_UPDATED` dobija po jednu SQL skriptu uz svaku obrađenu lekciju. Otvori `brightwater_practice.db` sa `-readonly`; zasebne CLI beleške dodajemo samo kada lekcija sadrži CLI-specifične komande ili postupak. Skripta za lekciju 03 koristi `RIGHT JOIN` i `FULL OUTER JOIN`, pa zahteva SQLite 3.39.0 ili noviji. Uređeni `GROUP_CONCAT` u skripti lekcije 06 zahteva SQLite 3.44.0 ili noviji.
+
+   - SQLAlchemy primeri oblasti 07–09 koriste read-only Brightwater radnu kopiju, osim lekcije 07/06, koja namerno pravi zasebnu bazu u memoriji. Koristi komandu i pregled primera iz [Brightwater README-a](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
 
    - CLI tokovi za upoznavanje Brightwater-a i memorijsku bazu opisani su u `cli/05_brightwater_cli_setup_and_tour.txt` i `cli/06_create_delete_in_memory_database.txt`. Drugi fajl ne otvara niti pravi memorijsku bazu: najpre pokreni `sqlite3 :memory:` iz Bash-a, pa tek onda učitaj `.txt` fajl pomoću `.read`.
 

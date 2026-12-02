@@ -269,6 +269,10 @@ Rezultat su `Delivered` sa 3097 i `Cancelled` sa 201 porudžbinom. `> 100` je st
 
 ## 6. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [06_GROUP_BY_HAVING_and_group_concat.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Grupiši porudžbine po kanalu, dodaj `HAVING` uslov za broj i uporedi ga sa `WHERE`. Da li `group_concat` garantuje redosled bez izričitog uređivanja?
+
 U SQLAlchemy 2.0, `Select.group_by()` gradi `GROUP BY`, `Select.having()` gradi `HAVING`, a `func` poziva SQL agregatne funkcije. Primeri pretpostavljaju da modeli iz `sqlalchemy_brightwater` i `SessionLocal` postoje:
 
 ```python

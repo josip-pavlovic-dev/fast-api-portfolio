@@ -279,6 +279,10 @@ Vežbaj samo u read-only konekciji:
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [02_filtering_with_WHERE_AND_OR_and_brackets.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/02_filtering_with_WHERE_AND_OR_and_brackets.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Izmeni uslov za status i prodavnicu tako da koristi `or_()` i `.where()`, pa proveri broj redova. Uporedi grupisanje sa SQL zagradama.
+
 Koristimo [Brightwater ORM modele](../sqlalchemy_brightwater/README.md) i njihovu podrazumevanu read-only sesiju. Iz korena repozitorijuma u Bash-u:
 
 ```bash

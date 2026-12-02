@@ -194,6 +194,10 @@ Vežba:
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [03_set_up_sqlite.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/03_set_up_sqlite.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pomoću `select(func.sqlite_version())` proveri verziju SQLite biblioteke kroz paket i uporedi je sa verzijom CLI-ja. Prikaži prodavnice sortirane po gradu.
+
 SQLAlchemy nije potreban da bi se instalirao ili koristio SQLite CLI. On je Python biblioteka koja koristi drajver, ovde Python-ov `sqlite3`, da otvori **sopstvenu konekciju** i izvrši SQL. Zato nije dovoljno da CLI već bude otvoren: Python upit ima zasebnu konekciju i može koristiti drugu verziju SQLite biblioteke.
 
 ---

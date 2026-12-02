@@ -283,6 +283,10 @@ Dodatno, u read-only konekciji:
 
 ## 8. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [03_IN_BETWEEN_LIKE_and_GLOB.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Koristi `.in_()`, `.between()` i `.like()` u zasebnim upitima; proveri uključivost granica i uporedi `LIKE` sa SQLite `GLOB`.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash-u:
 
 ```bash

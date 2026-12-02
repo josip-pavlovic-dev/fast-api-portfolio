@@ -283,6 +283,10 @@ Za samostalnu vežbu pronađi kupce koji imaju `email`, ali nemaju `loyalty_tier
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [04_NULL_the_missing_value.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/04_NULL_the_missing_value.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Prebroj kupce sa gradom `NULL` i bez njega koristeći `.is_(None)` i `.is_not(None)`; uporedi sa `COUNT(city)`.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

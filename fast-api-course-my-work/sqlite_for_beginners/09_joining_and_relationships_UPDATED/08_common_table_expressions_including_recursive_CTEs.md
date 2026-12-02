@@ -307,6 +307,10 @@ Rezultat je istih 10 kupaca kao u prethodnoj lekciji. CTE izdvaja agregaciju u i
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [08_common_table_expressions_including_recursive_CTEs.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Izvrši CTE za prihod prodavnica i rekurzivni CTE za kategorije; proveri početni red i korak rekurzije.
+
 SQLAlchemy 2.0 pravi običan CTE pomoću `.cte("ime")`. Rekurzivni CTE počinje sa `.cte("ime", recursive=True)`, a nastavak se dodaje preko `.union_all(...)`. Kolone CTE-ja pristupaju se preko `.c`, na primer `category_tree.c.category_id`.
 
 ```python

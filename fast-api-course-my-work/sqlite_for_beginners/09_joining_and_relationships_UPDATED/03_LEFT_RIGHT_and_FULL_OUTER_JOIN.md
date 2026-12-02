@@ -351,6 +351,10 @@ Playground skripta sadrži proverene SQL odgovore. Zaseban CLI `.txt` fajl nije 
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Uporedi uslov oktobarskog datuma u `ON` i u `WHERE` kod levog spoja. Zatim proveri rezultate obrnutog LEFT JOIN-a i punog spoja.
+
 Za SQLAlchemy primer koristi postojeće modele i `SessionLocal` iz [Brightwater paketa](../sqlalchemy_brightwater/README.md). SQLAlchemy `.outerjoin()` pravi levi spoljni spoj; `.join(..., full=True)` traži puni spoljni spoj. Uspeh `FULL OUTER JOIN` upita zavisi i od verzije SQLite biblioteke ispod drajvera.
 
 ### Proizvodi bez stavki

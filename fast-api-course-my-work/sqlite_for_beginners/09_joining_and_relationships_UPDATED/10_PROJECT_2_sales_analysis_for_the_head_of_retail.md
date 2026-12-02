@@ -228,6 +228,10 @@ Ovo je kratak sažetak, ne zamena za upite: svaki broj treba da odgovara unapred
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [10_PROJECT_2_sales_analysis_for_the_head_of_retail.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Proveri mesečni prihod, kategorije i udeo kanala; uporedi rezultate sa SQL izveštajem i proveri tretman otkazanih porudžbina.
+
 Isti izveštaj može se napraviti sa `select()`, `func`, `.join()`, `.group_by()`, skalarnim podupitom i `.cte()`:
 
 ```python

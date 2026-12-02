@@ -272,6 +272,10 @@ Ovo neslaganje je važno: ako podupit nad ID-jem koji ne postoji vrati `NULL`, p
 
 ## 10. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [01_tables_keys_and_relationships.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pregledaj ključeve `orders` i `order_items` pomoću `inspect()` i prati porudžbinu `10500` do kupca i stavki. Zašto ključ stavke ima dve kolone?
+
 U SQLAlchemy-ju treba razlikovati dve stvari:
 
 1. `ForeignKey(...)` opisuje vezu na nivou šeme baze i omogućava SQLAlchemy-ju da generiše ili razume DDL.

@@ -256,6 +256,10 @@ Rešeni upiti i proverene vrednosti nalaze se u [playground skripti](../playgrou
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Uporedi `COUNT(*)` i `COUNT` opcione kolone, zatim izračunaj zbir i prosek. Proveri koje redove agregati ignorišu.
+
 U SQLAlchemy-ju agregatne funkcije se pozivaju preko `func`. Izrazi se prevode u SQL agregate, pa ista pravila za `NULL`, `DISTINCT`, težine i prazne ulaze i dalje važe. Primeri za Brightwater nalaze se i u [SQLAlchemy Brightwater README-u](../sqlalchemy_brightwater/README.md).
 
 ```python

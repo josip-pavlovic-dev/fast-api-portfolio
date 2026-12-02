@@ -300,6 +300,10 @@ Ovde završavamo oblast **Querying data**: povezali smo izbor kolona, filtriranj
 
 ## 8. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [09_PROJECT_1_the_october_store_report.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pokreni sva tri izveštaja, pa prilagodi period i prodavnicu prema Denver zadatku. Proveri opseg drugog upita i uporedi broj i datume sa SQL rezultatima.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

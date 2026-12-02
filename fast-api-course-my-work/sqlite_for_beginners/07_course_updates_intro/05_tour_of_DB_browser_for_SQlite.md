@@ -289,6 +289,10 @@ LIMIT 10;
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [05_tour_of_DB_browser_for_SQlite.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Prikaži prvih deset kupaca iz Denvera i njihov ukupan broj bez `LIMIT`; uporedi ga sa SQL rezultatom.
+
 U SQLAlchemy-ju se pregled, filtriranje i sortiranje mogu izraziti kroz Python modele. Koristićemo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only.
 
 Iz korena repozitorijuma u Bash-u:

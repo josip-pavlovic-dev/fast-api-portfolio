@@ -241,6 +241,10 @@ Odgovori i provereni SQL primeri nalaze se u [playground skripti](../playground/
 
 ## Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [04_self_joins_and_cross_joins.py](../sqlalchemy_brightwater/playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pomoću `aliased()` prikaži zaposlene i njihove menadžere, a zatim napravi ograničen CROSS JOIN. Zašto su aliasi potrebni pri samospoju?
+
 SQLAlchemy koristi `aliased()` kada je isti ORM model potreban pod različitim ulogama. Mrežu za CROSS JOIN možeš napraviti tako što podupit sa jedinstvenim kanalima spojiš sa `Store` pomoću uslova `true()`; taj uslov ne filtrira parove. Provereni primeri nad read-only Brightwater kopijom nalaze se i u [SQLAlchemy Brightwater README-u](../sqlalchemy_brightwater/README.md).
 
 ### SELF JOIN zaposlenih

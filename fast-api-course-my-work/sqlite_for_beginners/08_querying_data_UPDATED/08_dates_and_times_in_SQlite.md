@@ -329,6 +329,10 @@ U početnoj kopiji rezultat je **496**. Ovo je broj subotnjih porudžbina u **ce
 
 ## 9. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [08_dates_and_times_in_SQlite.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Prikaži porudžbine sa datumom slanja i izračunaj proteklo vreme pomoću `julianday()`. Proveri šta se dešava ako datum slanja nedostaje.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

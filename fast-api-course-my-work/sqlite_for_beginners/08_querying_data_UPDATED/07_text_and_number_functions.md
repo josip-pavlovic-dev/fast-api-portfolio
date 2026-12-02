@@ -330,6 +330,10 @@ Za samostalnu vežbu prikaži prva tri znaka `sku`, zatim za svaku poznatu cenu 
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [07_text_and_number_functions.py](../sqlalchemy_brightwater/playground/08_querying_data_UPDATED/07_text_and_number_functions.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Za proizvode prikaži `upper()` naziva i zaokruženu razliku cene i troška; proveri kako `NULL` utiče na tekstualne izraze.
+
 Koristimo postojeći [Brightwater ORM paket](../sqlalchemy_brightwater/README.md), čiji `SessionLocal` podrazumevano otvara radnu kopiju read-only. Iz korena repozitorijuma u Bash terminalu:
 
 ```bash

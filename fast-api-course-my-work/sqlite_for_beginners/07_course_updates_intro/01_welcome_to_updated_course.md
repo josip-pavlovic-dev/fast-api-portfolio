@@ -310,6 +310,10 @@ Razlika je u tome što `COUNT(*)` broji sve redove, dok `COUNT(customer_id)` bro
 
 ## 11. Veza sa SQLAlchemy 2.0
 
+Izvršivi primer za ovu lekciju: [01_welcome_to_updated_course.py](../sqlalchemy_brightwater/playground/07_course_updates_intro/01_welcome_to_updated_course.py). Pokretanje je opisano u [Brightwater README-u](../sqlalchemy_brightwater/README.md#playground--izvršive-vežbe).
+
+**SQLAlchemy vežba:** Pomoću `select()` i `func.count()` prebroj proizvode. Uporedi rezultat sa Core primerom koji koristi `text()`.
+
 Isto poslovno pitanje iz uvodne lekcije možeš postaviti iz Python-a. Za početak koristimo **SQLAlchemy Core** i SQL tekst; pored toga postoje odvojeni [Brightwater](../sqlalchemy_brightwater/README.md) i [Chinook](../sqlalchemy_chinook/README.md) ORM modeli.
 
 Najpre u Python promptu pripremi read-only `engine` prema [primeru iz lekcije 03](./03_set_up_sqlite.md#10-veza-sa-sqlalchemy-20). Zatim, dok si u istom Python promptu:
