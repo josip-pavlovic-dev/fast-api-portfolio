@@ -1,0 +1,21 @@
+-- Oblast 12, lekcija 03: restore from SQL dump
+-- Ova skripta se pokreće nad novom restore bazom:
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_restore_dump.db
+-- Zatim:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/13_restore_from_dump.txt
+--
+-- Ne pokreći ovu skriptu nad live radnom bazom.
+
+.bail on
+
+.read fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_dump_2026_12_03.sql
+
+.print 'Dump restore završen.'
+
+PRAGMA integrity_check;
+
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders;
+
+PRAGMA foreign_key_check;

@@ -25,10 +25,23 @@ Zatim nastavi sa ažuriranim delom kursa:
 8. [07 — Uvod u ažurirani kurs](./07_course_updates_intro/) — upoznavanje Brightwater baze i alata.
 9. [08 — Upiti nad podacima](./08_querying_data_UPDATED/) — filtriranje, funkcije i prvi projekat.
 10. [09 — Spajanja i relacije](./09_joining_and_relationships_UPDATED/) — JOIN, agregati, podupiti, CTE, skupovne operacije i drugi projekat.
+11. [10 — Kreiranje i promena podataka](./10_building_and_changing_data_UPDATED/) — tipovi, ključevni modeli, transakcije, pogledi i triggeri. Sve sedam lekcija su pripremljene.
+12. [11 — Moderni SQLite](./11_modern_SQLite_UPDATED/) — window funkcije i napredniji SQLite koncepti. Sve pet lekcija su pripremljene.
+13. [12 — Administracija i održavanje baze](./12_DB_administration_looking_after_a_DB_UPDATED/) — import/izvoz, backup, migracije, zdravlje baze i rad sa više baza. Lekcije 12/01–12/10 su pripremljene.
+14. [13 — Capstone i wrap-up](./13_capstone_and_wrap_up_UPDATED/) — završni poslovni projekat, hand-over baze i sledeći koraci. Sve tri lekcije 13/01–13/03 su pripremljene.
 
-Za oblasti 07–09 teorijske lekcije, SQL i SQLAlchemy primeri su pripremljeni. Primarna baza je Brightwater, a Chinook je sekundarna baza za poređenje. Uvodne i CLI vežbe ponekad koriste zasebnu memorijsku bazu, što je naznačeno uz konkretnu vežbu.
+Za oblasti 07–13 teorijske lekcije, SQL i SQLAlchemy primeri su povezani u skladu sa istim obrazcem. Primarna baza je Brightwater, a Chinook je sekundarna baza za poređenje. Uvodne, striktne i druge lekcije koje menjaju podatke ponekad koriste zasebnu memorijsku ili probnu bazu, što je naznačeno uz konkretnu vežbu. Oblast 10 obrađuje tipove i `STRICT` tabele, `CREATE TABLE`, ključeve i ograničenja, DML i `RETURNING`, `UPSERT`, šemske promene, transakcije, poglede i trigere.
 
-Folderi [10](./10_building_and_changing_data_UPDATED/), [11](./11_modern_SQLite_UPDATED/), [12](./12_DB_administration_looking_after_a_DB_UPDATED/) i [13](./13_capstone_and_wrap_up_UPDATED/) sadrže **prazne fajlove lekcija** za kasniji rad, a ne gotovu teoriju ili vežbe. Dnevni raspored u planu učenja trenutno pokriva uvod, SQLite CLI i oblast 02.
+Folder [10](./10_building_and_changing_data_UPDATED/) sada sadrži svih sedam lekcija oblasti: tipove i `STRICT` tabele, `CREATE TABLE`, ključeve i ograničenja, DML i `RETURNING`, `UPSERT`, šemske promene, transakcije, poglede i trigere.
+
+Folder [11](./11_modern_SQLite_UPDATED/) sada sadrži svih pet lekcija: ranking/top-N po grupi, kumulativne/pokretne rezultate sa `LAG` i `LEAD`, JSON, FTS5 i indekse sa `EXPLAIN QUERY PLAN`.
+
+Folder [13](./13_capstone_and_wrap_up_UPDATED/) sada ima sve lekcije 13/01–13/03: Brightwater loyalty capstone sa CTE, agregatima, `NTILE`, `CASE`, view i SQLAlchemy 2.0, zatim healthy database handover sa backupom, health checkom, indexom, rebuild migrationom, restore testom i WAL režimom, i završni plan za portfolio, AI vežbu, PostgreSQL i SQLAlchemy sledeće faze.
+
+Folder [12](./12_DB_administration_looking_after_a_DB_UPDATED/) sada ima sve lekcije 12/01–12/10: uvoz/izvoz CSV i JSON, automatski report, čuvane SQL skripte, `.backup`, `VACUUM INTO`, `.dump` restore, health checks i `.recover`, maintenance sa `VACUUM/ANALYZE/OPTIMIZE`, migracije sa `PRAGMA user_version` i rebuild method, settings, locking i security, SQLite developer patterns, rad sa više baza i data cleaning staging pipeline.
+
+
+Plan rada uključuje decembarski redosled i sledeći prelazak na PostgreSQL i napredni SQLAlchemy kurs.
 
 ---
 
@@ -80,6 +93,6 @@ Možeš koristiti i SQLite ekstenziju u VS Code-u, ali proveri koju bazu i reži
 - [Lokalne baze](./playground/databases/README.md) — namena baza i bezbedna priprema radnih kopija.
 - [`sqlalchemy_chinook/`](./sqlalchemy_chinook/README.md) — modeli, sesija i izvršivi primeri za oblasti 02, 04, 05 i 06; oblast 03 ima izolovane primere u teoriji.
 
-- [`sqlalchemy_brightwater/`](./sqlalchemy_brightwater/README.md) — modeli, sesija i izvršivi primeri za lekcije oblasti 07–09.
+- [`sqlalchemy_brightwater/`](./sqlalchemy_brightwater/README.md) — modeli, sesija i izvršivi primeri za lekcije oblasti 07–10.
 
 ---

@@ -1,0 +1,46 @@
+-- Oblast 12, lekcija 08: SQLite for developers
+-- Pokreni iz root-a repozitorijuma nad read-only Brightwater kopijom:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
+-- Zatim u CLI promptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/19_SQLite_for_developers.txt
+--
+-- Skripta samo čita Brightwater radnu kopiju i demonstrira parametre.
+
+.bail on
+.headers on
+.mode column
+.parameter init
+
+.print '1. Named parameter customer 42'
+.parameter set :CID 42
+
+SELECT customer_id, first_name, last_name, city
+FROM customers
+WHERE customer_id = :CID;
+
+.print '2. Isti upit za customer 7'
+.parameter set :CID 7
+
+SELECT customer_id, first_name, last_name, city
+FROM customers
+WHERE customer_id = :CID;
+
+.print '3. Normalni Smith prebroj'
+SELECT COUNT(*) AS smith_count
+FROM customers
+WHERE last_name = 'Smith';
+
+.print '4. Injection tekst kao jedan parameter'
+.parameter set :NAME "Smith' OR '1'='1"
+
+SELECT COUNT(*) AS parameter_count
+FROM customers
+WHERE last_name = :NAME;
+
+.print '5. Unsafe glued SQL primer ostaje samo komentar'
+-- SELECT COUNT(*) FROM customers
+-- WHERE last_name = 'Smith' OR '1'='1';
+
+.print 'Zatvori read-only sesiju i pokreni batch deo u memoriji:'
+.print 'sqlite3 :memory:'
+.print '.read fast-api-course-my-work/sqlite_for_beginners/playground/sql/12_DB_administration_looking_after_a_DB_UPDATED/08_SQLite_for_developers.sql'

@@ -1,0 +1,59 @@
+-- Oblast 12, lekcija 02: automatizacija weekly reporta
+-- Pokreni iz root-a repozitorijuma u Bash-u:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db ".read fast-api-course-my-work/sqlite_for_beginners/playground/cli/09_weekly_report.txt"
+--
+-- Ili otvori read-only bazu i u SQLite promptu pokreni:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/09_weekly_report.txt
+--
+-- Baza ostaje read-only. Izlaz se upisuje u fajl playground/weekly_report.csv.
+
+.bail on
+.headers on
+.mode csv
+.output fast-api-course-my-work/sqlite_for_beginners/playground/weekly_report.csv
+
+SELECT
+    'Revenue, last 7 days' AS measure,
+    ROUND(
+        COALESCE(
+            SUM(
+                oi.quantity
+                * oi.unit_price
+                * (1 - oi.discount)
+            ),
+            0
+        ),
+        2
+    ) AS value
+FROM orders AS o
+JOIN order_items AS oi
+  ON oi.order_id = o.order_id
+WHERE o.status <> 'Cancelled'
+  AND o.order_date >
+      date((SELECT MAX(order_date) FROM orders), '-7 days');
+
+SELECT
+    channel,
+    COUNT(*) AS orders
+FROM orders
+WHERE order_date >
+      date((SELECT MAX(order_date) FROM orders), '-7 days')
+GROUP BY channel
+ORDER BY orders DESC, channel;
+
+SELECT
+    p.product_name,
+    SUM(oi.quantity) AS units
+FROM orders AS o
+JOIN order_items AS oi
+  ON oi.order_id = o.order_id
+JOIN products AS p
+  ON p.product_id = oi.product_id
+WHERE o.status <> 'Cancelled'
+  AND o.order_date >
+      date((SELECT MAX(order_date) FROM orders), '-7 days')
+GROUP BY p.product_name
+ORDER BY units DESC, p.product_name
+LIMIT 5;
+
+.output stdout

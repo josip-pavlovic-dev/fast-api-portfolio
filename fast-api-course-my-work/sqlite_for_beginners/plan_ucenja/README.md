@@ -6,6 +6,14 @@ Koristi [playground](../playground/README.md) za SQL skripte i lokalne baze. Rad
 
 ---
 
+## Novi detaljni plan za decembar 2026
+
+Za konkretan raspored lekcija, gate-ove i redosled kurseva posle SQLite-a pogledaj [plan rada za decembar](./plan_rada_decembar_2026.md).
+
+Glavni cilj planiranog decembarskog perioda je da se završava ažurirani SQLite deo, prijeđe na PostgreSQL i zatim se završi priprema za napredni SQLAlchemy 2.0 kurs. Plan po 4 sata dnevno ostaje isti.
+
+---
+
 ## Ritam za svaki dan — 4 sata
 
 | Vreme   | Aktivnost                                                                                                                  |

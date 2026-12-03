@@ -1,0 +1,90 @@
+-- Oblast 12, lekcija 09: Work across multiple databases
+-- Pokreni iz root-a repozitorijuma nad main Brightwater bazom u read-only:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/brightwater.db
+-- Zatim učitaj ovu skriptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/20_work_across_multiple_databases.txt
+--
+-- Skripta koristi archive attachment read-only i ne menja Brightwater baze.
+
+.bail on
+.headers on
+.mode column
+
+ATTACH DATABASE 'file:fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/archive.db?mode=ro'
+AS archive;
+
+.databases
+
+.print '1. Glavne i archive brojke'
+SELECT COUNT(*) AS main_orders
+FROM main.orders;
+
+SELECT COUNT(*) AS archive_orders
+FROM archive.orders;
+
+.print '2. UNION ALL combined count'
+SELECT COUNT(*) AS combined_orders
+FROM (
+    SELECT order_id FROM main.orders
+    UNION ALL
+    SELECT order_id FROM archive.orders
+);
+
+.print '3. UNION unique count'
+SELECT COUNT(*) AS unique_order_ids
+FROM (
+    SELECT order_id FROM main.orders
+    UNION
+    SELECT order_id FROM archive.orders
+);
+
+.print '4. INTERSECT overlap'
+SELECT COUNT(*) AS overlap_order_ids
+FROM (
+    SELECT order_id FROM main.orders
+    INTERSECT
+    SELECT order_id FROM archive.orders
+);
+
+.print '5. Cross-database JOIN'
+SELECT
+    c.customer_id,
+    c.first_name,
+    c.last_name,
+    a.order_id,
+    a.order_date,
+    a.status
+FROM main.customers AS c
+JOIN archive.orders AS a
+  ON a.customer_id = c.customer_id
+LIMIT 20;
+
+.print '6. Archive revenue'
+SELECT
+    ROUND(
+        SUM(
+            oi.quantity
+            * oi.unit_price
+            * (1 - oi.discount)
+        ),
+        2
+    ) AS archive_revenue
+FROM archive.orders AS o
+JOIN archive.order_items AS oi
+  ON oi.order_id = o.order_id
+WHERE o.status <> 'Cancelled';
+
+.print '7. TEMP combined table'
+CREATE TEMP TABLE combined_orders AS
+SELECT 'main' AS source, order_id, order_date, status
+FROM main.orders
+UNION ALL
+SELECT 'archive' AS source, order_id, order_date, status
+FROM archive.orders;
+
+SELECT source, COUNT(*) AS orders
+FROM combined_orders
+GROUP BY source;
+
+DETACH DATABASE archive;
+.databases

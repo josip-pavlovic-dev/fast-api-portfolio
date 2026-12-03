@@ -1,0 +1,25 @@
+-- Oblast 12, lekcija 02: izvoz discontinued proizvoda
+-- Pokreni iz root-a repozitorijuma u Bash-u:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db ".read fast-api-course-my-work/sqlite_for_beginners/playground/cli/10_stock_check.txt"
+--
+-- Ili otvori read-only bazu i u SQLite promptu pokreni:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/10_stock_check.txt
+--
+-- Izlaz se upisuje u playground/discontinued_products.csv.
+
+.bail on
+.headers on
+.mode csv
+.output fast-api-course-my-work/sqlite_for_beginners/playground/discontinued_products.csv
+
+SELECT
+    product_id,
+    sku,
+    product_name,
+    category_id,
+    unit_price
+FROM products
+WHERE discontinued = 1
+ORDER BY product_name;
+
+.output stdout

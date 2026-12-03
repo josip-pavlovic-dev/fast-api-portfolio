@@ -1,0 +1,75 @@
+-- Oblast 12, lekcija 05: maintenance
+-- Pokreni iz root-a repozitorijuma:
+--   mkdir -p fast-api-course-my-work/sqlite_for_beginners/playground/maintenance/12_05
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/brightwater.db
+-- Zatim u read-only CLI promptu:
+--   .backup fast-api-course-my-work/sqlite_for_beginners/playground/maintenance/12_05/brightwater_maintenance.db
+--   .open fast-api-course-my-work/sqlite_for_beginners/playground/maintenance/12_05/brightwater_maintenance.db
+-- Zatim ucitaj ovu skriptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/16_maintenance.txt
+--
+-- Skripta menja samo probnu maintenance kopiju, ne originalnu ili radnu bazu.
+
+.bail on
+.headers on
+.mode column
+
+.print '1. Pre maintenance vrednosti'
+PRAGMA page_count;
+PRAGMA page_size;
+PRAGMA freelist_count;
+SELECT page_count * page_size AS bytes
+FROM pragma_page_count(), pragma_page_size();
+
+.print '2. Ucitani brojevi pre brisanja'
+SELECT COUNT(*) AS before_2026_orders
+FROM orders
+WHERE order_date < '2026-01-01';
+
+SELECT COUNT(*) AS before_2026_items
+FROM order_items
+WHERE order_id IN (
+    SELECT order_id
+    FROM orders
+    WHERE order_date < '2026-01-01'
+);
+
+.print '3. Obriši stare porudžbine i stavke u transakciji'
+PRAGMA foreign_keys=ON;
+BEGIN;
+DELETE FROM order_items
+WHERE order_id IN (
+    SELECT order_id
+    FROM orders
+    WHERE order_date < '2026-01-01'
+);
+DELETE FROM orders
+WHERE order_date < '2026-01-01';
+COMMIT;
+
+.print '4. Posle DELETE-a pre VACUUM-a'
+PRAGMA page_count;
+PRAGMA freelist_count;
+
+.print '5. VACUUM i posle-vrednosti'
+VACUUM;
+PRAGMA page_count;
+PRAGMA freelist_count;
+SELECT page_count * page_size AS bytes
+FROM pragma_page_count(), pragma_page_size();
+
+.print '6. Health check posle VACUUM-a'
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+
+.print '7. ANALYZE i sqlite_stat1'
+ANALYZE;
+SELECT *
+FROM sqlite_stat1
+ORDER BY tbl, idx;
+
+.print '8. PRAGMA optimize'
+PRAGMA optimize;
+
+.print 'Ako je sqlite3_analyzer dostupan, pokreni ga u Bash-u:'
+.print 'sqlite3_analyzer fast-api-course-my-work/sqlite_for_beginners/playground/maintenance/12_05/brightwater_maintenance.db'

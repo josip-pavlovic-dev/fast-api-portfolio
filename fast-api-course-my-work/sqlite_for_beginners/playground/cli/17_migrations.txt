@@ -1,0 +1,30 @@
+-- Oblast 12, lekcija 06: migrations
+-- Pokreni na novoj probnoj bazi iz root-a repozitorijuma:
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/migrations/12_06/gift_cards_migration.db
+-- Zatim:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/17_migrations.txt
+--
+-- Reset baze pre ponovnog pokretanja može se uraditi samo nad probnom bazi.
+
+.bail on
+.headers on
+.mode column
+
+.print 'Setup gift_cards na verziji 0'
+.read fast-api-course-my-work/sqlite_for_beginners/playground/migrations/12_06/gift_cards_setup.sql
+PRAGMA user_version;
+
+.print 'Migration 001'
+.read fast-api-course-my-work/sqlite_for_beginners/playground/migrations/12_06/migration_001.sql
+PRAGMA user_version;
+PRAGMA table_info(gift_cards);
+PRAGMA foreign_key_check;
+SELECT * FROM gift_cards;
+
+.print 'Migration 002'
+.read fast-api-course-my-work/sqlite_for_beginners/playground/migrations/12_06/migration_002.sql
+PRAGMA user_version;
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+PRAGMA table_info(gift_cards);
+SELECT * FROM gift_cards;

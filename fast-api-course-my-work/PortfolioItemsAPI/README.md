@@ -10,13 +10,14 @@ Edukativni mini-projekat za postepeno učenje SQL-a, SQLite-a, SQLAlchemy-ja 2.0
 - ORM modeli za `users`, `categories` i `items`.
 - Status stavke kao enum `draft`/`published`, sa DB `CHECK` ograničenjem i
   podrazumevanom vrednošću `draft`.
+
 - Timestamp kolone `created_at` i `updated_at`.
 - FastAPI aplikacija u `main.py`, koja poziva `Base.metadata.create_all()`
   pri uvozu.
+
 - `db/session.py` definiše sinhronu SQLAlchemy `Session` dependency funkciju.
-- Izdvojeni demonstracioni model sa svih šest planiranih tabela u
-  `models1.py` i FastAPI CRUD primer u `main1.py`. Oni ne menjaju postojeći
-  `models.py` i `main.py`.
+- Izdvojeni demonstracioni model sa svih šest planiranih tabela u `models1.py` i FastAPI CRUD primer u `main1.py`. Oni ne menjaju postojeći`models.py` i `main.py`.
+
 - ERD dijagram, SQLite vežbe za ovu bazu, dnevnik rada i detaljne beleške.
 
 ---
@@ -110,6 +111,7 @@ PortfolioItemsAPI/
 ## SQLite vežbe
 
 - [SQLite vežbe za PortfolioItemsAPI](./sqlite3_exercises.md) rade direktno nad `PortfolioItemsAPI/data/portfolioitemsapp.db`. Uključuju kreiranje početne šeme, rad sa `users`, `categories` i `items`, i CRUD upite.
+
 - [SQLite vežbe za Project 3](../Project_3/sqlite3_exercises.md) koriste zasebno postojeću `Project_3/data/todosapp3.db`. Obe baze su odvojene.
 
 SQLite fajl se kreira tek kada ga otvoriš komandom iz vežbi ili kada aplikacija pokuša da se poveže. SQLite ne pravi nedostajuće roditeljske direktorijume.
@@ -155,6 +157,7 @@ Prvi start kreira demonstracionu bazu i njene tabele. Nju takođe ne treba commi
 - [SQL Database kursni materijali](../../docs/sql_database/README.md)
 - [Uvod u SQL upite](../../docs/stage_2/01_setup_database/04_queries_introduction/04_queries_introduction_detaljno.md)
 - [SQLite terminal materijal za TodoApp](../../docs/stage_2/01_setup_database/05_sqlite3_setting_up_Todos/05_sqlite3_setting_up_Todos_detaljno.md)
+
 - [Plan vežbi i mini-projekta](../../docs/sql_database/09_plan_vezbe_i_mini_projekat.md)
 
 ---
@@ -164,7 +167,10 @@ Prvi start kreira demonstracionu bazu i njene tabele. Nju takođe ne treba commi
 1. Vežbati SQL upite nad odgovarajućim bazama kroz dva odvojena dokumenta.
 2. Razumeti veze, transakcije i ograničenja pre API implementacije.
 3. Završiti SQLite/SQLAlchemy konfiguraciju, uključujući DB session dependency i sprovođenje stranih ključeva.
+
 4. Dodati Pydantic ulazne/izlazne šeme i FastAPI CRUD rute.
 5. Dodati testove i zatim Alembic migracije.
 
 Dok se uči početna šema, razvojnu bazu možeš svesno ponovo kreirati ako nema podataka koje treba sačuvati. Kada se uvedu migracije ili važni podaci, promene šeme treba raditi kontrolisanim migracijama, a ne brisanjem baze.
+
+---

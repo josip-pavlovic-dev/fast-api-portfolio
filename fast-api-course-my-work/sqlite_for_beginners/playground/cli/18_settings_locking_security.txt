@@ -1,0 +1,62 @@
+-- Oblast 12, lekcija 07: settings, locking i security
+-- Najpre iz root-a repozitorijuma napravi probnu kopiju:
+--   mkdir -p fast-api-course-my-work/sqlite_for_beginners/playground/settings/12_07
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/brightwater.db
+-- Zatim u CLI promptu:
+--   .backup fast-api-course-my-work/sqlite_for_beginners/playground/settings/12_07/brightwater_settings.db
+--   .open fast-api-course-my-work/sqlite_for_beginners/playground/settings/12_07/brightwater_settings.db
+-- Potom učitaj ovu skriptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/18_settings_locking_security.txt
+--
+-- Skripta menja samo probnu settings kopiju, ne originalnu ili radnu bazu.
+
+.bail on
+.headers on
+.mode column
+
+.print '1. Busy timeout'
+PRAGMA busy_timeout;
+PRAGMA busy_timeout = 5000;
+.timeout 5000
+PRAGMA busy_timeout;
+
+.print '2. Journal mode'
+PRAGMA journal_mode;
+PRAGMA journal_mode = WAL;
+PRAGMA journal_mode;
+
+.print '3. Synchronous i foreign keys'
+PRAGMA synchronous;
+PRAGMA synchronous = NORMAL;
+PRAGMA synchronous;
+PRAGMA foreign_keys;
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys;
+
+.print '4. Locking mode i cache'
+PRAGMA locking_mode;
+PRAGMA locking_mode = NORMAL;
+PRAGMA locking_mode;
+PRAGMA cache_size;
+PRAGMA cache_size = -2000;
+PRAGMA cache_size;
+
+.print '5. Kratka write transakcija u WAL modeu'
+BEGIN IMMEDIATE;
+UPDATE stores
+SET sq_ft = sq_ft
+WHERE store_id = 1;
+COMMIT;
+
+SELECT COUNT(*) AS orders FROM orders;
+
+.print '6. Optimize'
+PRAGMA optimize;
+
+.print 'U Bash-u proveri WAL fajlove posle zatvaranja/planiranog checkpointa:'
+.print 'ls -l fast-api-course-my-work/sqlite_for_beginners/playground/settings/12_07/brightwater_settings.db*'
+
+.print '7. Read-only provera'
+.print 'Zatvori ovu sesiju i otvori fajl sa:'
+.print 'sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/settings/12_07/brightwater_settings.db'
+.print 'Zatim pokreni SELECT i probaj UPDATE. UPDATE mora da padne readonly greškom.'

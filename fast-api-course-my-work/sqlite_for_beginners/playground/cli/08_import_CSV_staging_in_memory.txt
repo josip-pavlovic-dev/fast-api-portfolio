@@ -1,0 +1,92 @@
+-- Oblast 12, lekcija 01: uvoz CSV-a i staging tabela
+-- Pokreni iz root-a repozitorijuma u novoj Bash sesiji:
+--   sqlite3 :memory:
+-- Zatim u SQLite CLI promptu učitaj ovaj fajl:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/08_import_CSV_staging_in_memory.txt
+--
+-- Ovo koristi memorijsku bazu i ne menja Brightwater bazu.
+
+.headers on
+.mode table
+
+.print '1) Automatski kreirana staging tabela'
+.import --csv fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/new_products.csv new_products_auto
+
+SELECT COUNT(*) AS auto_import_rows
+FROM new_products_auto;
+
+SELECT * FROM new_products_auto LIMIT 2;
+
+SELECT
+    typeof(sku) AS sku_type,
+    typeof(category_id) AS category_type,
+    typeof(unit_price) AS price_type
+FROM new_products_auto
+LIMIT 1;
+
+.print 'Kolone nove staging tabele su TEXT i vrednosti ostaju kao tekst.'
+
+.print '2) Greška koja nastaje ako se heder uvozi u postojeću tabelu'
+DROP TABLE IF EXISTS new_products_without_skip;
+
+CREATE TABLE new_products_without_skip (
+    sku TEXT,
+    product_name TEXT,
+    category_id INTEGER,
+    supplier_id INTEGER,
+    unit_price REAL,
+    unit_cost REAL,
+    attributes TEXT
+);
+
+.import --csv fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/new_products.csv new_products_without_skip
+
+SELECT COUNT(*) AS rows_with_header
+FROM new_products_without_skip;
+
+SELECT sku, category_id, unit_price
+FROM new_products_without_skip
+LIMIT 3;
+
+.print 'Prva linija je postala red podataka. Tabela sada ima 6 redova.'
+
+.print '3) Ispravno pravljenje staging tabele sa deklarisanim tipovima i preskakanjem hedera'
+DROP TABLE IF EXISTS new_products_typed;
+
+CREATE TABLE new_products_typed (
+    sku TEXT PRIMARY KEY,
+    product_name TEXT NOT NULL,
+    category_id INTEGER NOT NULL,
+    supplier_id INTEGER,
+    unit_price REAL NOT NULL,
+    unit_cost REAL NOT NULL,
+    attributes TEXT CHECK(json_valid(attributes))
+);
+
+.import --csv --skip 1 fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/new_products.csv new_products_typed
+
+SELECT COUNT(*) AS typed_import_rows
+FROM new_products_typed;
+
+SELECT
+    sku,
+    typeof(category_id) AS category_type,
+    typeof(unit_price) AS price_type,
+    json_valid(attributes) AS valid_json
+FROM new_products_typed
+ORDER BY sku;
+
+.print 'Očekivano je 5 redova i json_valid=1 za svih 5 redova.'
+
+.print '4) Osnovne provere pre prenosa u realnu tabelu'
+SELECT COUNT(*) AS duplicate_skus
+FROM (
+    SELECT sku
+    FROM new_products_typed
+    GROUP BY sku
+    HAVING COUNT(*) > 1
+);
+
+SELECT COUNT(*) AS invalid_json_rows
+FROM new_products_typed
+WHERE NOT json_valid(attributes);

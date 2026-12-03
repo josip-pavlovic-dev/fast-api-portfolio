@@ -1,0 +1,61 @@
+DATABASE HANDOVER NOTE
+======================
+Database:            brightwater_handover.db
+Location:            playground/capstone/13_02/
+Prepared by:         SQLite course learner
+Date:                2026-12-03
+Handed over to:      Website team
+
+1. VERSION
+   PRAGMA user_version:        1
+   Migrations applied:         migration_001.sql
+   SQLite version tested:      3.54.1
+
+2. HEALTH CHECKS
+   PRAGMA integrity_check:     ok
+   PRAGMA foreign_key_check:   no rows
+   Pre-migration integrity:    ok
+   Pre-migration FK violations: none
+
+3. INDEXES ADDED
+   Name                         Table(columns)                    Why
+   idx_orders_cust_date         orders(customer_id, order_date)  Loyalty query: SCAN -> SEARCH
+
+4. SETTINGS
+   PRAGMA journal_mode:        wal
+   Every connection should run: PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;
+   When closing a connection:   PRAGMA optimize;
+
+5. BACKUPS
+   Safety backup:              brightwater_before_loyalty.db
+   Dated backup:               brightwater_2026_12_03.db
+   Restore test copy:          brightwater_restore_check.db
+   Method:                     VACUUM INTO and restore test
+   Retention:                  7 daily copies, 4 weekly copies, 1 copy off this computer
+   Last restore test:          2026-12-03 result ok
+
+6. HOW TO RESTORE
+   1. Stop the app and all active database connections.
+   2. Open a new restore_check.db file.
+   3. Run .restore brightwater_2026_12_03.db.
+   4. Run PRAGMA integrity_check and PRAGMA foreign_key_check.
+   5. Compare row counts and PRAGMA user_version.
+   6. Rename only verified files and keep the old live database copy.
+   7. Restart the app and run a write and read smoke test.
+
+7. ROW COUNTS AT HANDOVER
+   customers ______ 500
+   orders ______ 3413
+   order_items ______ 6826
+   proposal_rows ______ 473
+
+8. MIGRATION COUNTS
+   new_tier NULL:              27
+   new_tier Bronze:            359
+   new_tier Gold:              11
+   new_tier Silver:            103
+
+9. KNOWN ISSUES / NOTES
+   27 customers do not have a value in customers.new_tier because they are outside the proposal rules.
+   Migration guard rejects a second run with CHECK constraint failed: migration 001 already applied.
+   sqldiff and sqlite3_rsync are not available in this runtime.

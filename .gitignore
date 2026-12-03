@@ -42,5 +42,14 @@ fast-api-course-my-work/PortfolioItemsAPI/models1.py
 /fast-api-course-my-work/sqlite_for_beginners/playground/**/*.sqlite3
 /fast-api-course-my-work/sqlite_for_beginners/playground/**/*.sqlite3-*
 
+# Generisani backup, restore i dump fajlovi oblasti 12 ostaju lokalni.
+/fast-api-course-my-work/sqlite_for_beginners/playground/backups/
+
+# Generisane copy i recovered baze oblasti 12/04 ostaju lokalne.
+/fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/
+
+# Generisane maintenance baze oblasti 12/05 ostaju lokalne.
+/fast-api-course-my-work/sqlite_for_beginners/playground/maintenance/
+
 # Dump folder za vežbe sa SQLite bazom
 fast-api-course-my-work/sqlite_for_beginners/playground/dump_vezba_2026_11_24/

@@ -209,11 +209,371 @@ PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
   .venv/bin/python -c "import sys; print('\n'.join(sys.path))"
 ```
 
-Ovo koristi `-c`, pa je prva stavka `sys.path` drugačija nego pri direktnom izvršavanju `.py` fajla: kod `-c` predstavlja trenutni direktorijum, a pri izvršavanju skripte polazno se koristi direktorijum skripte. Zato činjenica da komandu unosiš iz korena ne znači automatski da je kursni direktorijum dostupan za import.
+---
+
+#### Šta znači opcija `-c`?
+
+`-c` je **opcija Python interpretera**: govori Python-u da izvrši Python kod koji je naveden odmah posle nje, umesto da pročita kod iz `.py` fajla. U Bash terminalu, iz korena repozitorijuma:
+
+```bash
+.venv/bin/python -c "print(2 + 3)"
+```
+
+Ispis je `5`, a program se završava i vraća te u Bash. Ne otvara se Python prompt `>>>` i ne kreira se Python fajl. Nasuprot tome, `.venv/bin/python` bez `-c` i bez fajla u interaktivnom terminalu otvara Python prompt.
+
+Uporedi tri načina pokretanja:
+
+| Komanda                                  | Odakle Python dobija kod?   | Šta se dešava?                      |
+| ---------------------------------------- | --------------------------- | ----------------------------------- |
+| `.venv/bin/python`                       | Unosiš ga u Python prompt   | Interaktivni rad; izlaz sa `exit()` |
+| `.venv/bin/python -c "print(2 + 3)"`     | Iz teksta iza `-c`          | Izvrši kod i vrati se u Bash        |
+| `.venv/bin/python putanja/do/skripte.py` | Iz postojeće `.py` datoteke | Izvrši skriptu i vrati se u Bash    |
+
+`-c` je korisno za **kratke provere**; za duže vežbe, kao što je `01_select1.py`, lakše je pisati, sačuvati i pokretati `.py` fajl. Ove komande unosiš u **Bash**, ne u Python prompt.
+
+---
+
+#### Raščlanjivanje odabrane komande
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python -c "import sys; print('\n'.join(sys.path))"
+```
+
+1. `PYTHONPATH=...` dodaje kursni direktorijum za traženje modula tokom ovog pokretanja; ne kreira fajl i ne aktivira `.venv`.
+2. `\` nastavlja Bash komandu u sledećem redu.
+3. `.venv/bin/python` pokreće interpreter iz projektnog virtualnog okruženja.
+4. `-c` kaže interpreteru da je naredni argument Python kod.
+5. `"import sys; print('\n'.join(sys.path))"` je **jedan argument** koji Bash prosleđuje Python-u; spoljašnji dvostruki navodnici omogućavaju da razmaci i znakovi unutar koda ne postanu odvojeni Bash argumenti.
+
+Unutar tog argumenta nalaze se **dve Python naredbe**:
+
+```python
+import sys
+print('\n'.join(sys.path))
+```
+
+U jednolinijskom primeru tačka-zarez `;` razdvaja Python naredbe. Ovde je unutar Bash navodnika, zato ga Bash ne tumači kao razdvajanje svojih komandi. U normalnoj `.py` datoteci jednostavnije je svaku naredbu napisati u posebnom redu.
+
+- `import sys` uvozi standardni Python modul `sys`, koji pruža pristup delovima okruženja interpretera.
+- `sys.path` je lista direktorijuma koje Python koristi pri traženju modula; ne predstavlja SQL upit niti listu baza.
+- `'\n'` u Python zapisu predstavlja znak novog reda. Poziv `'\n'.join(sys.path)` spaja elemente liste tako da se svaki prikazuje u zasebnom redu.
+
+- `print(...)` ispisuje taj spojeni tekst u terminal.
+
+**Navodnici su važni:** spoljašnji dvostruki navodnici pripadaju Bash sintaksi i ne postaju deo Python koda. Unutrašnji jednostruki navodnici ostaju deo Python izraza `'\n'`. Za kod koji sadrži druge navodnike ili posebne Bash znakove potrebno je pažljivo citiranje; složenije primere radije sačuvaj u `.py` fajl. Ne ubacuj neproveren korisnički unos direktno u Python kod prosleđen opciji `-c`.
+
+Opcija `-c` sama po sebi **ne znači read-only**: kod koji joj proslediš može menjati ili brisati fajlove i podatke u bazi. Pokreći samo kod koji razumeš i kome veruješ.
+
+---
+
+#### Kako razumeti ispis i prazan prvi red?
+
+Provera u ovom projektu pokazala je da su početne stavke sledeće:
+
+```text
+                                               ← prazan prvi red (sys.path[0] je '')
+/home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio/fast-api-course-my-work/sqlite_for_beginners
+...
+```
+
+`sys.path` je lista putanja koje Python koristi pri traženju modula koje koristi u import izrazima.
+
+Prvi element (red, indeks 0, `sys.path[0]`) je prazan string `''` kada se koristi `-c`, što označava **trenutni radni direktorijum za traženje modula**.
+
+Naredni element (red, indeks 1, `sys.path[1]`) je kursni direktorijum dodat kroz `PYTHONPATH` u kome Python traži module pre nego što pređe na standardnu biblioteku (`stdlib`) i `site-packages`.
+
+Ostale stavke (red, indeksi 2 i dalje, `sys.path[2:]`) obuhvataju Python standardnu biblioteku i `site-packages` iz `.venv`. Njihove konkretne putanje i redosled mogu zavisiti od okruženja.
+
+Prazan string možeš jasnije prikazati pomoću `repr()`:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python -c "import sys; print(repr(sys.path[0]))"
+```
+
+U ovoj proveri ispis je `''`, a ne poruka da je stavka nestala ili da nemaš pravo pristupa.
+
+---
+
+#### `-c` i putanja skripte nisu isto
+
+Kod `-c` prva stavka `sys.path` u uobičajenom režimu predstavlja trenutni direktorijum. Pri **direktnom izvršavanju `.py` fajla**, Python polazno koristi direktorijum u kojem se nalazi ta skripta. To nisu nužno isti direktorijumi: `pwd` može pokazivati koren repozitorijuma, a skripta može biti duboko u `playground/` folderu. Zato ulazak u koren ne dodaje automatski `sqlite_for_beginners/` u import putanje.
+
+```mermaid
+flowchart TD
+    A[Pokretanje sa -c] --> B[sys.path[0] = '' (trenutni direktorijum)]
+    B --> C[sys.path[1] = PYTHONPATH]
+    C --> D[sys.path[2:] = stdlib i site-packages iz .venv]
+```
+
+Ovo opisuje uobičajeno pokretanje; posebne opcije poput `-P` ili `-I` menjaju bezbednosno ponašanje početne putanje, a `-I` ignoriše i promenljive `PYTHON*` okruženja. Ne treba pretpostaviti da je svaka Python konfiguracija identična.
+
+---
+
+#### Može li kod posle `-c` dobiti argumente?
+
+Da. Argumenti **posle Python koda** dostupni su kroz `sys.argv`:
+
+```bash
+.venv/bin/python -c "import sys; print(sys.argv)" primer
+```
+
+Provereni ispis:
+
+```text
+['-c', 'primer']
+```
+
+Ovde je `sys.argv[0]` oznaka `-c`, a `sys.argv[1]` je argument `primer`. Ne mešaj `sys.argv`, koji sadrži argumente pokrenutog programa, sa `sys.path`, koji sadrži mesta za traženje modula.
+
+Ako je `.venv` već aktiviran u istom Bash terminalu, možeš umesto `.venv/bin/python` koristiti `python`; `-c`, Python kod i eventualni `PYTHONPATH` ostaju isti.
 
 **NAPOMENA** Provera postojećeg `01_select.py` bez `PYTHONPATH` u ovoj okolini prijavila je `ModuleNotFoundError: No module named 'sqlalchemy_chinook'`; sa aktiviranim `.venv` i `PYTHONPATH` skripta je uspešno izvršena.
 
-`PATH` i `PYTHONPATH` nisu isto: prvi pomaže Bash-u da nađe izvršivi program kao `python`, a drugi Python-u da pronađe module. Pylance podešavanje `python.analysis.extraPaths` pomaže analizi u editoru, ali samo po sebi ne podešava import putanje pokrenutog programa.
+---
+
+#### Šta je `PATH` i kako ga Bash koristi?
+
+`PATH` je promenljiva okruženja kojom Bash i drugi programi dobavljaju lista direktorijuma u kojima traže izvršivi fajl. Na Linuxu/WSL-u direktorijumi su razdvojeni dvotačkom `:`.
+
+Na primer, pojednostavljen prikaz može biti:
+
+```text
+/home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio/.venv/bin
+/home/jole-pavlovic-dev/.local/bin
+/usr/local/bin
+/usr/bin
+```
+
+Kada u Bash-u napišeš:
+
+```bash
+python skripta.py
+```
+
+Bash ne zna unapred gde se nalazi `python`. Redom proverava direktorijume iz `PATH`, počevši od prvog. Prvi pronađeni izvršivi fajl naziva `python` postaje pokrenuti program.
+
+Na primer, ako je projektni `.venv/bin` na početku `PATH`-a, potražiće:
+
+```text
+.venv/bin/python  -> pronađeno
+~/.local/bin/python
+/usr/local/bin/python
+/usr/bin/python
+```
+
+U ovoj proveri pre aktivacije:
+
+```text
+python -> /usr/bin/python
+```
+
+Posle:
+
+```bash
+source .venv/bin/activate
+```
+
+`python` je pokazivao na:
+
+```text
+python -> /home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio/.venv/bin/python
+```
+
+Aktivacija je promenila `PATH` tekućeg Bash terminala tako da je apsolutna putanja do `.venv/bin` došla na prvo mesto. Aktivacija ne kopira program u sistemski direktorijum; samo menja redosled u kojem Bash traži naredbe.
+
+Za proveru koristi:
+
+```bash
+command -v python
+type -a python
+python -c "import sys; print(sys.executable)"
+```
+
+- `command -v python` ispisuje lokaciju ili način na koji će Bash razrešiti `python`.
+- `type -a python` može da prikaže više pronađenih mesta i razlikuje Bash funkciju, alias, ugrađenu komandu i fajl na disku.
+- `python -c "import sys; print(sys.executable)"` potvrđuje koji Python interpreter fajl zapravo pokreće.
+- `command -v` je user-friendly i pouzdaniji od isključivog oslanjanja na `which`.
+
+**Važno:** `PATH` ne proverava datoteku u trenutnom direktorijumu samo zato što se nalazi tu. Za bezbednost se obično ne dodaje prazan stavak ili obična tačka (`.`) na početak `PATH`-a. Umesto toga, koristiš eksplicitnu putanju kao `./skripta.py` ili pokrećeš Python sa punom relativnom putanjom.
+
+`PATH` traži direktorijume bez rekurzije: `.venv` može sadržati `python`, ali Bash ne traži rekurzivno u svim podfolderima. Mora da zna tačno mesto ili da `.venv/bin` bude jedna od stavki u `PATH`-u.
+
+Na Linuxu, `PATH` obično koristi pun naziv fajla i ne dodaje `.exe` kao Windows. Ulaz u `PATH` može biti relativan ili apsolutan. Aktivacija u ovom projektu postavlja `.venv/bin` kao deo apsolutnog projekta:
+
+```bash
+source .venv/bin/activate
+```
+
+Ako aktivaciju ne želiš, putanja do projekta u Bash-u možeš navesti eksplicitno:
+
+```bash
+.venv/bin/python skripta.py
+```
+
+I ovde je prva reč tačna putanja do izvršnog programa, pa se `PATH` ne koristi da se pronađe `python`.
+
+---
+
+#### Kako izgleda promena `PATH`-a?
+
+Primer samo za jednu naredbu:
+
+```bash
+PATH="$PWD/.venv/bin:$PATH" python -c "import sys; print(sys.executable)"
+```
+
+Pri čitanju ove komande:
+
+1. Bash započinje dodelu `PATH="$PWD/.venv/bin:$PATH"` samo za naredbu `python`.
+2. `$PWD` predstavlja apsolutnu putanju trenutnog direktorijuma; iz korena repozitorijuma to je putanja do `fast-api-portfolio`.
+3. `:` razdvaja direktorijume u novom `PATH`-u.
+4. `$PATH` na desnoj strani znači stari `PATH`, pa se nove vrednosti dodaju ispred postojećih.
+5. Bash traži `python` i nalazi ga u `.venv/bin`.
+6. Posle završetka naredbe stari `PATH` ostaje neizmenjen u tekućoj Bash sesiji.
+
+Ako zamenimo `$PWD/.venv/bin` relativnim `.venv/bin`, važiće samo dok terminal ostaje u istom direktorijumu:
+
+```bash
+PATH=".venv/bin:$PATH" python -c "import sys; print(sys.executable)"
+```
+
+Prelazak u drugi direktorijum može učiniti relativnu putanju pogrešnom. Zato je aktivacija ili apsolutna putanja pouzdanija za duži rad.
+
+Za trajnu promenu u trenutnoj Bash sesiji koristi `export`:
+
+```bash
+export PATH="$PWD/.venv/bin:$PATH"
+python -c "import sys; print(sys.executable)"
+```
+
+`source .venv/bin/activate` praktično radi vršenje komande sa ovakvim trajnim podešavanjem, ali podešava i promenljive poput `VIRTUAL_ENV` i pamti staru vrednost za `deactivate`.
+
+Bez aktivacije dodela postaje karakteristika tekuće sesije samo ako koristiš `export`:
+
+```bash
+export VIRTUAL_ENV="$PWD/.venv"
+export PATH="$VIRTUAL_ENV/bin:$PATH"
+```
+
+Za vežbu u projektu ne treba ručno da uveš ta podešavanja kada možeš da koristiš `source` ili eksplicitnu putanju.
+
+---
+
+#### Razlika između `source`, dodele i `export`
+
+| Način                  | Obim                               | Primer                                   |
+| ---------------------- | ---------------------------------- | ---------------------------------------- |
+| Eksplicitna putanja    | Samo taj poziv programa            | `.venv/bin/python skripta.py`            |
+| Dodela ispred komande  | Samo taj proces i njegovi potomci  | `PATH="$PWD/.venv/bin:$PATH" python ...` |
+| `export` u Bash sesiji | Svi kasniji procesi u istoj sesiji | `export PATH="$PWD/.venv/bin:$PATH"`     |
+| `source` .venv skripte | Aktivna Bash sesija                | `source .venv/bin/activate`              |
+
+Dodela u obliku:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python skripta.py
+```
+
+postavlja **okruženje samo za pokrenuti Python proces**. `PYTHONPATH` nije deo `PATH` niti se `PATH` postaje trajno promenjen tom dodelom.
+
+Ako želiš da `PYTHONPATH` ostane u svim kasnijim Python komandama te sesije, koristi:
+
+```bash
+export PYTHONPATH="$PWD/fast-api-course-my-work/sqlite_for_beginners"
+python -c "import sqlalchemy_chinook; print(sqlalchemy_chinook.__file__)"
+```
+
+Izlazak iz aktiviranog okruženja ne uklanja ručno definisan `PYTHONPATH`. On ostaje u Bash sesiji sve dok ga ne isprazniš, ne zatvoriš terminal ili ne postaviš drugu vrednost:
+
+```bash
+unset PYTHONPATH
+```
+
+Za ovu vežbu čitljivije je ponavljati kratku inline dodelu `PYTHONPATH=...` pre svake komande, jer se ne zaboravlja da je to specifično za taj poziv.
+
+---
+
+#### Kako `PATH` i `PYTHONPATH` zajedno rade?
+
+Zamislimo komandu:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py
+```
+
+U njoj su dve odvojene funkcije:
+
+1. `.venv/bin/python` ili aktivirani `python` pronalazi **Python program** preko eksplicitne putanje ili `PATH`-a.
+2. `PYTHONPATH` kaže Python program u kojoj roditeljskoj folder treba da traži paket `sqlalchemy_chinook`.
+
+`PATH` nema veze sa načinom na koji Python pronalazi `sqlalchemy_chinook` kada je program već pokrenut. `PYTHONPATH` nema kontrolu nad Bash-om i ne može da pronađe izvršni program. To su dva odvojena pronalaska:
+
+```text
+Bash:    gde je python?            -> PATH
+Python:  gde je sqlalchemy_chinook? -> PYTHONPATH i sys.path
+```
+
+Ako su u `.venv` instalirani i Python i SQLAlchemy, a paket kursa nije pronađen, najčešći problem nije `.venv` nego nedostatak tačnog `PYTHONPATH`-a. U ovom projektu roditeljski folder kursnog paketa je:
+
+```text
+fast-api-course-my-work/sqlite_for_beginners
+```
+
+Zato komanda radi:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/01_select1.py
+```
+
+Provera u projektu potvrdila je da se posle aktivacije `.venv` pokreće putanja:
+
+```text
+/home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio/.venv/bin/python
+```
+
+Ista komanda sa `PYTHONPATH` uspešno je uvezla:
+
+```text
+/home/jole-pavlovic-dev/code/python-automation-lab/fast-api-portfolio/fast-api-course-my-work/sqlite_for_beginners/sqlalchemy_chinook/__init__.py
+```
+
+Za razliku od toga, prekidanje `PYTHONPATH` nije problem za Bash koji pokreće `.venv/bin/python`, ali jeste problem za Python import paketa. Vrednost direktorijuma se vidi u:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
+  .venv/bin/python -c "import sys, sqlalchemy_chinook; print(sys.path); print(sqlalchemy_chinook.__file__)"
+```
+
+---
+
+#### Zašto ne menja Pylance postavka `extraPaths`
+
+Pylance postavka `python.analysis.extraPaths` samo dodatno pomaže VS Code analizi importova i može prikazati resolver i dijagnostike bez prijavljenog greškog importa.
+
+To podešavanje nije promena `PATH`-a i nije isto što i `PYTHONPATH` tekućeg terminala. Zato zeleno dugme za pokretanje ili drugačiji terminal može da koristi drugi interpreter ili ne proveri isti paket.
+
+Pouzdana procedura za ovaj projekat je:
+
+1. Otvoriti terminal u korenu repozitorijuma i proveriti `pwd`.
+2. Proveriti interpreter komandom `command -v python` ako je `.venv` aktiviran.
+3. Ili otvoriti projektni interpreter eksplicitno putem `.venv/bin/python`.
+4. Navesti `PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners` za import `sqlalchemy_chinook`.
+5. Pokrenuti skriptu preko pune relativne putanje iz korena.
+
+Ovaj redosled je način da se izdvoje dve vrste grešaka:
+
+- `python: command not found` ili pogrešan interpreter → problem `PATH`-a.
+- `ModuleNotFoundError: No module named 'sqlalchemy_chinook'` → problem `sys.path` i `PYTHONPATH`-a.
+- Greška u importu koju Pylance prikazuje u editoru, a skripta se pokreće → moguće je pokretanje sa drugačijim okruženjem ili nepotpunom `extraPaths` postavkom.
+
+Razlikovanje `PATH`-a i `PYTHONPATH`-a ne menja način na koji se otvara baza: [database.py](../sqlalchemy_chinook/db/database.py) računa putanju radne kopije preko `Path(__file__).resolve()` i poziva je u read-only režimu, a ne preko trenutnog direktorijuma. Zato pokretanje iz korena i read-only DB veza ostaju odvojene odluke.
 
 ---
 
@@ -230,7 +590,28 @@ Upiti se izvršavaju nad Chinook radnom kopijom kroz read-only sesiju; nisu potr
 
 ### 1. `literal_column()` — doslovni tekst SQL izraza
 
-`literal_column()` pravi SQLAlchemy objekat koji predstavlja **SQL izraz napisan kao tekst**. Taj tekst se pri generisanju SQL-a umeće kao izraz, bez automatskog citiranja kao naziva kolone i bez pretvaranja samog teksta u vezani parametar.
+`literal_column()` pravi SQLAlchemy **tekstualni SQL izraz**, odnosno fragment SQL-a koji SQLAlchemy umeće u generisani upit. Naziv govori na `literal`, ali `literal_column("7 + 7")` ne predstavlja tekstualnu vrednost `"7 + 7"`; predstavlja doslovni fragment SQL-a `7 + 7`.
+
+Razlika u odnosu na obično `literal()` je u tome da se tekst ne pretvara u vezani (`bind`) parametar:
+
+| SQLAlchemy izraz          | Obični SQL kompajl za SQLite       | Šta vraća SQLite |
+| ------------------------- | ---------------------------------- | ---------------- |
+| `literal_column("7 + 7")` | `SELECT 7 + 7`                     | broj `14`        |
+| `literal("7 + 7")`        | `SELECT ?`, uz parametar `"7 + 7"` | tekst `"7 + 7"`  |
+
+Provera nad read-only Chinook sesijom potvrdila je `14` kao Python `int` za prvi izraz i `"7 + 7"` kao Python `str` za drugi izraz. Ako se za `literal()` koristi debug režim sa `literal_binds=True`, isti upit može biti prikazan kao `SELECT '7 + 7' AS value`; to je način prikaza ili kompajliranja literalne vrednosti, ne isto što i `literal_column()`.
+
+U primerima:
+
+```sql
+SELECT 7 + 7 AS sum
+```
+
+`7 + 7` nije veličina koju je SQLAlchemy citirao kao string. Umesto toga, ceo tekst postaje SQL izraz koji **SQLite prepoznaje i izračunava**. SQLite mora da parsira ceo upit i da izračuna izraz; SQLAlchemy ovde ne dodaje bind parametar i ne proverava sintaksu fragmenta.
+
+`.label("sum")` dodaje alias u SQL-u i čini stabilnije pristupanje koloni u Python redu, npr. `expressions["sum"]` ili u ovom primeru `expressions.sum`. Alias ne menja vrednost rezultata, a `.label()` nije isto što i SQL `CAST`.
+
+Takav tekstualni fragment može biti opasan ako je sastavljen od korisničkog unosa. `literal_column("7 + 7")` ne bezbedno citira niti parametriše delove izraza. Za korisničke vrednosti koristi vezane parametre i SQLAlchemy kolone, npr. `where(Album.title == trazeni_naziv)`, a za dinamičke SQL konstrukcije koristi eksplicitne SQLAlchemy funkcije i validiraj dozvoljene nazive. `literal_column()` je namenjen pouzdanim, unapred poznatim SQL fragmentima.
 
 U skripti:
 

@@ -1,0 +1,22 @@
+-- Oblast 12, lekcija 03: restore binary backup
+-- Ova skripta se pokreće nad novom restore bazom:
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_restore_backup.db
+-- Zatim:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/12_restore_binary_backup.txt
+--
+-- U slučaju da restore fajl već postoji i ima druge podatke, koristi novi naziv
+-- pre pokretanja. Ne restoreuj nad live radnom bazom.
+
+.bail on
+
+.restore fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_backup_2026_12_03.db
+
+.print 'Binary restore završen.'
+
+PRAGMA integrity_check;
+
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders;
+
+PRAGMA foreign_key_check;

@@ -14,7 +14,10 @@ sqlalchemy_brightwater/
 ├── playground/
 │   ├── 07_course_updates_intro/
 │   ├── 08_querying_data_UPDATED/
-│   └── 09_joining_and_relationships_UPDATED/
+│   ├── 09_joining_and_relationships_UPDATED/
+│   ├── 10_building_and_changing_data_UPDATED/
+│   ├── 11_modern_SQLite_UPDATED/
+│   └── 12_DB_administration_looking_after_a_DB_UPDATED/
 ├── tests/
 │   ├── __init__.py
 │   └── test_models.py
@@ -27,7 +30,7 @@ sqlalchemy_brightwater/
 
 ## Playground — izvršive vežbe
 
-Za svaku lekciju oblasti 07, 08 i 09 postoji zaseban Python primer. Primeri prate SQLAlchemy delove teorije; SQL vežbe ostaju u [SQL playground-u](../playground/README.md). Uvodne lekcije koriste i SQLAlchemy Core; ostale vežbe koriste postojeće Brightwater ORM modele i sesiju.
+Za svaku pripremljenu lekciju oblasti 07, 08, 09, 10, 11 i 12 postoji zaseban Python primer. Primeri prate SQLAlchemy delove teorije; SQL i CLI vežbe ostaju u [SQL playground-u](../playground/README.md). Uvodne lekcije i izolovane vežbe koriste SQLAlchemy Core; ostale vežbe koriste postojeće Brightwater ORM modele i sesiju.
 
 Iz korena repozitorijuma, na primer:
 
@@ -39,7 +42,7 @@ PYTHONPATH=fast-api-course-my-work/sqlite_for_beginners \
 
 Zameni poslednji argument putanjom željene skripte iz tabela. `python.analysis.extraPaths` pomaže editoru pri analizi, ali sam po sebi ne podešava `PYTHONPATH` terminala.
 
-Vežbe koriste read-only Brightwater radnu kopiju. Izuzetak je lekcija 07/06: ona kreira posebnu tabelu i upisuje probni red **samo u novu memorijsku bazu**, ne u postojeću bazu. Modeli opisuju početnu šemu, a `create_all()` nije postupak usklađivanja postojeće baze. Primer 07/03 samostalno gradi read-only URL i izračunava putanju relativno prema trenutnom direktorijumu: pokreni ga iz korena repozitorijuma.
+Vežbe koriste read-only Brightwater radnu kopiju. Izuzeci su lekcije 07/06 i 10/01: obe kreiraju privremene ili probne objekte samo u novoj memorijskoj bazi i ne upisuju podatke u Brightwater bazu. Modeli opisuju početnu šemu, a `create_all()` nije postupak usklađivanja postojeće baze. Primer 07/03 samostalno gradi read-only URL i izračunava putanju relativno prema trenutnom direktorijumu: pokreni ga iz korena repozitorijuma.
 
 `FULL OUTER JOIN` u lekciji 09/03 zahteva SQLite 3.39.0 ili noviji u Python-ovom SQLite drajveru, što se može razlikovati od verzije CLI-ja. Brightwater ostaje primarni skup; Chinook ima zasebne modele i konekciju.
 
@@ -88,6 +91,81 @@ Vežbe koriste read-only Brightwater radnu kopiju. Izuzetak je lekcija 07/06: on
 | [08 common table expressions including recursive CTEs](../09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md) | [08_common_table_expressions_including_recursive_CTEs.py](./playground/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.py) |
 | [09 UNION INTERSECT AND EXCEPT](../09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)                                               | [09_UNION_INTERSECT_AND_EXCEPT.py](./playground/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.py)                                               |
 | [10 PROJECT 2 sales analysis for the head of retail](../09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md)     | [10_PROJECT_2_sales_analysis_for_the_head_of_retail.py](./playground/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.py)     |
+
+---
+
+### Oblast 10
+
+| Lekcija                                                                                                                                                | Izvršivi Python primer                                                                                                                                              |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 tipovi podataka, afinitet i STRICT tabele](../10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_STRICT_tables.md)              | [01_data_types_type_affinity_and_STRICT_tables.py](./playground/10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_STRICT_tables.py)             |
+| [02 CREATE TABLE, ključevi, ograničenja i strani ključevi](../10_building_and_changing_data_UPDATED/02_CREATE_TABLE_keys_constraints_and_FK.md)        | [02_CREATE_TABLE_keys_constraints_and_FK.py](./playground/10_building_and_changing_data_UPDATED/02_CREATE_TABLE_keys_constraints_and_FK.py)                         |
+| [03 INSERT, UPDATE, DELETE i RETURNING](../10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.md)                        | [03_INSERT_UPDATE_and_DELETE_with_RETURNING.py](./playground/10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.py)                   |
+| [04 UPSERT, ON CONFLICT i insert-or-update](../10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md)                        | [04_UPSERT_insert_or_update_in_one_step.py](./playground/10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.py)                           |
+| [05 ALTER TABLE, DROP TABLE i generisane kolone](../10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.md)          | [05_ALTER_TABLE_DROP_TABLE_and_generated_columns.py](./playground/10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.py)         |
+| [06 transakcije, BEGIN, COMMIT, ROLLBACK i SAVEPOINT](../10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.md) | [06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.py](./playground/10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.py) |
+| [07 pogledi i trigere](../10_building_and_changing_data_UPDATED/07_views_and_triggers.md)                                                              | [07_views_and_triggers.py](./playground/10_building_and_changing_data_UPDATED/07_views_and_triggers.py)                                                             |
+
+---
+
+### Oblast 11
+
+| Lekcija                                                                                                                                     | Izvršivi Python primer                                                                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 window funkcije: ROW_NUMBER, RANK i top-N po grupi](../11_modern_SQLite_UPDATED/01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.md) | [01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.py](./playground/11_modern_SQLite_UPDATED/01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.py)   |
+| [02 running totals, moving averages, LAG i LEAD](../11_modern_SQLite_UPDATED/02_window_functions_2_running_totals_moving_averages.md)       | [02_window_functions_2_running_totals_moving_averages.py](./playground/11_modern_SQLite_UPDATED/02_window_functions_2_running_totals_moving_averages.py) |
+| [03 JSON u SQLite-u](../11_modern_SQLite_UPDATED/03_JSON_in_SQLite.md)                                                                      | [03_JSON_in_SQLite.py](./playground/11_modern_SQLite_UPDATED/03_JSON_in_SQLite.py)                                                                       |
+| [04 Full-text search sa FTS5](../11_modern_SQLite_UPDATED/04_full_text_search_with_FTS5.md)                                                 | [04_full_text_search_with_FTS5.py](./playground/11_modern_SQLite_UPDATED/04_full_text_search_with_FTS5.py)                                               |
+| [05 indeksi i EXPLAIN QUERY PLAN](../11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md)                                         | [05_indexes_and_EXPLAIN_QUERY_PLAN.py](./playground/11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.py)                                       |
+
+Lekcije 10/01–10/07 koriste novu SQLite memorijsku bazu, a ne podrazumevani read-only Brightwater `engine`. Prva demonstrira `typeof()`, afinitet i `STRICT` tabele. Druga demonstrira `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `CHECK` i `FOREIGN KEY`. Treća demonstrira `INSERT`, `UPDATE`, `DELETE` i `RETURNING`. Četvrta demonstrira `ON CONFLICT`, `DO UPDATE`, `DO NOTHING` i `excluded`. Peta demonstrira `ALTER TABLE`, `DROP TABLE` i generisane kolone. Šesta demonstrira transakcije i savepoint-e. Sedma demonstrira view-e i trigere. Bazni Brightwater modeli i `SessionLocal` nisu potrebni za ove memorijske vežbe.
+
+Lekcije 11/01 i 11/02 koriste read-only Brightwater radnu kopiju. 11/01 demonstrira `ROW_NUMBER`, `RANK`, `DENSE_RANK`, `PARTITION BY` i top-N po grupi. 11/02 demonstrira kumulativni ukupac, 3-mesečni frame, `LAG`, `LEAD` i kumulativni broj porudžbina po prodavnici.
+
+Lekcija 11/03 koristi read-only Brightwater radnu kopiju i demonstrira SQLite JSON upite. 11/04 koristi izolovan FTS5 indeks u memoriji. 11/05 koristi read-only izvor za planove i zasebnu memorijsku kopiju za `CREATE INDEX`, tako da originalna radna baza ostaje neizmenjena.
+
+---
+
+### Oblast 12
+
+| Lekcija                                                                                                                                            | Izvršivi Python primer                                                                                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 import i export CSV i JSON fajlova](../12_DB_administration_looking_after_a_DB_UPDATED/01_import_and_export_CSV_and_JSON_files.md)             | [01_import_and_export_CSV_and_JSON_files.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/01_import_and_export_CSV_and_JSON_files.py)       |
+| [02 automatizacija reporta i čuvane SQL skripte](../12_DB_administration_looking_after_a_DB_UPDATED/02_automate_a_report_run_saved_sql_scripts.md) | [02_automate_a_report_run_saved_sql_scripts.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/02_automate_a_report_run_saved_sql_scripts.py) |
+| [03 backup i restore baze](../12_DB_administration_looking_after_a_DB_UPDATED/03_back_up_and_restore.md)                                           | [03_back_up_and_restore.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/03_back_up_and_restore.py)                                         |
+| [04 health checks i repair](../12_DB_administration_looking_after_a_DB_UPDATED/04_health_checks_and_repair.md)                                     | [04_health_checks_and_repair.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/04_health_checks_and_repair.py)                               |
+| [05 maintenance i odzivnost baze](../12_DB_administration_looking_after_a_DB_UPDATED/05_maintenance.md)                                            | [05_maintenance.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/05_maintenance.py)                                                         |
+| [06 migracije i sigurna promena šeme](../12_DB_administration_looking_after_a_DB_UPDATED/06_migrations.md)                                         | [06_migrations.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/06_migrations.py)                                                           |
+| [07 settings, locking i security](../12_DB_administration_looking_after_a_DB_UPDATED/07_settings_locking_and_security.md)                          | [07_settings_locking_and_security.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/07_settings_locking_and_security.py)                     |
+| [08 SQLite for developers](../12_DB_administration_looking_after_a_DB_UPDATED/08_SQLite_for_developers.md)                                         | [08_SQLite_for_developers.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/08_SQLite_for_developers.py)                                     |
+| [09 Work across multiple databases](../12_DB_administration_looking_after_a_DB_UPDATED/09_work_across_multiple_databases.md)                       | [09_work_across_multiple_databases.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/09_work_across_multiple_databases.py)                   |
+| [10 Data cleaning](../12_DB_administration_looking_after_a_DB_UPDATED/10_data_cleaning.md)                                                         | [10_data_cleaning.py](./playground/12_DB_administration_looking_after_a_DB_UPDATED/10_data_cleaning.py)                                                     |
+| [13/01 Brightwater loyalty capstone](../13_capstone_and_wrap_up_UPDATED/01_capstone_part_1_brightwaters_loyalty_programme.md)                      | [01_capstone_part_1_brightwaters_loyalty_programme.py](./playground/13_capstone_and_wrap_up_UPDATED/01_capstone_part_1_brightwaters_loyalty_programme.py)   |
+| [13/02 Brightwater healthy handover](../13_capstone_and_wrap_up_UPDATED/02_capstone_part_2_hand_over_a_healthy_database.md)                        | [02_capstone_part_2_hand_over_a_healthy_database.py](./playground/13_capstone_and_wrap_up_UPDATED/02_capstone_part_2_hand_over_a_healthy_database.py)       |
+
+Lekcija 12/01 čita read-only Brightwater podatke za CSV i JSON izvoz. CSV uvoz i staging tabela koriste zaseban SQLAlchemy memorijski engine, pa se Brightwater radna kopija ne menja.
+
+Lekcija 12/02 čita isti read-only Brightwater engine i generiše odvojene weekly revenue, channel, top-product i discontinued-product CSV fajlove. Ne koristi SQLite CLI dot-komande; Python radi report i zatvara read-only sesiju bez menjanja baze.
+
+Lekcija 12/03 čita isti read-only engine, zatim Python sqlite3 DB-API pravi `.backup`-ekvivalent, `VACUUM INTO` snapshot, text dump i dva restore testa u novim datotekama. Izvorna Brightwater radna kopija ostaje neizmenjena.
+
+Lekcija 12/04 čita live health, load-test foreign-key rupe i oštećenu bazu. Python pravi probnu repair kopiju, uklanja tri problematična reda u transakciji i kroz `.recover` sastavlja novu recovered bazu. Originalne kursne baze ostaju neizmenjene.
+
+Lekcija 12/05 pravi odvojene maintenance kopije i meri `page_count`, `freelist_count` i fajl size. Python briše stare ili otkazane porudžbine u transakciji, pokreće `VACUUM`, `ANALYZE` i `PRAGMA optimize`, a originalne baze ostaju neizmenjene.
+
+Lekcija 12/06 koristi probnu gift_cards kopiju i pokazuje `PRAGMA user_version`, migration guard, rebuild method i migration2 status CHECK. SQLAlchemy primer pokreće setup i migracije u Python sqlite3, a zatim proverava finalnu šemu i FK integritet.
+
+Lekcija 12/07 koristi probnu settings kopiju i proverava busy timeout, WAL, lock, read-only/`query_only`, foreign keys i `PRAGMA optimize`.
+
+Lekcija 12/08 koristi read-only Brightwater engine za named parameter i SQL injection provere, a memorijsku engine za batch 1000 redova i `RETURNING`.
+
+Lekcija 12/09 koristi read-only Brightwater main i archive baze kroz `ATTACH`. SQLAlchemy primer demonstrira counts, set operators, cross-database JOIN i temp combined table bez menjanja izvora.
+
+Lekcija 12/10 čita `new_signups.csv` u Python staging structure i kreira TEMP tabelu nad read-only Brightwater engine. SQLAlchemy 2.0 čisti, profilira, deduplikuje i proverava postojeće kupce bez INSERT-a u izvorni Brightwater fajl.
+
+Lekcija 13/01 koristi zasebnu capstone radnu kopiju, Core upite za ranking i tier analizu i kreira ili zamenjuje `v_loyalty_proposal` view u toj kopiji.
+
+Lekcija 13/02 koristi zasebnu handover kopiju i SQLAlchemy Core za health check, plan pre/posle indexa, rebuild migration, dated backup, restore test i WAL.
 
 ---
 

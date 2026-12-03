@@ -1,0 +1,27 @@
+-- Oblast 12, lekcija 04: recover damaged copy
+-- Pokreni iz root-a repozitorijuma:
+--   mkdir -p fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04
+--   cp fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/brightwater_damaged.db fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04/brightwater_damaged_copy.db
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04/brightwater_damaged_copy.db ".recover" > fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04/recovered.sql
+-- Zatim:
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04/brightwater_recovered.db
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/health_repair/12_04/recovered.sql
+--
+-- Ne pokreći .recover nad originalnom damaged bazom ili live bazom.
+
+.bail on
+
+.print 'Provera oštećene kopije pre .recover-a:'
+.print 'Koristi Bash .recover komandu. Ovaj .txt fajl se pokreće nad recovered bazom.'
+
+PRAGMA integrity_check;
+
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders,
+    (SELECT COUNT(*) FROM products) AS products,
+    (SELECT COUNT(*) FROM stores) AS stores,
+    (SELECT COUNT(*) FROM order_items) AS order_items;
+
+SELECT COUNT(*) AS foreign_key_errors
+FROM pragma_foreign_key_check;

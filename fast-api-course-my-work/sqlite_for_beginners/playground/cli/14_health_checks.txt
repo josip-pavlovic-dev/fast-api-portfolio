@@ -1,0 +1,33 @@
+-- Oblast 12, lekcija 04: health checks
+-- Pokreni iz root-a repozitorijuma.
+-- Live radna baza:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
+-- Zatim u CLI promptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/14_health_checks.txt
+--
+-- .read za ovu skriptu ne menja Brightwater bazu.
+
+.bail on
+.headers on
+.mode column
+
+.print '1. Quick check live Brightwater baze'
+PRAGMA quick_check;
+
+.print '2. Integrity check live Brightwater baze'
+PRAGMA integrity_check;
+
+.print '3. Foreign key check live Brightwater baze'
+SELECT COUNT(*) AS foreign_key_errors
+FROM pragma_foreign_key_check;
+
+.print '4. Brojanje kritičnih live tabela'
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders,
+    (SELECT COUNT(*) FROM products) AS products,
+    (SELECT COUNT(*) FROM stores) AS stores,
+    (SELECT MAX(order_date) FROM orders) AS latest_order;
+
+.print 'Za load-test otvori posebno read-only:'
+.print 'sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/brightwater_load_test.db'

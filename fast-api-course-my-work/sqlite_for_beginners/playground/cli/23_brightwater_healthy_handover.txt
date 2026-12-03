@@ -1,0 +1,96 @@
+-- Oblast 13, lekcija 02: Brightwater healthy database handover
+-- Pokreni iz root-a repozitorijuma nad svežom radnom kopijom:
+--   sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_handover.db
+-- Zatim učitaj ovu skriptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/23_brightwater_healthy_handover.txt
+--
+-- Skripta menja SAMO brightwater_handover.db i backup/restore fajlove u 13_02 folderu.
+-- Ne pokreći je nad originalnom lesson bazom.
+
+.bail on
+.headers on
+.mode column
+
+.print '0. Fresh copy i migration version'
+PRAGMA user_version;
+PRAGMA integrity_check;
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders,
+    (SELECT COUNT(*) FROM order_items) AS order_items;
+
+.print '1. Safety backup pre migracije'
+VACUUM INTO 'fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_before_loyalty.db';
+
+.print '2. Health check'
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_key_check;
+
+.print '3. Loyalty query plan pre indexa'
+EXPLAIN QUERY PLAN
+SELECT o.customer_id,
+       SUM(oi.quantity * oi.unit_price * (1 - oi.discount))
+FROM orders AS o
+JOIN order_items AS oi
+  ON oi.order_id = o.order_id
+WHERE o.customer_id IS NOT NULL
+  AND o.status <> 'Cancelled'
+  AND o.order_date >= '2025-10-31'
+GROUP BY o.customer_id;
+
+.print '4. Jedini potreban loyalty index'
+CREATE INDEX IF NOT EXISTS idx_orders_cust_date
+ON orders(customer_id, order_date);
+ANALYZE;
+PRAGMA optimize;
+
+.print '5. Loyalty query plan posle indexa'
+EXPLAIN QUERY PLAN
+SELECT o.customer_id,
+       SUM(oi.quantity * oi.unit_price * (1 - oi.discount))
+FROM orders AS o
+JOIN order_items AS oi
+  ON oi.order_id = o.order_id
+WHERE o.customer_id IS NOT NULL
+  AND o.status <> 'Cancelled'
+  AND o.order_date >= '2025-10-31'
+GROUP BY o.customer_id;
+
+.print '6. Migration 001'
+.read fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/migration_001.sql
+
+.print '7. Post-migration verifikacija'
+PRAGMA user_version;
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+SELECT new_tier, COUNT(*) AS customers
+FROM customers
+GROUP BY new_tier;
+SELECT COUNT(*) AS proposal_rows
+FROM v_loyalty_proposal;
+
+.print '8. Dated backup posle migracije'
+VACUUM INTO 'fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_2026_12_03.db';
+
+.print '9. Restore test u posebnoj bazi'
+.open fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_restore_check.db
+.restore fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_2026_12_03.db
+PRAGMA integrity_check;
+PRAGMA foreign_key_check;
+PRAGMA user_version;
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders,
+    (SELECT COUNT(*) FROM order_items) AS order_items,
+    (SELECT COUNT(*) FROM v_loyalty_proposal) AS proposal_rows;
+
+.print '10. Vrati se na live handover kopiju i postavi WAL'
+.open fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_handover.db
+PRAGMA journal_mode = WAL;
+PRAGMA user_version;
+PRAGMA integrity_check;
+
+-- Za test drugog pokretanja, pokreni u posebnoj komandi:
+-- sqlite3 fast-api-course-my-work/sqlite_for_beginners/playground/capstone/13_02/brightwater_handover.db \
+--   ".read fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/migration_001.sql"
+-- Očekivano: CHECK constraint failed: migration 001 already applied

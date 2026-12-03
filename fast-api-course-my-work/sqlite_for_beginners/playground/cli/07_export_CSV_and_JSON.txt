@@ -1,0 +1,45 @@
+-- Oblast 12, lekcija 01: izvoz CSV i JSON podataka
+-- Pokreni iz root-a repozitorijuma u Bash-u:
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
+-- Zatim u SQLite CLI promptu učitaj ovaj fajl:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/07_export_CSV_and_JSON.txt
+--
+-- .once šalje samo sledeći rezultat upita u fajl.
+-- .headers on dodaje CSV zaglavlje.
+-- Izlazi se pišu u playground folder, ne u Brightwater bazu.
+
+.headers on
+.mode csv
+.once fast-api-course-my-work/sqlite_for_beginners/playground/october_orders.csv
+SELECT *
+FROM orders
+WHERE order_date >= '2026-10-01'
+  AND order_date < '2026-11-01'
+ORDER BY order_id;
+
+.print 'CSV izvezen: october_orders.csv'
+.print 'Očekivan broj redova podataka: 135'
+.print 'Prvi red je header i ne treba ga tretirati kao porudzbinu.'
+
+.headers on
+.mode json
+.once fast-api-course-my-work/sqlite_for_beginners/playground/stores.json
+SELECT *
+FROM stores
+ORDER BY store_id;
+
+.print 'JSON izvezen: stores.json'
+.print 'Očekivan broj objekata: 6'
+
+.headers on
+.mode table
+
+SELECT COUNT(*) AS october_order_count
+FROM orders
+WHERE order_date >= '2026-10-01'
+  AND order_date < '2026-11-01';
+
+SELECT COUNT(*) AS store_count
+FROM stores;
+
+.print 'CSV i JSON fajlovi su izdvojeni od baze; read-only otvorena baza ostaje neizmenjena.'

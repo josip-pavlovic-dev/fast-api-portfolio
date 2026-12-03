@@ -1,0 +1,27 @@
+-- Oblast 12, lekcija 03: backup create
+-- Pokreni iz root-a repozitorijuma u Bash-u:
+--   mkdir -p fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03
+--   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
+-- Zatim u SQLite CLI promptu:
+--   .read fast-api-course-my-work/sqlite_for_beginners/playground/cli/11_create_backups.txt
+--
+-- Fajl ne menja Brightwater bazu. Sve odredišne baze pišu u backup folder.
+-- VACUUM INTO ne prepisuje postojeći ciljni fajl.
+
+.bail on
+
+.backup fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_backup_2026_12_03.db
+
+VACUUM INTO 'fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_vacuum_2026_12_03.db';
+
+.output fast-api-course-my-work/sqlite_for_beginners/playground/backups/12_03/brightwater_dump_2026_12_03.sql
+.dump
+.output
+
+.print 'Kreirani backup fajlovi su u playground/backups/12_03/.'
+
+PRAGMA integrity_check;
+
+SELECT
+    (SELECT COUNT(*) FROM customers) AS customers,
+    (SELECT COUNT(*) FROM orders) AS orders;

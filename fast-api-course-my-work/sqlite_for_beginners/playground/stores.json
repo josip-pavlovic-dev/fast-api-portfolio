@@ -1,0 +1,50 @@
+[
+  {
+    "store_id": 1,
+    "store_name": "Brightwater Austin",
+    "city": "Austin",
+    "state": "TX",
+    "opened_on": "2019-03-14",
+    "sq_ft": 12000
+  },
+  {
+    "store_id": 2,
+    "store_name": "Brightwater Denver",
+    "city": "Denver",
+    "state": "CO",
+    "opened_on": "2020-06-01",
+    "sq_ft": 10500
+  },
+  {
+    "store_id": 3,
+    "store_name": "Brightwater Boston",
+    "city": "Boston",
+    "state": "MA",
+    "opened_on": "2021-04-19",
+    "sq_ft": 9800
+  },
+  {
+    "store_id": 4,
+    "store_name": "Brightwater Portland",
+    "city": "Portland",
+    "state": "OR",
+    "opened_on": "2022-09-05",
+    "sq_ft": 11200
+  },
+  {
+    "store_id": 5,
+    "store_name": "Brightwater Atlanta",
+    "city": "Atlanta",
+    "state": "GA",
+    "opened_on": "2023-11-10",
+    "sq_ft": 13500
+  },
+  {
+    "store_id": 6,
+    "store_name": "Brightwater Chicago",
+    "city": "Chicago",
+    "state": "IL",
+    "opened_on": "2025-02-17",
+    "sq_ft": null
+  }
+]
