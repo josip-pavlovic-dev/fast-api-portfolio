@@ -40,7 +40,6 @@ Folder [13](./13_capstone_and_wrap_up_UPDATED/) sada ima sve lekcije 13/01–13/
 
 Folder [12](./12_DB_administration_looking_after_a_DB_UPDATED/) sada ima sve lekcije 12/01–12/10: uvoz/izvoz CSV i JSON, automatski report, čuvane SQL skripte, `.backup`, `VACUUM INTO`, `.dump` restore, health checks i `.recover`, maintenance sa `VACUUM/ANALYZE/OPTIMIZE`, migracije sa `PRAGMA user_version` i rebuild method, settings, locking i security, SQLite developer patterns, rad sa više baza i data cleaning staging pipeline.
 
-
 Plan rada uključuje decembarski redosled i sledeći prelazak na PostgreSQL i napredni SQLAlchemy kurs.
 
 ---
@@ -55,27 +54,45 @@ Za dnevni raspored od četiri sata pogledaj [plan učenja po danima](./plan_ucen
 
 Koristi folder [`playground/`](./playground/) za svoje `.sql` fajlove i ostale rezultate vežbanja. Možeš da ih organizuješ po lekcijama, na primer `01_select.sql`, `04_order_by.sql` ili `06_where.sql`.
 
-Za pripremu baza, predloženu strukturu fajlova i postupak rada sa vežbama pogledaj [README za playground](./playground/README.md). Referentne baze su u `chinook/` i kursnim materijalima oblasti 07; u `playground/databases/` nalaze se lokalne radne kopije i probne baze.
+Za pripremu baza, predloženu strukturu fajlova i postupak rada sa vežbama pogledaj [README za playground](./playground/README.md).
 
-Za upite koji čitaju Chinook podatke, iz root-a repozitorijuma otvori radnu kopiju u read-only režimu:
+Originalna [chinook.db](./chinook/chinook.db) baza se ne dira i koristi se samo kao referentna baza u smislu upoređivanja i provere rezultata vežbi i generisanja lokalnih radnih kopija za vežbanje.
+
+Originalna [brightwater.db](./07_course_updates_intro/SQLite_course_lesson_files/brightwater.db) baza se takođe ne dira i koristi se samo kao referentna baza za upoređivanje i generisanje lokalnih radnih kopija.
+
+Vežbanje i eksperimenti se obavljaju isključivo u lokalnim kopijama baza:
+
+Lokalne kopije baza su bazirane na originalnim referentnim bazama:
+
+- [chinook_practice.db](./playground/databases/chinook_practice.db)
+
+- [brightwater_practice.db](./playground/databases/brightwater_practice.db)
+
+Ove baze služe za vežbanje i eksperimente, dok se originalne referentne baze ne menjaju.
+
+Za upite koji čitaju `Chinook` podatke, iz root-a repozitorijuma otvori radnu kopiju u read-only režimu:
 
 ```bash
 sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 ```
 
-U SQLite shell-u pokreni svoju SQL datoteku pomoću `.read` komande, na primer:
+U `SQLite shell`-u pokreni svoju SQL datoteku iz root-a repozitorijuma pomoću `.read` komande, na primer, za `Chinook` upite:
 
 ```sql
 .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/02_retriving_data_and_manipulating_data/06_filtering_data_with_where_clause.sql
 ```
 
-Za Brightwater upite koristi zasebnu read-only konekciju:
+Za `Brightwater` upite koristi zasebnu read-only konekciju, na sličan način kao za `Chinook` upite:
 
 ```bash
 sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/brightwater_practice.db
 ```
 
-Možeš koristiti i SQLite ekstenziju u VS Code-u, ali proveri koju bazu i režim pristupa koristi: sam editor ne garantuje read-only vezu. Vežbe koje menjaju šemu ili podatke radi u novoj `:memory:` bazi ili namenskoj probnoj bazi prema uputstvu lekcije; postojeće baze ne menjaj i ne prepisuj bez prethodnog izričitog dogovora. SQLite datoteke i njihove WAL/journal prateće datoteke u `playground/` isključene su iz Git-a; `.sql` vežbe ostaju verzionisane.
+Možeš koristiti i `SQLite` ekstenziju u `VS Code`-u, ali proveri koja se baza i režim pristupa koristi, jer sam editor ne garantuje read-only vezu.
+
+Vežbe koje menjaju šemu ili podatke radi u novoj `:memory:` bazi ili namenskoj probnoj bazi prema uputstvu lekcije.
+
+**Napomena:** Postojeće baze ne menjaj i ne prepisuj bez prethodnog izričitog dogovora. `SQLite` datoteke i njihove `WAL/journal` prateće datoteke (npr. `brightwater_practice.db-wal`, `brightwater_practice.db-journal`) se nalaze u `playground/` i isključene su iz `Git`-a. `.sql` vežbe iz `playground/`-a ostaju verzionisane u repozitorijumu.
 
 ---
 
@@ -86,13 +103,13 @@ Možeš koristiti i SQLite ekstenziju u VS Code-u, ali proveri koju bazu i reži
 - [`chinook/db_schema.jpg`](./chinook/db_schema.jpg) — izvorna slika šeme.
 - [Brightwater i priloženi kursni materijali](./07_course_updates_intro/SQLite_course_lesson_files/) — referentna baza, vodiči, SQL primeri i projektni zadaci.
 
-- [`transcripts/`](./transcripts/) — transkripti koji služe kao izvor za nastavne beleške.
-- [`pitanja_i_odgovori/`](./pitanja_i_odgovori/) — dnevni odgovori i dodatna objašnjenja.
-- [`playground/`](./playground/) — prostor za tvoje upite i rezultate vežbanja.
+- [transcripts](./transcripts/) — transkripti koji služe kao izvor za nastavne beleške.
+- [pitanja_i_odgovori](./pitanja_i_odgovori/) — dnevni odgovori i dodatna objašnjenja.
+- [playground](./playground/) — prostor za tvoje upite i rezultate vežbanja.
 - [CLI vežbe](./playground/cli/README.md) — kada i kako učitati `.txt` skripte u SQLite komandni alat.
 - [Lokalne baze](./playground/databases/README.md) — namena baza i bezbedna priprema radnih kopija.
-- [`sqlalchemy_chinook/`](./sqlalchemy_chinook/README.md) — modeli, sesija i izvršivi primeri za oblasti 02, 04, 05 i 06; oblast 03 ima izolovane primere u teoriji.
+- [sqlalchemy_chinook](./sqlalchemy_chinook/README.md) — modeli, sesija i izvršivi primeri za lekcije iz oblasti **02, 04, 05 i 06**. Oblast [03_creating_database_tables_updating_data_deleting_records](./03_creating_database_tables_updating_data_deleting_records/README.md) ima izolovane primere u teoriji.
 
-- [`sqlalchemy_brightwater/`](./sqlalchemy_brightwater/README.md) — modeli, sesija i izvršivi primeri za lekcije oblasti 07–10.
+- [sqlalchemy_brightwater](./sqlalchemy_brightwater/README.md) — modeli, sesija i izvršivi primeri za lekcije iz oblasti 07, 08, 09, 10, 11, 12 i 13.
 
 ---

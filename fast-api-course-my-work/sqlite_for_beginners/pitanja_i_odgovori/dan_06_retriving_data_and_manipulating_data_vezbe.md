@@ -132,7 +132,7 @@ FROM albums
 ORDER BY ArtistId;
 ```
 
-Prvi upit vraća po jedan `ArtistId` za svaki album, dakle 347 redova. Drugi vraća 204 različite vrednosti `ArtistId`. Razlika postoji zato što jedan umetnik može imati više albuma.
+Prvi upit vraća po jedan `ArtistId` za svaki album, dakle 347 redova. Drugi vraća 204 različite vrednosti `ArtistId`. Razlika postoji zato što jedan umetnik može imati više albuma a `DISTINCT` uklanja duplikate.
 
 Sa više kolona `DISTINCT` poredi celu izabranu kombinaciju:
 
