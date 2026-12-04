@@ -8,9 +8,11 @@ Koristi [playground](../playground/README.md) za SQL skripte i lokalne baze. Rad
 
 ## Novi detaljni plan za decembar 2026
 
-Za konkretan raspored lekcija, gate-ove i redosled kurseva posle SQLite-a pogledaj [plan rada za decembar](./plan_rada_decembar_2026.md).
+Za konkretan **raspored lekcija, gate-ove i redosled kurseva** posle SQLite-a pogledaj [plan rada za decembar](./plan_rada_decembar_2026.md).
 
-Glavni cilj planiranog decembarskog perioda je da se završava ažurirani SQLite deo, prijeđe na PostgreSQL i zatim se završi priprema za napredni SQLAlchemy 2.0 kurs. Plan po 4 sata dnevno ostaje isti.
+Glavni cilj planiranog decembarskog perioda je da se **završi ažurirani SQLite deo**, pa zatim pređe na `PostgreSQL` i na kraju se prelazi na pripremu za [napredni SQLAlchemy 2.0 kurs](../../teorija_sqlalchemy_2/priprema_za_kurs/README.md).
+
+Plan po 4 sata dnevno ostaje isti. Pauze pravi između blokova i ne računaj ih u četiri sata.
 
 ---
 
@@ -19,17 +21,17 @@ Glavni cilj planiranog decembarskog perioda je da se završava ažurirani SQLite
 | Vreme   | Aktivnost                                                                                                                  |
 | ------- | -------------------------------------------------------------------------------------------------------------------------- |
 | 30 min  | Priseti se prethodnog gradiva bez gledanja u beleške i postavi cilj dana. Prvog dana iskoristi vreme za proveru okruženja. |
-| 60 min  | Pročitaj planirane lekcije i zapiši ključne pojmove i pitanja.                                                             |
+| 60 min  | Pročitaj planirane lekcije i zapiši ključne pojmove i pitanja koja ti se javljaju tokom čitanja.                           |
 | 120 min | Rešavaj vežbe iz lekcija u odgovarajućim fajlovima u `playground/`.                                                        |
-| 30 min  | Pokreni rešenja, proveri rezultate i zapiši šta treba ponoviti.                                                            |
+| 30 min  | Pokreni rešenja, proveri rezultate a zatim zapiši šta treba ponoviti.                                                      |
 
-Kada su planirane dve lekcije, podeli teorijski i praktični blok između njih. Ne preskači vežbe da bi završio čitanje ranije; cilj je da samostalno napišeš i proveriš upite.
+Kada su planirane **dve lekcije**, podeli **teorijski i praktični blok** između njih.
+
+**NAPOMENA:** Ne preskači vežbe da bi završio sa čitanjem teorije ranije. Cilj je da samostalno napišeš i proveriš upite!
 
 ---
 
 ## Raspored
-
-Datumi u danima 1–12 pripadaju prvobitnom planu; završni pregled navodi stanje do 2. decembra, bez pretpostavke o tačnom datumu završetka svake lekcije.
 
 | Dan i datum                          | Fokus i materijali                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -51,7 +53,14 @@ Datumi u danima 1–12 pripadaju prvobitnom planu; završni pregled navodi stanj
 
 ### Kako su korišćene baze
 
-Primeri iz **oblasti 02** čitaju radnu Chinook kopiju preko `read-only` konekcije.
+Primeri iz **oblasti 02** se izvršavaju nad radnom [Chinook kopijom](../playground/databases/chinook_practice.db) kursne baze `chinook` preko `read-only` konekcije.
+
+Iz korena REPO-a:
+
+```bash
+INPUTRC="$HOME/.config/sqlite-cli/sqlite3-inputrc" rlwrap -a -N -c -i -A -f "$HOME/.config/sqlite-cli/sqlite3
+-completions" sqlite3 -cmdline-edit off -readonly ./fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
+```
 
 U **oblasti 03** primeri koji kreiraju tabele ili menjaju podatke koriste zasebnu memorijsku bazu, a ne postojeću Chinook bazu. Detalji su u [SQLAlchemy Chinook vodiču](../sqlalchemy_chinook/README.md#kako-su-podeljeni-sql-i-sqlalchemy-playground).
 
@@ -62,10 +71,10 @@ U **oblasti 03** primeri koji kreiraju tabele ili menjaju podatke koriste zasebn
 ## Pravila napretka
 
 - Reši vežbe pre nego što pogledaš primere ponovo; zatim proveri rezultat izvršavanjem upita.
-
 - Ako ne završiš gradivo za četiri sata, nastavi ga sledećeg dana i pomeri datume. Razumevanje je važnije od praćenja kalendara.
 
 - Sačuvaj upite u odgovarajućim fajlovima u playground-u i dodaj kratku napomenu o greškama koje si ispravio.
+- Redovno proveravaj rezultate upita i beleži sve nejasnoće ili probleme na koje naiđeš, kako bi ih mogao kasnije detaljnije proučiti.
 
 - Zabeleži teme koje treba ponoviti pre nego što nastaviš na naredne oblasti kursa.
 

@@ -68,6 +68,7 @@ ORDER BY ArtistId, Title;
 
 -- DISTINCT ovde poredi ceo par kolona. Isti ArtistId može se ponoviti
 -- ako se razlikuje Title; rezultat nije spisak jedinstvenih umetnika.
+-- NULL vrednosti se tretiraju kao posebne vrednosti i takođe utiču na DISTINCT. Ako je ArtistId NULL, pojaviće se samo jednom u rezultatu sa DISTINCT.
 
 -- @block Vežba 4: Prepoznaj ulogu klauzula
 SELECT ArtistId, COUNT(*) AS album_count
