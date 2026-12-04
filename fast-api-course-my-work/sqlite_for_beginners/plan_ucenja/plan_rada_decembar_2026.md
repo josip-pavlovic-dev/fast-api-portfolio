@@ -16,6 +16,32 @@ Plan ne menja proces učenja:
 
 ---
 
+## Trenutna polazna tačka — 4. decembar 2026
+
+Trenutno ponavljam [oblast 02 — čitanje i manipulisanje podacima](../02_retriving_data_and_manipulating_data/README.md) i tek počinjem da vežbam u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/README.md). Ranije beleške o prolasku kroz oblasti ne znače da je sadašnje ponavljanje ili samostalno savladavanje završeno. Pripremljeni primeri za kasnije oblasti nisu dokaz da su te oblasti uvežbane.
+
+- Dosad su obrađivani `SELECT`, izbor kolona, `DISTINCT`, `ORDER BY`, `NULL`, kolacije i aliasi, kao i pitanja o SQLite tipovima. Primer povezivanja `tracks` i `albums` poslužio je kao rani uvod; ne znači da je oblast `JOIN` već završena.
+
+- Za SQL vežbe koristi [SQL playground oblasti 02](../playground/sql/02_retriving_data_and_manipulating_data/); za istu nameru u SQLAlchemy-ju koristi [Python vežbe oblasti 02](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/). Najpre pokušaj samostalno, pa uporedi i izvrši rešenja.
+
+- Dosadašnja objašnjenja i primeri su u [Danu 06](../pitanja_i_odgovori/dan_06_retriving_data_and_manipulating_data_vezbe.md) i [Danu 11](../pitanja_i_odgovori/dan_11_retriving_data_and_manipulating_data.md); pitanja o SQLAlchemy početku i odgovori za ovaj nastavak su u [Danu 12](../pitanja_i_odgovori/dan_12_sqlalchemy_chinook_playground.md).
+
+- Oblast 02 je spremna za nastavak kada samostalno mogu da sastavim i objasnim upite sa izborom kolona, filtriranjem, `DISTINCT`, `IS NULL`, sortiranjem i aliasima, kao i da proverim njihove rezultate i povežem ih sa SQLAlchemy izrazima. `JOIN` nije obavezan deo te završne provere; obrađuje se zasebno u oblasti 05.
+
+- Nakon oblasti 02 nastavljam sa oblašću 03, proveravam šta još treba uvežbati, a zatim radim oblasti 04–06 na Chinook-u. Tek po završetku starog dela kursa prelazim na oblast 07 i naredne: Brightwater je tada primarna, a Chinook sekundarna baza.
+
+Originalne Chinook i Brightwater baze ostaju referentne i ne menjaju se. Za upite se koriste njihove radne kopije preko read-only konekcija; vežbe koje menjaju podatke ili šemu rade se u zasebnoj `:memory:` ili namenskoj probnoj bazi. Pre upisa treba proveriti koja je baza zaista otvorena; postojeće baze se ne prepisuju bez izričitog dogovora.
+
+Raspored od 3. decembra nadalje je **plan, ne dokaz napretka**. Ako su prethodne oblasti ili vežbe još u toku, pomeri datume i nastavi od stvarnog stanja; razumevanje i samostalna provera imaju prednost nad rokom.
+
+---
+
+### Koliko duboko učiti
+
+Prema [prioritetima učenja](./sta_je_vazno.md), temeljno usvoji prenosive osnove: SQL upite i CRUD, relacije i ključeve, ograničenja, transakcije, indekse i osnovni plan upita, kao i pristup bazi iz aplikacije. SQLite specifičnosti — na primer afinitet tipova, `PRAGMA`, backup i zaključavanje — razumi dovoljno da znaš kada i kako utiču na praksu, bez potrebe da pamtiš unutrašnju implementaciju. Razlike u PostgreSQL-u proveravaju se u kontekstu konkretne teme; SQLAlchemy ih ne uklanja automatski.
+
+---
+
 ## Pravilo dnevnog rada — 4 sata
 
 | Blok              | Trajanje | Obaveza                                                |
@@ -45,6 +71,7 @@ Glavni SQLite deo nije završen samo kada se neki `.md` fajl pročita. Kriteriju
 - Sve lekcije planirane za dan su pročitane i razjašnjene sve nejasnoće
 - Odgovarajuća SQL skripta je pokrenuta i rezultati su provereni
 - Memorijske baze se koriste za `DDL` i `DML` promene u toku vežbi
+
 - `DDL`(Skraćeno za Data Definition Language) se koristi za definisanje šeme baze u toku vežbi (npr. kreiranje tabela, indeksa i ograničenja), dok se `DML` (Data Manipulation Language) koristi za manipulaciju podacima (npr. umetanje, ažuriranje i brisanje redova)
 
 - `Brightwater` i `Chinook` baze su `read-only` kopije i ne menjaju se u toku vežbi
@@ -64,7 +91,7 @@ Pre nego što nastaviš oblast 10 kao glavni deo, proveri da li su stare oblasti
 - [ ] 05 — `JOIN` i kardinalnost;
 - [ ] 06 — agregatne funkcije, `GROUP BY`, `HAVING`.
 
-Ako nisu završene, odvoji najviše tri dana za završetak bez obećanja da ćeš čitati ceo kurs ponovo:
+Ako nisu završene, koristi sledeća tri dana kao okvir za proveru, a po potrebi produži rad bez preskakanja vežbi:
 
 | Dan       | Cilj                                        |
 | --------- | ------------------------------------------- |
@@ -113,7 +140,7 @@ Pre kraja prve nedelje potrebno je da umeš da objasniš:
 
 ### Obavezni zadatak prve nedelje
 
-Napravi namenski gift-card projekt u memorijskoj bazi:
+Napravi namenski **gift-card projekt u memorijskoj bazi**:
 
 ```text
 # Tabela gift_cards u memorijskoj bazi
@@ -220,8 +247,6 @@ Završetak se meri projektom, ne brojem obrađenih lekcija:
 ---
 
 ## Redosled kurseva posle SQLite-a
-
----
 
 ### 1. PostgreSQL kurs
 
