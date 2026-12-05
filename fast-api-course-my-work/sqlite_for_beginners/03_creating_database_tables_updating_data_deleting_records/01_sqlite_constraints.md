@@ -2,36 +2,44 @@
 
 ## Cilj lekcije
 
-U ovoj lekciji naučićeš kako ograničenja štite integritet podataka i kako se definišu u SQLite-u i SQLAlchemy-ju 2.0. Obradićemo `NOT NULL`, `UNIQUE`, `PRIMARY KEY`, `FOREIGN KEY` i `CHECK`, kao i `DEFAULT` — koji je koristan uz ograničenja, ali sam po sebi ne proverava ispravnost podataka.
+U ovoj lekciji naučićeš kako ograničenja štite integritet podataka i kako se definišu u **SQLite-u i SQLAlchemy-ju 2.0**. Obradićemo `NOT NULL`, `UNIQUE`, `PRIMARY KEY`, `FOREIGN KEY` i `CHECK`, kao i `DEFAULT` — koji je koristan uz ograničenja, ali sam po sebi ne proverava ispravnost podataka.
 
-Primeri koriste male tabele `users` i `tasks`. Za povezivanje sa SQLAlchemy-jem 2.0 koristićemo savremeni Declarative stil sa `Mapped` i `mapped_column`.
+Primeri koriste male tabele `users` i `tasks`. Za povezivanje sa **SQLAlchemy-jem 2.0** koristićemo savremeni Declarative stil sa `Mapped` i `mapped_column`.
 
 ---
 
-## Šta je ograničenje?
+## Šta je ograničenje u bazi podataka?
 
-**Ograničenje je pravilo koje baza primenjuje na podatke prilikom upisa ili izmene**. Na primer, ako je adresa e-pošte obavezna i mora biti jedinstvena, baza može odbiti red bez adrese ili red koji ponavlja već postojeću adresu.
+**Ograničenje je pravilo koje baza primenjuje na podatke prilikom upisa ili izmene**. Na primer, ako je adresa **e-pošte obavezna i mora biti jedinstvena**, baza može **odbiti red** bez adrese ili red koji ponavlja već postojeću adresu.
 
-**Ograničenje u bazi** je važno zato što podacima može pristupiti više delova sistema: `FastAPI` aplikacija, `CLI`, `GUI` alat, `migracija` ili `skripta`.
+**Ograničenje u bazi** je važno zato što podacima u bazi može pristupiti više delova sistema: `FastAPI` aplikacija, `CLI`, `GUI` alat, `migracija` ili `skripta`. **Sva pravila** koja se primenjuju **u bazi važe** bez obzira na to koji deo sistema upisuje ili menja podatke.
 
-**Provera (validacija podataka kroz Pydantic modele u FastAPI aplikaciji) samo u Python kodu ne štiti bazu od svih tih načina upisa**.
+**Provera (validacija podataka kroz Pydantic modele u FastAPI aplikaciji) samo u Python kodu ne štiti bazu od svih tih načina upisa**. Ona može pomoći da korisnik dobije brzu povratnu informaciju na interfejsu, ali ne garantuje integritet podataka u samoj bazi.
 
-Validacija aplikacije (`Pydantic` modeli u FastAPI aplikaciji) je korisna za jasnu poruku korisniku širom interfejsa šta nije u redu sa unetim podacima, dok su **ograničenja u bazi** poslednja zaštita integriteta podataka u samoj bazi. Baš zato je najbolje kombinovati oba pristupa:
+**ZAKLJUČAK:**
 
-- `validaciju` u aplikaciji za korisnički dobar UX. U toku validacije možeš korisniku odmah prikazati greške i uputiti ga kako da ih ispravi.
+- **Validacija aplikacije** (`Pydantic` modeli u FastAPI aplikaciji) je korisna za jasnu poruku korisniku širom interfejsa šta nije u redu sa unetim podacima, dok su **ograničenja u bazi** poslednja zaštita integriteta podataka u samoj bazi. Baš zato je najbolje kombinovati oba pristupa:
 
-- `ograničenja` u bazi za sigurnost i integritet podataka. Ona osiguravaju da podaci ostanu konzistentni i validni bez obzira na to kako se upisuju u bazu.
+- **Validaciju u aplikaciji za dobar korisnički UX**. Na taj način, u toku validacije možeš korisniku odmah prikazati greške i uputiti ga kako da ih ispravi.
+
+- **Ograničenja u bazi za sigurnost i integritet podataka**. Ona osiguravaju da podaci ostanu konzistentni i validni bez obzira na to kako se upisuju u bazu.
 
 ```mermaid
 flowchart LR
-    app["FastAPI / SQLAlchemy"] --> insert["INSERT ili UPDATE"]
-    cli["Drugi klijent"] --> insert
-    insert --> constraint{"Ograničenja baze"}
+    client["HTTP klijent"] --> pydantic{"FastAPI / Pydantic validacija ulaza"}
+    pydantic -->|"ulaz nije validan"| validation_error["FastAPI odbija zahtev (obično HTTP 422)"]
+    pydantic -->|"ulaz je validan"| endpoint["FastAPI endpoint / poslovna logika"]
+    endpoint --> sqlalchemy["SQLAlchemy izvršava upit"]
+    sqlalchemy --> insert["INSERT ili UPDATE"]
+    other["Drugi klijent / SQLite CLI / skripta"] --> insert
+    insert --> constraint{"SQLite ograničenja"}
     constraint -->|"pravila zadovoljena"| save["Upis se prihvata"]
-    constraint -->|"pravilo prekršeno"| error["Baza vraća grešku"]
+    constraint -->|"pravilo prekršeno"| error["SQLite vraća grešku"]
 ```
 
-Ograničenja se obično definišu prilikom kreiranja tabele. U nekim slučajevima mogu se dodati kasnije, ali mogućnosti zavise od baze. SQLite ima ograničenu podršku za `ALTER TABLE`; zato nemoj pretpostaviti da je svako ograničenje moguće dodati jednom kratkom naredbom nakon kreiranja tabele.
+**Pydantic validacija je na `HTTP/FastAPI` putanji, pre nego što endpoint stigne do upisa u bazu**. Drugi klijent ili skripta **mogu zaobići taj korak, ali ne i ograničenja/constraints** koja SQLite primenjuje na sam upis.
+
+**Ograničenja (constraints) se obično definišu prilikom kreiranja tabele.** U nekim slučajevima mogu se dodati kasnije, ali mogućnosti zavise od baze. SQLite ima ograničenu podršku za `ALTER TABLE` što dovodi do toga da **ne možeš uvek naknadno dodati ograničenje jednostavnom naredbom**. Zato nemoj pretpostaviti da je svako ograničenje moguće dodati jednom kratkom naredbom nakon kreiranja tabele.
 
 ---
 
@@ -40,16 +48,36 @@ Ograničenja se obično definišu prilikom kreiranja tabele. U nekim slučajevim
 Ograničenje na nivou kolone piše se uz definiciju te kolone:
 
 ```sql
-email TEXT NOT NULL UNIQUE
+CREATE TABLE users (
+    id INTEGER PRIMARY KEY,
+    email TEXT NOT NULL UNIQUE
+);
+
+-- Ubacivanje podataka u tabelu users
+INSERT INTO users (email) VALUES ('ana@example.test');
+INSERT INTO users (email) VALUES ('marko@example.test');
+INSERT INTO users (email) VALUES ('jovan@example.test');
+INSERT INTO users (email) VALUES (NULL); -- Ovo će izazvati grešku zbog NOT NULL ograničenja
+INSERT INTO users (email) VALUES ('ana@example.test'); -- Ovo će izazvati grešku zbog UNIQUE ograničenja
 ```
 
 Ograničenje na nivou tabele piše se u listi ograničenja nakon definicija kolona:
 
 ```sql
-CONSTRAINT uq_tasks_owner_title UNIQUE (owner_id, title)
+CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY,
+    owner_id INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    CONSTRAINT uq_tasks_owner_title UNIQUE (owner_id, title)
+);
+-- Ubacivanje podataka u tabelu tasks
+INSERT INTO tasks (owner_id, title) VALUES (1, 'Zadatak 1');
+INSERT INTO tasks (owner_id, title) VALUES (1, 'Zadatak 2');
+INSERT INTO tasks (owner_id, title) VALUES (2, 'Zadatak 1');
+INSERT INTO tasks (owner_id, title) VALUES (1, 'Zadatak 1'); -- Ovo će izazvati grešku zbog složenog UNIQUE ograničenja
 ```
 
-Nivo tabele je potreban za pravila koja obuhvataju više kolona, kao što su složeni `UNIQUE` i složeni `PRIMARY KEY`. Pojedina ograničenja, kao `NOT NULL`, vezana su za kolonu. Nivo tabele ne znači da pravilo automatski proverava „sve kolone“ — pravilo važi za kolone koje navedeš.
+Nivo tabele je potreban za pravila koja obuhvataju više kolona, kao što su složeni `UNIQUE` i složeni `PRIMARY KEY`. Pojedina ograničenja, kao `NOT NULL`, vezana su za kolonu. Nivo tabele ne znači da pravilo automatski proverava „sve kolone“ — pravilo važi za kolone koje navedeš. Na primer, ovo bi bila pogrešna pretpostavka:
 
 Imenovanje ograničenja pomoću `CONSTRAINT ime` čini šemu čitljivijom i olakšava održavanje/migracije. Konkretna poruka greške koju vrati baza ili drajver ne mora uvek da sadrži to ime.
 
@@ -59,7 +87,7 @@ Imenovanje ograničenja pomoću `CONSTRAINT ime` čini šemu čitljivijom i olak
 
 ### `NOT NULL` — vrednost mora biti prisutna
 
-`NOT NULL` odbija `NULL` vrednost. Koristi ga kada nedostajuća/nepoznata vrednost nije dozvoljena za tu kolonu.
+`NOT NULL` odbija `NULL` vrednost. Koristi ga kada **nedostajuća/nepoznata vrednost** nije dozvoljena za tu kolonu.
 
 ```sql
 email TEXT NOT NULL
@@ -94,23 +122,235 @@ Složeni `UNIQUE` sprečava ponavljanje **istog para** `(owner_id, title)`. Isti
 
 U SQLite-u, `NULL` vrednosti se u `UNIQUE` ograničenju smatraju različitim. Zato više redova može imati `NULL` u jedinstvenoj koloni. Ako vrednost mora biti obavezna i jedinstvena, koristi oba pravila: `NOT NULL` i `UNIQUE`.
 
+**Primeri ponašanja `UNIQUE` ograničenja u kolonama sa i bez dozvoljenih `NULL` vrednosti:**
+
+```sql
+-- Kreiranje tabele sa jedinstvenim kolonama koje mogu biti NULL
+
+CREATE TABLE example_basic (
+    col1 TEXT UNIQUE,
+    col2 TEXT UNIQUE
+);
+
+-- Primer umetanja redova u example_basic tabelu
+
+INSERT INTO example_basic (col1, col2) VALUES ('A', NULL);
+INSERT INTO example_basic (col1, col2) VALUES ('B', NULL); -- Ovo prolazi jer col1 nije duplikat, a col2 može imati više NULL vrednosti.
+INSERT INTO example_basic (col1, col2) VALUES ('C', NULL);
+
+SELECT * FROM example_basic;
+
+╭──────┬──────╮
+│ col1 │ col2 │
+╞══════╪══════╡
+│ A    │ NULL │
+│ B    │ NULL │
+│ C    │ NULL │
+╰──────┴──────╯
+
+-- Pokušaj umetanja duplikata NULL vrednosti u example_basic tabelu
+
+INSERT INTO example_basic (col1, col2) VALUES ('A', NULL);
+
+-- Ovo neće proći jer već postoji red sa 'A' u col1. col2 može imati NULL više puta, ali col1 ne sme imati duplikate!
+Error near line 39: UNIQUE constraint failed: example_basic.col1
+
+-- Kreiranje tabele sa jedinstvenim kolonama i složenim jedinstvenim ograničenjem
+
+CREATE TABLE example_unique (
+col1 TEXT,
+col2 TEXT,
+CONSTRAINT uq_example_col1_col2 UNIQUE (col1, col2)
+);
+
+-- Primer umetanja redova sa NULL vrednostima u jedinstvenim kolonama
+
+INSERT INTO example_unique (col1, col2) VALUES (NULL, 'A');
+INSERT INTO example_unique (col1, col2) VALUES ('B', NULL);
+INSERT INTO example_unique (col1, col2) VALUES (NULL, 'C');
+INSERT INTO example_unique (col1, col2) VALUES ('D', NULL);
+
+SELECT * FROM example_unique;
+
+╭──────┬──────╮
+│ col1 │ col2 │
+╞══════╪══════╡
+│ NULL │ A    │
+│ B    │ NULL │
+│ NULL │ C    │
+│ D    │ NULL │
+╰──────┴──────╯
+
+-- Pokušaj umetanja duplikata NULL vrednosti u jedinstvenim kolonama
+
+INSERT INTO example_unique (col1, col2) VALUES (NULL, 'A'); -- Prolazi pošto u definiciji samih kolona nije postavljeno NOT NULL, a složeno UNIQUE ograničenje dozvoljava više NULL vrednosti u pojedinačnim kolonama.
+
+SELECT * FROM example_unique; -- Proveravamo stanje tabele nakon umetanja duplikata NULL vrednosti.
+
+╭──────┬──────╮
+│ col1 │ col2 │
+╞══════╪══════╡
+│ NULL │ A    │
+│ B    │ NULL │
+│ NULL │ C    │
+│ D    │ NULL │
+│ NULL │ A    │
+╰──────┴──────╯
+
+-- Kreiranje tabele sa jedinstvenim kolonama koje mogu biti NULL, ali i sa složenim jedinstvenim ograničenjem
+
+CREATE TABLE example_good_unique_but_nullable (
+col1 TEXT UNIQUE,
+col2 TEXT UNIQUE,
+CONSTRAINT uq_example_good_col1_col2 UNIQUE (col1, col2)
+);
+
+-- Primer umetanja redova u example_good_unique_but_nullable tabelu
+
+INSERT INTO example_good_unique_but_nullable (col1, col2) VALUES (NULL, 'A');
+INSERT INTO example_good_unique_but_nullable (col1, col2) VALUES ('B', NULL);
+INSERT INTO example_good_unique_but_nullable (col1, col2) VALUES (NULL, 'C');
+INSERT INTO example_good_unique_but_nullable (col1, col2) VALUES ('D', NULL);
+
+SELECT * FROM example_good_unique_but_nullable;
+
+╭──────┬──────╮
+│ col1 │ col2 │
+╞══════╪══════╡
+│ NULL │ A    │
+│ B    │ NULL │
+│ NULL │ C    │
+│ D    │ NULL │
+╰──────┴──────╯
+
+-- Pokušaj umetanja duplikata NULL vrednosti u example_good_unique_but_nullable tabelu
+
+INSERT INTO example_good_unique_but_nullable (col1, col2) VALUES (NULL, 'A');
+
+-- Ne prolazi pošto smo sada definisali UNIQUE ograničenje za col1 i col2, kao i složeno UNIQUE ograničenje za par (col1, col2).
+Error near line 32: UNIQUE constraint failed: example_good_unique_but_nullable.col2
+
+-- Kreiranje tabele sa primarnim ključem i jedinstvenim kolonama koje ne mogu biti NULL
+
+CREATE TABLE example_with_primary_key_unique_not_null (
+id INTEGER PRIMARY KEY,
+col1 TEXT UNIQUE NOT NULL,
+col2 TEXT UNIQUE NOT NULL,
+CONSTRAINT uq_example_with_primary_key_unique_not_null_col1_col2 UNIQUE (col1, col2)
+);
+
+-- Primer umetanja redova u example_with_primary_key_unique_not_null tabelu
+
+INSERT INTO example_with_primary_key_unique_not_null (col1, col2) VALUES ('A', 'X');
+INSERT INTO example_with_primary_key_unique_not_null (col1, col2) VALUES ('B', 'Y');
+INSERT INTO example_with_primary_key_unique_not_null (col1, col2) VALUES ('C', 'Z');
+
+SELECT * FROM example_with_primary_key_unique_not_null;
+
+╭────┬──────┬──────╮
+│ id │ col1 │ col2 │
+╞════╪══════╪══════╡
+│  1 │ A    │ X    │
+│  2 │ B    │ Y    │
+│  3 │ C    │ Z    │
+╰────┴──────┴──────╯
+
+-- Pokušaj umetanja duplikata i NULL vrednosti u example_with_primary_key_unique_not_null tabelu
+
+INSERT INTO example_with_primary_key_unique_not_null (col1, col2) VALUES ('A', 'X');
+
+-- Ne prolazi pošto već postoji red sa istim parom (col1, col2).
+Error near line 33: UNIQUE constraint failed: example_with_primary_key_unique_not_null.col1
+
+INSERT INTO example_with_primary_key_unique_not_null (col1, col2) VALUES (NULL, 'X');
+
+-- Ne prolazi pošto col1 ne može biti NULL.
+Error near line 34: NOT NULL constraint failed: example_with_primary_key_unique_not_null.col1
+```
+
 Poređenje teksta zavisi od kolacije. Podrazumevano poređenje može razlikovati `Ana@example.test` i `ana@example.test`. Ako domen zahteva poređenje bez obzira na velika/mala slova, definiši to namerno — na primer normalizacijom u aplikaciji ili odgovarajućom kolacijom/indeksom — i razmotri prenosivost kada promeniš bazu.
 
 ---
 
 ### `PRIMARY KEY` — identitet reda
 
-Primarni ključ (`PRIMARY KEY`, PK) identifikuje red i ne dozvoljava ponavljanje ključa. Tabela ima najviše jedan PK; on može biti sastavljen od jedne ili više kolona.
+**Primarni ključ** (`PRIMARY KEY`, `PK`) identifikuje red i ne dozvoljava ponavljanje ključa. Tabela može imati najviše **jedan** `PK`. On može biti sastavljen od **jedne kolone** (npr. `id`) ili **više kolona** (složeni ključ npr. kombinacija `playlist_id` i `track_id`).
+
+Ako se vrednost primarnog ključa izostavi pri umetanju, SQLite će automatski generisati jedinstvenu vrednost za `INTEGER PRIMARY KEY`.
+
+Ovo važi samo za kolone deklarisane kao `INTEGER PRIMARY KEY` koje postaju aklijas za `rowid`. Za sve ostale tipove primarnih ključeva (npr. **tekstualne ili složene ključeve**) vrednost mora biti eksplicitno navedena pri svakom umetnutom redu.
 
 ```sql
-id INTEGER PRIMARY KEY
+CREATE TABLE example_with_integer_pk (
+    id INTEGER PRIMARY KEY,
+    col1 TEXT NOT NULL
+);
+
+-- Primer umetanja reda bez eksplicitno navedenog ID-ja
+
+INSERT INTO example_with_integer_pk (col1) VALUES ('Test');
+INSERT INTO example_with_integer_pk (col1) VALUES ('Another Test');
+INSERT INTO example_with_integer_pk (col1) VALUES ('Yet Another Test');
+
+-- Provera sadržaja tabele
+SELECT * FROM example_with_integer_pk;
+
+╭────┬──────────────────╮
+│ id │       col1       │
+╞════╪══════════════════╡
+│  1 │ Test             │
+│  2 │ Another Test     │
+│  3 │ Yet Another Test │
+╰────┴──────────────────╯
 ```
 
-U običnoj SQLite rowid tabeli, tačna deklaracija `INTEGER PRIMARY KEY` je poseban slučaj: kolona postaje alias za `rowid`. Ako ID izostaviš pri `INSERT` naredbi, SQLite dodeli celobrojni ID.
+Ovde je predstavljeno ponašanje u **običnoj `SQLite rowid` tabeli**. Pošto je **tačna deklaracija `INTEGER PRIMARY KEY`** uvek poseban slučaj, kolona koja je deklarisana na ovaj način automatski postaje **alias** za `rowid`. Posledica je da se vrednost `id` automatski popunjava generisanim celobrojnim ID-jem pošto se `rowid` generiše automatski za svaki novi red a `id` je njegov alias.
 
-Za uobičajen generisani ID dovoljan je `INTEGER PRIMARY KEY`; nemoj automatski dodavati SQLite ključnu reč `AUTOINCREMENT`. Ona menja pravilo ponovne upotrebe obrisanih ID-jeva i dodaje trošak; koristi se samo kada poslovno pravilo izričito zahteva da se prethodni rowid nikada ne koristi ponovo.
+**NAPOMENA** Za uobičajen generisani ID dovoljan je `INTEGER PRIMARY KEY`. **Nemoj automatski dodavati SQLite ključnu reč `AUTOINCREMENT`.** Ona **menja pravilo ponovne upotrebe obrisanih ID-jeva i dodaje trošak**. Koristi se samo **kada poslovno pravilo izričito zahteva** da se prethodni rowid nikada ne koristi ponovo! Bez takvog zahteva, `INTEGER PRIMARY KEY` za obrisan red `id` može **ponovo koristiti isti ID kada je to moguće**, što je u većini slučajeva dovoljno i efikasnije.
 
-**SQLite posebnost:** zbog istorijskog ponašanja SQLite-a, `PRIMARY KEY` nije u svim vrstama tabela automatski isto što i `NOT NULL`. `INTEGER PRIMARY KEY`, `STRICT` tabele i `WITHOUT ROWID` tabele imaju poseban tretman, ali za tekstualne ili složene ključeve izričito navedi `NOT NULL` gde je to potrebno. U ovoj lekciji eksplicitno navodimo `NOT NULL` na svim kolonama koje ne smeju biti prazne.
+**SQLite posebnost:** zbog istorijskog ponašanja SQLite-a, `PRIMARY KEY` nije u svim vrstama tabela automatski isto što i `NOT NULL`.
+
+`INTEGER PRIMARY KEY`, `STRICT` tabele i `WITHOUT ROWID` tabele imaju poseban tretman kada je u pitanju automatsko postavljanje vrednosti i pravila `NOT NULL`.
+
+Za sve ostale tipove primarnih ključeva i kolona koje nisu deo ovih posebnih tabela, potrebno je eksplicitno navesti `NOT NULL` gde je to potrebno. To znači da za **tekstualne ili složene ključeve** moramo izričito navesti `NOT NULL` gde je to potrebno u logičkom modelu. Za ove kolone se **NEĆE AUTOMATSKI POSTAVLJATI `NOT NULL`** od strane SQLite-a prilikom kreiranja tabele.
+
+U ovoj lekciji eksplicitno navodimo `NOT NULL` na svim kolonama koje su obavezne. Primer:
+
+```sql
+CREATE TABLE example (
+    id INTEGER PRIMARY KEY,
+    col1 TEXT NOT NULL,
+    col2 INTEGER NOT NULL
+);
+
+-- Primer umetanja reda u tabelu example
+INSERT INTO example (col1, col2) VALUES ('Test', 1);
+INSERT INTO example (col1, col2) VALUES ('Another Test', 2);
+
+SELECT * FROM example;
+
+╭────┬──────────────┬──────╮
+│ id │     col1     │ col2 │
+╞════╪══════════════╪══════╡
+│  1 │ Test         │    1 │
+│  2 │ Another Test │    2 │
+╰────┴──────────────┴──────╯
+
+INSERT INTO example (id, col1, col2) VALUES (NULL, 'Test', 3);
+
+-- Ovaj upit prolazi jer se za id kolonu eksplicitno navodi NULL, što SQLite tumači kao automatsko generisanje vrednosti za INTEGER PRIMARY KEY. Nakon izvršenja, tabela će imati redove sa id vrednostima 1, 2 i 3.
+
+╭────┬──────────────┬──────╮
+│ id │     col1     │ col2 │
+╞════╪══════════════╪══════╡
+│  1 │ Test         │    1 │
+│  2 │ Another Test │    2 │
+│  3 │ Test         │    3 │
+╰────┴──────────────┴──────╯
+
+```
+
+Pošto je `id INTEGER PRIMARY KEY` u rowid tabeli alias za `rowid`, SQLite eksplicitni `NULL` tumači kao zahtev da sam dodeli ID — ne čuva `NULL` u koloni. U ovom primeru, nakon ID-jeva `1` i `2`, dodeljuje se `3`. Uobičajeno je izostaviti `id` iz `INSERT` liste; eksplicitni `NULL` je SQLite posebnost, a ne prenosivo SQL pravilo. Pogledaj [detaljnije objašnjenje o `INTEGER PRIMARY KEY` i `NULL` u Dan 13](../pitanja_i_odgovori/dan_13_creating_database_tables_updating_data_deleting_records.md).
 
 Složeni PK:
 
