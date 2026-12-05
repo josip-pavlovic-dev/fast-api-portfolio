@@ -1071,3 +1071,505 @@ Oblasti 04–06 su pripremljene za samostalno učenje i vežbanje. Za oblast 06 
 Postojeće baze nisu menjane. Za upite nad radnim kopijama koristimo read-only konekcije; izmene šeme i podataka proveravamo u zasebnoj memorijskoj bazi, osim ako korisnik izričito ne zatraži drugačije. Ažurirani deo kursa ne treba menjati u okviru ove pripreme.
 
 ---
+
+## Pitanje: Zašto **ArtistId** u izlazu **PRAGMA table_info(artists)** ima za kolonu **dflt_value** vrednost **NULL**?
+
+Kratak odgovor: **`dflt_value` prikazuje eksplicitnu `DEFAULT` klauzulu iz definicije kolone. U prikazanoj šemi takva klauzula ne postoji.** Automatsko dodeljivanje ID-ja u `artists.ArtistId` dolazi od posebnog SQLite ponašanja za `INTEGER PRIMARY KEY`, a ne od `DEFAULT` vrednosti. `AUTOINCREMENT` je dodatno pravilo za izbor automatskog ID-ja; ni ono nije `DEFAULT`.
+
+---
+
+## Primer: Pregled šeme tabela u Chinook bazi
+
+```sql
+SQLite-3.54 chinook_practice.db-> .tables
+albums      customers     genres            invoices        playlist_track     tracks
+artists     employees     invoice_items     media_types     playlists
+SQLite-3.54 chinook_practice.db-> PRAGMA table_info(albums);
+╭─────┬──────────┬───────────────┬─────────┬────────────┬────╮
+│ cid │   name   │     type      │ notnull │ dflt_value │ pk │
+╞═════╪══════════╪═══════════════╪═════════╪════════════╪════╡
+│   0 │ AlbumId  │ INTEGER       │       1 │ NULL       │  1 │
+│   1 │ Title    │ NVARCHAR(160) │       1 │ NULL       │  0 │
+│   2 │ ArtistId │ INTEGER       │       1 │ NULL       │  0 │
+╰─────┴──────────┴───────────────┴─────────┴────────────┴────╯
+SQLite-3.54 chinook_practice.db-> PRAGMA table_info(artists);
+╭─────┬──────────┬───────────────┬─────────┬────────────┬────╮
+│ cid │   name   │     type      │ notnull │ dflt_value │ pk │
+╞═════╪══════════╪═══════════════╪═════════╪════════════╪════╡
+│   0 │ ArtistId │ INTEGER       │       1 │ NULL       │  1 │
+│   1 │ Name     │ NVARCHAR(120) │       0 │ NULL       │  0 │
+╰─────┴──────────┴───────────────┴─────────┴────────────┴────╯
+SQLite-3.54 chinook_practice.db-> .schema albums;
+CREATE TABLE "albums"
+(
+    [AlbumId] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    [Title] NVARCHAR(160)  NOT NULL,
+    [ArtistId] INTEGER  NOT NULL,
+    FOREIGN KEY ([ArtistId]) REFERENCES "artists" ([ArtistId])
+                ON DELETE NO ACTION ON UPDATE NO ACTION
+);
+CREATE INDEX [IFK_AlbumArtistId] ON "albums" ([ArtistId]);
+SQLite-3.54 chinook_practice.db-> .schema artists;
+CREATE TABLE "artists"
+(
+    [ArtistId] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    [Name] NVARCHAR(120)
+);
+SQLite-3.54 chinook_practice.db-> PRAGMA foreign_keys = ON;
+```
+
+---
+
+### Prvo razdvojimo dve kolone `ArtistId`
+
+U izlazu za `albums` vidimo sledeće informacije o kolonama:
+
+```sql
+╭─────┬──────────┬───────────────┬─────────┬────────────┬────╮
+│ cid │   name   │     type      │ notnull │ dflt_value │ pk │
+╞═════╪══════════╪═══════════════╪═════════╪════════════╪════╡
+│   0 │ AlbumId  │ INTEGER       │       1 │ NULL       │  1 │
+│   1 │ Title    │ NVARCHAR(160) │       1 │ NULL       │  0 │
+│   2 │ ArtistId │ INTEGER       │       1 │ NULL       │  0 │
+╰─────┴──────────┴───────────────┴─────────┴────────────┴────╯
+
+CREATE TABLE "albums"
+(
+    [AlbumId] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    [Title] NVARCHAR(160)  NOT NULL,
+    [ArtistId] INTEGER  NOT NULL,
+    FOREIGN KEY ([ArtistId]) REFERENCES "artists" ([ArtistId])
+                ON DELETE NO ACTION ON UPDATE NO ACTION
+);
+CREATE INDEX [IFK_AlbumArtistId] ON "albums" ([ArtistId]);
+```
+
+`cid` je redni broj kolone u tabeli, počinje od 0. U izlazu za tabelu `albums`, kolona u tabeli `albums` sa nazivom `AlbumId` ima `cid = 0`, kolona `Title` ima `cid = 1`, a kolona `ArtistId` ima `cid = 2`. Ove informacije su korisne kada **želiš da identifikuješ kolone po njihovom redosledu u tabeli**, što može biti važno pri radu sa SQLite internim strukturama ili prilikom generisanja dinamičkih upita. Koristi se pri pisanju skripti ili alata koji automatski obrađuju kolone na osnovu njihovog rednog broja. Na primer u Python skripti možeš koristiti `PRAGMA table_info(albums)` i zatim iterirati kroz rezultat da bi dobio `cid` za svaku kolonu.
+
+`name` predstavlja ime kolone u tabeli. U izlazu za tabelu `albums`, kolona sa imenom `AlbumId` (`name = AlbumId`) je primarni ključ, kolona sa `name = Title` sadrži naziv albuma, a kolona sa `name = ArtistId` predstavlja spoljni ključ koji povezuje album sa umetnikom. Ove informacije su korisne kada želiš da identifikuješ kolone po njihovom imenu, što je često slučaj pri generisanju SQL upita ili pri radu sa ORM-ovima kao što je SQLAlchemy, gde se kolone referenciraju po njihovim imenima.
+
+`type` označava deklarisani tip podataka kolone u SQL tabeli. **Napomena:** Ove vrednosti se u `SQLite`-u mogu razlikovati od **striktnih SQL tipova i ne garantuje striktno poštovanje tipa prilikom unosa podataka u bazu**, što znači da SQLite može prihvatiti vrednosti koje ne odgovaraju striktno deklarisanom tipu. U izlazu za tabelu `albums`, kolona `AlbumId` je tipa `INTEGER`, kolona `Title` je tipa `NVARCHAR(160)` a u SQLite-u se tretira kao tip `TEXT`. Takođe, kolona `ArtistId` je tipa `INTEGER` a ovaj tip se u SQLite-u tretira kao tip `INTEGER` isto. U praksi, to znači da SQLite koristi fleksibilan tip sistema, pa je važno biti svestan kako se deklarisani tipovi mapiraju na stvarne tipove u SQLite-u.
+
+Ove informacije su korisne kada želiš da znaš koji tip podataka se očekuje u svakoj koloni, što je važno pri definisanju modela u ORM-ovima ili pri validaciji podataka pre unosa u bazu.
+
+`notnull` označava da li je kolona deklarisana sa `NOT NULL` ograničenjem. Vrednost `1` znači da kolona ne može imati `NULL` vrednost, dok `0` znači da kolona može imati `NULL` vrednost. U izlazu za tabelu `albums`, sve kolone imaju `notnull = 1`, što znači da nijedna kolona ne može biti `NULL`. Ove informacije su korisne kada želiš da znaš koja polja su obavezna prilikom unosa podataka u bazu. U kontekstu ORM-ova kao što je SQLAlchemy, ovo ti pomaže da pravilno definišeš kolone sa `nullable=False` za obavezna polja i `nullable=True` za opcionalna polja, čime se osigurava konzistentnost između baze i aplikacije.
+
+`pk` označava da li je kolona deo primarnog ključa. Vrednost `1` znači da je kolona deo primarnog ključa, dok `0` znači da nije. U izlazu za tabelu `albums`, kolona `AlbumId` ima `pk = 1`, što znači da je primarni ključ, dok kolone `Title` i `ArtistId` imaju `pk = 0`, što znači da nisu deo primarnog ključa. Ove informacije su korisne kada želiš da identifikuješ primarni ključ tabele, što je važno pri definisanju relacija između tabela i pri radu sa ORM-ovima kao što je SQLAlchemy, gde se primarni ključevi koriste za mapiranje objekata na redove u bazi.
+
+Za kraj, `dflt_value` označava SQL izraz koji je definisan u `DEFAULT` klauzuli za kolonu u tabeli, ako takva klauzula postoji. Na primer, ako imamo kolonu definisanu kao `Price INTEGER DEFAULT 0`, tada će `dflt_value` za tu kolonu biti `0`. Ovo važi i za druge tipove podataka, na primer `CreatedAt DATETIME DEFAULT CURRENT_TIMESTAMP` će imati `dflt_value` kao `CURRENT_TIMESTAMP`.
+
+Ne znači da će svaki postojeći red imati vrednost `NULL`, niti da je dozvoljeno izostaviti tu kolonu prilikom unosa.
+
+Kada `INSERT` izostavi kolonu, SQLite koristi njen eksplicitni `DEFAULT`, ako postoji; u suprotnom je početna vrednost `NULL`. Zatim ograničenja određuju da li red može biti upisan:
+
+- ako je kolona nullable, taj `NULL` može biti sačuvan;
+- ako kolona ima `NOT NULL`, unos se odbija;
+- `INTEGER PRIMARY KEY` je poseban slučaj: izostavljanje ID-ja (ili prosleđivanje `NULL`) traži od SQLite-a da dodeli `rowid`.
+
+Zato `dflt_value` sam ne govori da li izostavljanje kolone uspeva. Za to zajedno proveri `dflt_value`, `notnull`, `pk` i definiciju u `.schema`.
+
+---
+
+### Zašto `albums.Title` ima `notnull = 1`, `dflt_value = NULL` i `pk = 0`?
+
+Ove tri vrednosti nisu u sukobu; opisuju tri različite osobine kolone:
+
+| Kolona            | `notnull` | `dflt_value`   | `pk` | Šta se dešava ako se izostavi iz `INSERT`-a                      |
+| ----------------- | --------: | -------------- | ---: | ---------------------------------------------------------------- |
+| `albums.AlbumId`  |         1 | nema `DEFAULT` |    1 | SQLite automatski dodeljuje ID zbog `INTEGER PRIMARY KEY`        |
+| `albums.Title`    |         1 | nema `DEFAULT` |    0 | podrazumevana vrednost bi bila `NULL`, pa `NOT NULL` odbija unos |
+| `albums.ArtistId` |         1 | nema `DEFAULT` |    0 | unos se odbija; moraš navesti ID umetnika                        |
+
+Za `Title` konkretno:
+
+1. `dflt_value = NULL`: u `.schema albums` nema `DEFAULT ...` za `Title`.
+2. `pk = 0`: `Title` nije primarni ključ i nema posebno automatsko dodeljivanje vrednosti.
+3. `notnull = 1`: red ne sme na kraju sadržati SQL `NULL` u `Title`.
+
+Prema tome, ako bi izostavio `Title`, SQLite bi prvo imao podrazumevanu vrednost `NULL`, a zatim bi `NOT NULL` ograničenje odbilo ceo red. To **ne** znači da će se `NULL` upisati u tabelu. Ako izričito pošalješ `Title = NULL`, `DEFAULT` se takođe ne koristi i unos se opet odbija.
+
+Nasuprot tome, kada izostaviš `AlbumId`, SQLite može generisati njegovu vrednost jer je `INTEGER PRIMARY KEY`. `AUTOINCREMENT` menja pravilo ponovnog korišćenja automatski dodeljenih ID-jeva, ali nije razlog zbog kog je `Title` obavezan.
+
+### Bezbedan primer u `:memory:` bazi
+
+Nemoj isprobavati `INSERT` naredbe nad Chinook bazom. U Bash terminalu otvori izolovanu SQLite bazu:
+
+```bash
+sqlite3 :memory:
+```
+
+U SQLite CLI promptu napravi probne tabele i umetnika:
+
+```sql
+PRAGMA foreign_keys = ON;
+
+CREATE TABLE artists_demo (
+    ArtistId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    Name TEXT
+);
+
+CREATE TABLE albums_demo (
+    AlbumId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    Title NVARCHAR(160) NOT NULL,
+    ArtistId INTEGER NOT NULL,
+    FOREIGN KEY (ArtistId) REFERENCES artists_demo (ArtistId)
+);
+
+INSERT INTO artists_demo (Name)
+VALUES ('Demo artist');
+```
+
+Sada probaj izostaviti `Title`:
+
+```sql
+INSERT INTO albums_demo (ArtistId)
+VALUES (1);
+```
+
+Očekivana je greška nalik:
+
+```text
+NOT NULL constraint failed: albums_demo.Title
+```
+
+Red nije upisan. Zatim navedi `Title`, a `AlbumId` izostavi:
+
+```sql
+INSERT INTO albums_demo (Title, ArtistId)
+VALUES ('Demo album', 1);
+
+SELECT AlbumId, Title, ArtistId
+FROM albums_demo;
+```
+
+Ovaj unos uspeva: `AlbumId` SQLite generiše, dok su `Title` i `ArtistId` eksplicitno navedeni. `PRAGMA foreign_keys = ON` omogućava da probni strani ključ proveri i postojanje umetnika. Zatvaranjem konekcije sa `.quit` briše se ova memorijska baza.
+
+U izlazu za `artists`, `ArtistId` je prAko kolona nema definisan `DEFAULT`, `dflt_value` je SQL `NULL` u izlazu `PRAGMA table_info(...)`. To opisuje samo šemu: **ne postoji izraz koji bi baza koristila kao eksplicitnu podrazumevanu vrednost**.imarni ključ:
+
+```sql
+[ArtistId] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL
+```
+
+`INTEGER PRIMARY KEY` u običnoj SQLite tabeli je poseban slučaj: kolona je alias za interni `rowid`. Kada se pri unosu ID izostavi, SQLite automatski dodeljuje celobrojni ID. Isti automatski izbor se dešava ako se eksplicitno prosledi `NULL` za ovu kolonu. Zato SQLite može da proizvede ID **iako `dflt_value` nema vrednost**.
+
+---
+
+### Šta tačno govori `dflt_value`?
+
+`PRAGMA table_info(...)` prikazuje, između ostalog:
+
+- `notnull` — da li je kolona deklarisana kao `NOT NULL`;
+- `pk` — da li je kolona deo primarnog ključa; `1` ovde znači da je `ArtistId` primarni ključ;
+- `dflt_value` — SQL izraz iz `DEFAULT` klauzule, ako je takva klauzula definisana.
+
+U izlazu za `artists.ArtistId`, `notnull = 1` i `pk = 1`, ali `dflt_value` je SQL `NULL`, jer `.schema artists` **ne** prikazuje `DEFAULT ...`. Te kolone opisuju odvojene stvari: `NOT NULL` ne zadaje vrednost, a primarni ključ ne mora imati eksplicitni `DEFAULT` da bi SQLite generisao svoj `rowid`.
+
+Oblik rezultata koji tvoj CLI prikazuje kao `NULL` ne znači da SQLite pri izostavljanju ID-ja upisuje NULL. To je vrednost metapodatka koja označava da nema navedene podrazumevane SQL klauzule. U `.mode list` prazno polje za kolonu bez `DEFAULT` može izgledati drugačije nego u tabelarnom prikazu.
+
+Provera DDL-a potvrđuje tumačenje:
+
+```text
+CREATE TABLE "artists"
+(
+    [ArtistId] INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    [Name] NVARCHAR(120)
+);
+```
+
+Ovde nema `DEFAULT <izraz>`. `AUTOINCREMENT` nije alias za `DEFAULT`, niti se njegova svrha prikazuje u koloni `dflt_value`.
+
+---
+
+### Bezbedna provera u memorijskoj bazi
+
+Nemoj zbog ove provere menjati Chinook bazu. U Bash terminalu otvori novu memorijsku bazu:
+
+```bash
+sqlite3 :memory:
+```
+
+Zatim, u SQLite CLI promptu, pokreni:
+
+```sql
+CREATE TABLE artists_demo (
+    ArtistId INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    Name TEXT
+);
+
+INSERT INTO artists_demo (Name)
+VALUES ('ID izostavljen');
+
+INSERT INTO artists_demo (ArtistId, Name)
+VALUES (NULL, 'Prosleđen NULL');
+
+SELECT ArtistId, Name
+FROM artists_demo
+ORDER BY ArtistId;
+
+PRAGMA table_info(artists_demo);
+```
+
+Rezultat upita sadrži ID-jeve `1` i `2`, iako `INSERT` nije zadao ID u prvom redu, a u drugom je zadao `NULL`. U `PRAGMA table_info` za `ArtistId` i dalje nema izraza `DEFAULT`. Pošto je baza `:memory:`, tabela nestaje kada zatvoriš tu konekciju.
+
+Ako želiš da razlikuješ kolonu bez `DEFAULT` od kolone sa izričitim `DEFAULT NULL`, možeš pregledati tip metapodatka. Ovo je dodatni test u memoriji:
+
+```sql
+CREATE TABLE defaults_demo (
+    without_default TEXT,
+    explicit_null TEXT DEFAULT NULL,
+    named_default TEXT DEFAULT 'unknown'
+);
+
+SELECT name, quote(dflt_value), typeof(dflt_value)
+FROM pragma_table_info('defaults_demo')
+ORDER BY cid;
+```
+
+U SQLite-u, `dflt_value` za `without_default` je stvarna SQL `NULL` metapodatka (`typeof(...)` daje `null`); `DEFAULT NULL` se čuva kao tekstualni SQL izraz `NULL` (`typeof(...)` daje `text`). Zato u slučaju nejasnog prikaza koristi `.schema` ili `typeof(dflt_value)`, umesto da zaključuješ samo po tome kako CLI formatira ćeliju. U tvom konkretnom primeru `.schema artists` potvrđuje da `DEFAULT` nije naveden.
+
+---
+
+### Zašto postoji `AUTOINCREMENT`?
+
+Kod `INTEGER PRIMARY KEY` SQLite automatski dodeljuje ID i bez reči `AUTOINCREMENT`. Reč `AUTOINCREMENT` menja pravilo izbora narednih automatski generisanih ID-jeva tako da se, u uobičajenom trajnom radu baze, ranije upotrebljeni ID-jevi ne koriste ponovo nakon brisanja redova. To **ne** garantuje uzastopne brojeve bez rupa i može imati dodatni trošak. Za ovaj primer je važno samo da ne pomešaš:
+
+```text
+INTEGER PRIMARY KEY  -> omogućava automatsko dodeljivanje rowid-a
+AUTOINCREMENT        -> ograničava ponovno korišćenje automatski dodeljenih ID-jeva
+DEFAULT ...          -> eksplicitna podrazumevana vrednost/izraz za kolonu
+```
+
+Na primer, `albums.AlbumId` je takođe `INTEGER PRIMARY KEY AUTOINCREMENT`, pa se automatski dodeljuje kada se izostavi. `albums.ArtistId` je obična `INTEGER NOT NULL` strana ključna kolona: za nju se ID ne generiše.
+
+---
+
+### Veza sa SQLAlchemy 2.0
+
+Model u [sqlalchemy_chinook/models.py](../sqlalchemy_chinook/models.py) prati postojeću tabelu:
+
+```python
+class Artist(Base):
+    __tablename__ = "artists"
+    __table_args__ = {"sqlite_autoincrement": True}
+
+    artist_id: Mapped[int] = mapped_column(
+        "ArtistId", Integer, primary_key=True
+    )
+```
+
+`primary_key=True` označava mapirani primarni ključ. SQLAlchemy za njega ne mora da zada `default=` ili `server_default=` da bi SQLite dodelio ID: tu dodelu obavlja SQLite zbog `INTEGER PRIMARY KEY`.
+
+Opcija `sqlite_autoincrement=True` traži SQLite-specifičnu `AUTOINCREMENT` klauzulu u DDL-u prilikom kreiranja tabele, što odgovara prikazanoj šemi u SQLite-u. Ona nije isto što i `server_default`.
+
+Uopšteno, `default=` je SQLAlchemy-jev podrazumevani generator pri sastavljanju unosa, dok `server_default=` opisuje `DEFAULT` koji treba da postoji u šemi baze. Nijedno nije potrebno samo da bi SQLite generisao vrednost za `INTEGER PRIMARY KEY`. `Album.artist_id` je drugačiji slučaj: mapiran je kao strani ključ i vrednost umetnika se prosleđuje za svaki album.
+
+**Zaključak:** za `artists.ArtistId`, `dflt_value = NULL` znači da nema eksplicitne `DEFAULT` klauzule; ID se i dalje generiše zbog `INTEGER PRIMARY KEY`. Za `albums.ArtistId`, ista vrednost znači da nema podrazumevanog umetnika, a kolona je strani ključ, ne primarni ključ.
+
+Zvanična dokumentacija: [PRAGMA `table_info`](https://sqlite.org/pragma.html#pragma_table_info) i [SQLite `AUTOINCREMENT`](https://sqlite.org/autoinc.html).
+
+---
+
+## Pitanje: Da li `NULL` u `dflt_value` ima veze sa `nullable` ili sa vrednostima u koloni?
+
+Da — dobro si razumeo. U izlazu `PRAGMA table_info(...)`, `dflt_value = NULL` znači da **u definiciji kolone nije naveden `DEFAULT` izraz**. To nije izveštaj o vrednostima koje su trenutno sačuvane u toj koloni i nije isto što i `nullable`.
+
+Razlikuj ove informacije:
+
+| Informacija                       | Šta opisuje                                       |
+| --------------------------------- | ------------------------------------------------- |
+| `dflt_value`                      | Da li šema definiše podrazumevani izraz za kolonu |
+| `notnull` / SQLAlchemy `nullable` | Da li je SQL `NULL` dozvoljen u toj koloni        |
+| Vrednost iz `SELECT`              | Šta je stvarno sačuvano u konkretnom redu         |
+
+Za `albums.Title` važi `dflt_value = NULL`, `notnull = 1`, `pk = 0`. To znači da nema podrazumevanog izraza, kolona ne sme sadržati SQL `NULL` i nije primarni ključ. Postojeći redovi ipak imaju svoje stvarne naslove; `PRAGMA` ne prikazuje njihove vrednosti.
+
+Ako pri `INSERT`-u izostaviš `Title`, pošto nema `DEFAULT`, SQLite bi za izostavljenu kolonu koristio `NULL`, ali bi zatim `NOT NULL` ograničenje odbilo unos. Ako bi kolona bila nullable, isti izostavljeni `Title` mogao bi biti sačuvan kao `NULL`. Dakle, `dflt_value` nema direktnu vezu sa nullable pravilom, mada kombinacija `DEFAULT` i `NOT NULL` utiče na to da li izostavljeni podatak može biti upisan.
+
+Možeš ih posmatrati odvojeno:
+
+```sql
+-- Metapodaci šeme: nema DEFAULT izraza za Title.
+SELECT name, dflt_value, typeof(dflt_value)
+FROM pragma_table_info('albums')
+WHERE name = 'Title';
+
+-- Stvarne vrednosti iz redova albuma.
+SELECT Title, typeof(Title)
+FROM albums
+ORDER BY AlbumId
+LIMIT 3;
+```
+
+Prvi upit proverava definiciju, a drugi čita podatke. Za ovu kolonu `.schema albums` dodatno potvrđuje da je `Title` definisan kao `NOT NULL` bez `DEFAULT`.
+
+---
+
+## Pitanje: Da li se isto dešava ako izostavim `albums.ArtistId`?
+
+**Da.** U tvojoj šemi `albums.ArtistId` ima `dflt_value = NULL` i `notnull = 1`, pa ako ga izostaviš iz `INSERT`-a, SQLite bi za tu kolonu koristio `NULL`, a zatim bi `NOT NULL` odbio ceo red. To je isti deo pravila kao kod `Title`.
+
+Razlika je u ulozi kolone:
+
+- `Title` je obavezan tekstualni podatak (`NOT NULL`), nije ključ.
+- `ArtistId` je obavezan strani ključ (`NOT NULL`), nije primarni ključ i SQLite mu ne generiše ID.
+- `AlbumId` je `INTEGER PRIMARY KEY`, pa SQLite može automatski dodeliti njegov ID. To je poseban SQLite slučaj i ne važi za svaku primarnu ili stranu ključnu kolonu.
+
+Dakle, iako se izostavljen `ArtistId` privremeno tretira kao `NULL`, vrednost se **ne upisuje** u `albums`, jer `NOT NULL` ograničenje odbija unos. Ako umesto izostavljanja eksplicitno pošalješ `NULL`, rezultat je takođe greška `NOT NULL`; eksplicitni `NULL` ne aktivira `DEFAULT`.
+
+Strani ključ sam po sebi ne generiše vrednost — on proverava vezu sa `artists.ArtistId`. SQLite-ova provera stranih ključeva dozvoljava `NULL` u detetu kada je ta kolona nullable (jer nema ne-NULL vrednosti koju bi trebalo pronaći u roditeljskoj tabeli). Ovde je to pravilo nadjačano time što je `ArtistId` `NOT NULL`. Ako proslediš broj, na primer `ArtistId = 99999`, SQLite odbija ga kao nepostojećeg umetnika **samo ako je provera stranih ključeva uključena na toj konekciji**:
+
+```sql
+PRAGMA foreign_keys = ON;
+```
+
+Za tvoju bazu, zamišljeni rezultat je:
+
+```sql
+-- Ne navodi ArtistId: bez DEFAULT SQLite koristi NULL,
+-- a NOT NULL odbija unos.
+INSERT INTO albums (Title)
+VALUES ('Probni album');
+
+-- Navodi Title, ali prosleđuje NULL za ArtistId:
+-- NOT NULL odbija unos.
+INSERT INTO albums (Title, ArtistId)
+VALUES ('Probni album', NULL);
+
+-- Navodi oba obavezna podatka; uz uključen FK,
+-- ArtistId mora postojati u artists.
+INSERT INTO albums (Title, ArtistId)
+VALUES ('Probni album', 1);
+```
+
+Ove `INSERT` primere nemoj izvršavati nad `chinook_practice.db`: ona je za ovu oblast read-only. Za njih koristi novu `:memory:` bazu, kao u prethodnom primeru. U njoj bi, uz postavljene iste tabele i `PRAGMA foreign_keys = ON`, prvi pokušaj dao `NOT NULL constraint failed: albums_demo.ArtistId`, a unos postojećeg umetnika uspeo.
+
+| Kolona     | Izostavljena vrednost bez `DEFAULT`                                                                | Rezultat u tvojoj šemi                              |
+| ---------- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `AlbumId`  | `NULL` kao uobičajena podrazumevana vrednost, ali posebna `INTEGER PRIMARY KEY` logika generiše ID | Unos može uspeti bez eksplicitnog ID-ja             |
+| `Title`    | `NULL`                                                                                             | `NOT NULL` odbija unos                              |
+| `ArtistId` | `NULL`                                                                                             | `NOT NULL` odbija unos; strani ključ ne generiše ID |
+
+---
+
+## Pitanje: Šta tačno prikazuje rezultat `PRAGMA table_info(albums)`?
+
+Dobro je razmišljati o tome kao o **opisu šeme tabele**, a ne kao o prikazu njenih podataka. `PRAGMA table_info(albums)` vraća po jedan metapodatkovni red za svaku kolonu u `albums`. SQLite sastavlja taj rezultat iz definicije tabele; ne čita po jedan album da bi napravio ove redove.
+
+Zato `type` prikazuje deklaraciju iz `CREATE TABLE`:
+
+```sql
+[Title] NVARCHAR(160) NOT NULL
+```
+
+`PRAGMA table_info` prikazuje `NVARCHAR(160)` — deklarisani tip, kako je zapisan u šemi. SQLite ne menja taj prikaz u `TEXT`. Zasebno, kada određuje afinitet kolone, SQLite klasifikuje `NVARCHAR(160)` kao **TEXT affinity**, jer naziv tipa sadrži `CHAR`. Dakle, preciznije je reći „SQLite mu dodeljuje TEXT afinitet“ nego „`PRAGMA` prikazuje tip kao `TEXT`“.
+
+| `PRAGMA` polje | Šta opisuje za kolonu                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| `cid`          | Pozicija kolone u tabeli, počevši od `0`.                                                     |
+| `name`         | Ime kolone iz šeme, na primer `Title`.                                                        |
+| `type`         | Deklarisani tip iz `CREATE TABLE`, ovde `NVARCHAR(160)`. Nije tip jedne konkretne vrednosti.  |
+| `notnull`      | Da li šema zahteva da kolona ne bude `NULL`; `1` znači da je postavljen uslov `NOT NULL`.     |
+| `dflt_value`   | SQL izraz iz `DEFAULT` klauzule; `NULL` u ovom metapodatku znači da `DEFAULT` nije definisan. |
+| `pk`           | Da li je kolona deo primarnog ključa; `0` znači da nije.                                      |
+
+Ovo su informacije iz **šeme**:
+
+```text
+deklaracija: NVARCHAR(160)
+afinitet kolone u SQLite-u: TEXT
+```
+
+A ovo je zasebna informacija o **konkretnoj vrednosti u redu**. Proverava se sa `typeof()`:
+
+```sql
+SELECT Title, typeof(Title)
+FROM albums
+ORDER BY AlbumId
+LIMIT 3;
+
+-- Primer rezultata:
+╭───────────────────────────────────────┬───────────────╮
+│                 Title                 │ typeof(Title) │
+╞═══════════════════════════════════════╪═══════════════╡
+│ For Those About To Rock We Salute You │ text          │
+│ Balls to the Wall                     │ text          │
+│ Restless and Wild                     │ text          │
+╰───────────────────────────────────────┴───────────────╯
+```
+
+Za obične nazive albuma u Chinook bazi `typeof(Title)` prikazuje `text`.
+
+Funkcija `typeof()` **ne prikazuje deklaraciju** `NVARCHAR(160)` već prikazuje **SQLite storage class vrednosti** koju je upit pročitao.
+
+Kod običnih `SQLite` tabela **kolona ima afinitet, a pojedinačne vrednosti imaju storage class!!!**
+
+Zato je najpreciznije reći:
+
+- **`PRAGMA table_info` pokazuje šta je deklarisano u šemi** (deklarisani tip kolone, kako je zapisan u `CREATE TABLE`) i dodatne informacije kao što su da li kolona može biti `NULL`, da li ima `DEFAULT` vrednost (ako nema `DEFAULT` vrednost, u metapodatku će stajati `NULL`) i da li je deo primarnog ključa.
+
+- **SQLite iz te deklaracije izvodi afinitete za tipove kolona** na osnovu deklarisanog tipa kolona.
+- **type affinity / afinitet kolone** predstavlja pravilo koje **SQLite koristi da odredi kako će skladištiti vrednosti u koloni na osnovu njenog deklarisanog tipa**. Za kolone koje imaju `CHAR`, `INT`, `BLOB`, `REAL` ili `NUMERIC` u nazivu deklarisanog tipa, SQLite određuje odgovarajući afinitet. Tako na primer `NVARCHAR(160)` sadrži `CHAR` u nazivu deklarisanog tipa pa `SQLite` određuje **tekstualni afinitet** (`TEXT` affinity). Takođe, treba napomenuti da kolona deklarisana sa npr. `INTEGER CHAR` u nazivu deklarisanog tipa dobija `INTEGER` afinitet, jer `INTEGER` ima prioritet nad `CHAR` u određivanju afiniteta.
+
+- **`typeof()` pokazuje storage class konkretne vrednosti.**
+
+Ove tri stvari su povezane, ali nisu isti podatak.
+
+---
+
+## Pitanje: Da li je odeljak `Rowid i WITHOUT ROWID` u lekciji CREATE TABLE teorijski ispravan?
+
+**Ne u potpunosti. Osnovne ideje su uglavnom tačne, ali nekoliko rečenica i komentara može stvoriti pogrešnu sliku.** Pregled se odnosi na odeljak u [lekciji `CREATE TABLE`, prvi deo](../03_creating_database_tables_updating_data_deleting_records/02_sqlite_create_table_statement_part_1.md). U vreme ovog pregleda lekcija još nije bila izmenjena; naknadno je dopunjena ispravkama teorije i komentara, bez menjanja SQL primera i izlaza iz SQLite terminala.
+
+---
+
+### Delovi koji su tačni
+
+- Obična SQLite **rowid tabela** ima skriveni, jedinstveni `rowid`; on se ne pojavljuje u `SELECT *`, ali se može zatražiti eksplicitno.
+
+- U običnoj rowid tabeli, kolona definisana tačno kao `INTEGER PRIMARY KEY` je alias za `rowid`. Njihove vrednosti su ista vrednost, ne dve nezavisne kolone.
+
+- `WITHOUT ROWID` tabela nema skriveni `rowid` i mora imati primarni ključ. Može biti prikladna za neke tabele sa složenim ili necelobrojnim ključem.
+
+- Tabela bez eksplicitne kolone `INTEGER PRIMARY KEY` i dalje ima skriveni `rowid`, čak i ako ima neki drugi primarni ključ. U običnoj SQLite tabeli takav drugi PK nije alias za `rowid`.
+
+- Primer tabele bez PK-a pravilno pokazuje da korisnička kolona `id INTEGER` i skriveni `rowid` nisu isto: ako `id` izostane pri unosu, ona može ostati `NULL`, dok SQLite i dalje dodeljuje skriveni `rowid`.
+
+---
+
+### Šta treba ispraviti ili precizirati
+
+1. **`SELECT rowid` već traži `rowid`.** U primeru gde `id INTEGER PRIMARY KEY`, `rowid` i `id` su aliasi za istu vrednost. Ako SQLite CLI prikaže zaglavlje `id` za `SELECT rowid`, to je samo ime izlazne kolone; `SELECT rowid AS rowid` preimenuje zaglavlje, ali ne otkriva neku drugu ili „stvarniju“ vrednost. Skriveni `rowid` se _ne prikazuje automatski u `SELECT _`* — zato ga treba navesti kao izraz, npr. `SELECT rowid AS internal_rowid, \* FROM my_table;`.
+
+2. **`rowid` nije fizička adresa ni direktan pokazivač na mesto reda.** SQLite ga koristi kao celobrojni ključ za pronalaženje zapisa u B-tree strukturi, pa je lookup po `rowid` optimizovan. Nije međutim memorijska ili fajl-adresa reda. Formulacije „direktan pristup fizičkoj lokaciji“ i „direktan pokazivač na fizičku lokaciju“ zato nisu tačne.
+
+3. **Ne oslanjaj se na nealiasovani `rowid` kao trajni identifikator aplikacije.** Ako `rowid` nije alias za deklarisani `INTEGER PRIMARY KEY`, njegova vrednost može se promeniti, na primer nakon `VACUUM`. Koristi eksplicitni primarni ključ za identitet koji aplikacija čuva i koristi kroz vreme.
+
+4. **„Primarni ključ je jedini način identifikacije redova“ je preširoko.** Kod `WITHOUT ROWID`, primarni ključ je ključ kojim se tabela organizuje/indeksira i nema dodatnog skrivenog `rowid`. To ne zabranjuje traženje reda preko neke druge kolone ili indeksa, niti znači da SQL upit mora uvek filtrirati po PK-u.
+
+5. **`WITHOUT ROWID` ne nasleđuje automatsko dodeljivanje ID-ja.** U primeru `id INTEGER PRIMARY KEY` koji završava sa `WITHOUT ROWID`, `id` više nije alias za `rowid`; automatsko `rowid` generisanje se ne dešava. Zato primer ispravno navodi ID-jeve eksplicitno u `INSERT`-u. `AUTOINCREMENT` nije podržan za `WITHOUT ROWID` tabele, a kolone njihovog primarnog ključa su obavezne (`NOT NULL`).
+
+6. **Ušteda prostora i ubrzanje nisu zagarantovani.** Zvanična dokumentacija opisuje `WITHOUT ROWID` kao moguću optimizaciju, naročito za necelobrojne ili složene primarne ključeve i redove koji nisu veoma veliki. Za tabelu sa jednim celobrojnim PK-om obična rowid tabela je obično bolji izbor; za konkretan workload prednost treba meriti, ne pretpostaviti.
+
+7. **SQL kodni blokovi sadrže i izlazne tabele.** ASCII prikazi rezultata koji nisu prefiksirani sa `--` nisu SQL naredbe; kopiranje celog bloka u SQLite CLI izazvaće sintaksnu grešku. Rezultate treba premestiti u odvojene blokove `text` ili označiti kao komentare izvan izvršivog SQL primera.
+
+---
+
+### Šta je dovoljno da zapamtiš
+
+Za ovaj kurs nije potrebno učiti detalje fizičkog formata B-tree stranica. Dovoljno je praktično razumeti:
+
+```text
+Obična rowid tabela:
+    ima skriveni celobrojni rowid
+    INTEGER PRIMARY KEY je njegov alias
+    SELECT * ga ne prikazuje; SELECT rowid ga eksplicitno traži
+
+WITHOUT ROWID tabela:
+    nema skriveni rowid
+    mora imati primarni ključ, koji služi kao ključ organizacije tabele
+    nema automatsko generisanje rowid-a niti podršku za AUTOINCREMENT
+```
+
+Važan praktičan zaključak: za standardni generisani ID obično izaberi `INTEGER PRIMARY KEY`; nemoj koristiti skriveni `rowid` kao trajni poslovni identifikator. `WITHOUT ROWID` razmatraj samo kada struktura ključa i merenja pokazuju korist.
+
+---

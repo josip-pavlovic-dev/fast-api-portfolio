@@ -240,7 +240,28 @@ ORDER BY AlbumId
 LIMIT 5;
 ```
 
-`albums.*` bira sve kolone iz tabele `albums`. To nije „sve kolone iz svih tabela baze“. Ovaj zapis je koristan kada upit kasnije koristi više tabela.
+`FROM albums` određuje odakle upit čita redove. `SELECT` zatim određuje koje vrednosti iz tih redova ulaze u rezultat. Zapis `albums.*` znači: „iz izvora `albums` uključi sve njegove kolone“. Zvezdica ne pronalazi tabelu samostalno i ne zamenjuje `FROM`.
+
+U ovom primeru postoji samo jedan izvor redova, pa `SELECT albums.* FROM albums` daje isti izbor kolona kao `SELECT * FROM albums`. Prefiks `albums.` je ovde suvišan za rezultat, ali izričito pokazuje izvor kolona. Nekvalifikovani `*` se odnosi na kolone dostupne kroz izvor ili izvore navedene u `FROM` — ne na sve tabele baze.
+
+Zato `SELECT artists.* LIMIT 10;` ne može da čita tabelu `artists`: upitu nije rečeno da je ta tabela izvor redova. Iako `artists` postoji u bazi, `artists.*` nužno se razrešava u kontekstu izvora navedenih u `FROM`. Bez izvora SQLite ne zna koje redove i kolone treba da vrati i prijavljuje `no such table: artists`. SQLite može izvršiti izraz koji ne zavisi od tabele, na primer `SELECT 1;`, ali `artists.*` traži kolone iz konkretne tabele.
+
+**Praktična korist se vidi kada upit koristi više tabela.** U Chinook bazi i `artists` i `albums` imaju kolonu `ArtistId`. Kvalifikator navodi iz koje tabele se uzima kolona, a `table_name.*` omogućava da uzmeš sve kolone jedne tabele, ali samo odabrane kolone druge:
+
+```sql
+SELECT artists.*, albums.Title
+FROM artists
+JOIN albums
+    ON albums.ArtistId = artists.ArtistId
+ORDER BY artists.ArtistId, albums.AlbumId
+LIMIT 5;
+```
+
+Ovde `artists.*` vraća kolone umetnika, dok `albums.Title` dodaje samo naziv povezanog albuma. U uslovu `ON` kvalifikatori su posebno važni: `artists.ArtistId` i `albums.ArtistId` su dve različite kolone sa istim imenom. Da napišemo samo `ArtistId` u delu upita gde su obe tabele dostupne, SQLite ne bi znao na koju mislimo i prijavio bi dvosmislen naziv kolone.
+
+Spajanje pravi po jedan rezultatni red za svako poklapanje umetnika i albuma. Ako umetnik ima više albuma, njegove kolone će se ponoviti u više redova; `LIMIT 5` ograničava broj redova rezultata spajanja, ne broj umetnika. Ako tabela dobije alias, na primer `artists AS a`, koristi alias kao kvalifikator u tom upitu, npr. `a.*` i `a.ArtistId`.
+
+Ukratko: `FROM` uspostavlja izvor redova; `table_name.*` bira sve kolone iz jednog izvora; `table_name.column_name` precizira konkretnu kolonu. Kod jedne tabele prefiks je najčešće nepotreban, a kod više tabela pomaže da upit bude nedvosmislen i da vrati tačno željene kolone.
 
 ---
 
