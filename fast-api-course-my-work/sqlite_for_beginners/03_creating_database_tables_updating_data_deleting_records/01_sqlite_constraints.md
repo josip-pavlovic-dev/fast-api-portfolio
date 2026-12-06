@@ -364,24 +364,174 @@ Ovo jedinstveno identifikuje **par**, ne svaku kolonu zasebno. `playlist_id` mo�
 
 ### `FOREIGN KEY` — referencijalna veza
 
-Strani ključ (`FOREIGN KEY`, FK) zahteva da vrednost deteta odgovara postojećem ključu roditeljske tabele, kada je provera FK uključena. FK kolona deteta **ne mo i kol ira biti jedinstvena**: više zadataka može pripadati istom korisniku.
+**Strani ključ** (`FOREIGN KEY`, `FK`) je pravilo u **tabeli deteta** koje povezuje njenu kolonu sa ključem u **tabeli roditelja**. Kod jednostavnog FK-a svaka vrednost deteta koja nije `NULL` mora odgovarati postojećoj vrednosti roditeljskog ključa. Tako FK sprečava da zapis deteta upućuje na roditelja koji ne postoji.
 
 ```sql
-user_id INTEGER NOT NULL,
-FOREIGN KEY (user_id) REFERENCES users(id)
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys; -- treba da vrati 1
+
+CREATE TABLE departments (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_id INTEGER NOT NULL,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+
+INSERT INTO departments (name) VALUES ('IT');
+INSERT INTO employees (name, department_id) VALUES ('Ana', 1);
+INSERT INTO employees (name, department_id) VALUES ('Petar', 1);
+
+-- Odbija se, jer departman 999 ne postoji:
+-- INSERT INTO employees (name, department_id) VALUES ('Mina', 999);
+
+SELECT employees.name, departments.name AS department
+FROM employees
+JOIN departments ON departments.id = employees.department_id;
 ```
 
-Roditeljska kolona koju referencira FK mora biti primarni ili odgovarajući jedinstveni ključ. Sam strani ključ ne „identifikuje jedinstveno red u drugoj tabeli“; on čuva referencu ka roditelju.
+U primeru je `departments` roditeljska tabela, a `employees` tabela deteta. `employees.department_id` upućuje na `departments.id`, koji je primarni ključ. Jedan departman može imati više zaposlenih — zato se vrednost `department_id = 1` ponavlja. **FK kolona deteta ne mora biti jedinstvena.** Kada bi se na nju dodalo `UNIQUE`, to bi dodatno ograničilo vezu i sprečilo da više zaposlenih pripada istom departmanu.
 
-SQLite važna posebnost: podrška za FK deklaracije postoji, ali se njihova provera mora uključiti za **svaku konekciju**:
+Kolona na roditeljskoj strani, **odnosno skup roditeljskih kolona na koji FK pokazuje**, mora biti `PRIMARY KEY` ili imati `UNIQUE` ograničenje/indeks. U suprotnom ne bi bilo moguće jednoznačno odrediti roditeljski red. Sam strani ključ ne „identifikuje jedinstveno red u drugoj tabeli“; on proverava i čuva referencu ka roditelju.
+
+U primeru je `department_id NOT NULL`, pa svaki zaposleni mora imati departman. Ako bi kolona dozvoljavala `NULL`, SQLite bi prihvatio `NULL` bez odgovarajućeg reda u `departments` — `NULL` bi značio da veza nije navedena.
 
 ```sql
+-- Primer gde je FK kolona dozvoljena da bude NULL
+CREATE TABLE employees_optional_department (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_id INTEGER,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+
+-- Ubacivanje vrednosti NULL u FK kolonu je dozvoljeno i znači da veza ka roditeljskom redu nije navedena.
+INSERT INTO employees_optional_department (name, department_id) VALUES ('Mina', NULL);
+
+-- Takođe, ponavljanje u kolonama `name` i `department_id` je dozvoljeno, jer FK kolona deteta ne mora biti jedinstvena.
+INSERT INTO employees_optional_department (name, department_id) VALUES ('Mina', NULL);
+INSERT INTO employees_optional_department (name, department_id) VALUES ('Mina', NULL);
+
+-- Iz svega navedenog zaključujemo da je validna naredba:
+INSERT INTO employees_optional_department (id, name, department_id) VALUES (NULL, 'Marko', NULL);
+
+SELECT * FROM employees_optional_department;
+
+╭────┬───────┬───────────────╮
+│ id │ name  │ department_id │
+╞════╪═══════╪═══════════════╡
+│  1 │ Mina  │ NULL          │
+│  2 │ Mina  │ NULL          │
+│  3 │ Mina  │ NULL          │
+│  4 │ Marko │ NULL          │
+╰────┴───────┴───────────────╯
+```
+
+`FK` takođe ne zahteva da svaki roditeljski red ima dete u smislu da mora postojati red u tabeli deteta. Red može postojati samostalno. `FK` samo proverava reference (vrednosti stranog ključa) koje su upisane u tabelu deteta. Pojedinačni redovi u roditeljskoj tabeli mogu postojati bez ikakvih zavisnih redova u tabeli deteta. Primer: možeš imati departman koji nema nijednog zaposlenog, i to neće kršiti FK ograničenje.
+
+```sql
+-- Primer za departmant koji nema nijednog zaposlenog
+
+-- Uključivanje FK ograničenja u SQLite-u se vrši pomoću PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys = ON;
+
+-- Provera da li je FK ograničenje uključeno
+PRAGMA foreign_keys;
+
+-- Kreiranje tabele departmana
+CREATE TABLE departments (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+-- Kreiranje tabele zaposlenih sa FK ka departmanima
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_id INTEGER,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+
+INSERT INTO departments (id, name) VALUES (1, 'IT');
+INSERT INTO departments (id, name) VALUES (2, 'HR');
+
+-- Primer gde departman nema nijednog zaposlenog
+SELECT * FROM departments;
+
+╭────┬──────╮
+│ id │ name │
+╞════╪══════╡
+│  1 │ IT   │
+│  2 │ HR   │
+╰────┴──────╯
+
+-- Primer gde se pokušava dodati zaposleni sa nepostojećim departmanom
+INSERT INTO employees (id, name, department_id) VALUES (1, 'Alice', 3); -- Ovo će pasti ako je FK uključen
+
+-- Da bi ovo prošlo, mora postojati departman sa id = 3
+INSERT INTO departments (id, name) VALUES (3, 'Finance');
+
+-- Sad kada postoji departman sa id = 3, možemo dodati zaposlene koji pripadaju tom departmanu
+INSERT INTO employees (id, name, department_id) VALUES (1, 'Alice', 3); -- Sada će proći
+
+-- Ne moramo navesti id zaposlenog, SQLite će ga automatski dodeliti ako nije naveden
+-- Ovo važi zbog toga što je kolona id definisana kao PRIMARY KEY sa INTEGER tipom i ponaša se kao alijas za `rowid`.
+INSERT INTO employees (name, department_id) VALUES ('Bob', 3);
+
+-- Provera zaposlenih sa njihovim departmanima
+SELECT e.id, e.name, d.name AS department_name
+FROM employees e
+LEFT JOIN departments d ON e.department_id = d.id;
+
+╭────┬───────┬─────────────────╮
+│ id │ name  │ department_name │
+╞════╪═══════╪═════════════════╡
+│  1 │ Alice │ Finance         │
+│  2 │ Bob   │ Finance         │
+╰────┴───────┴─────────────────╯
+
+-- Primer gde se briše departman sa zaposlenim
+DELETE FROM departments WHERE id = 3; -- Ovo će pasti ako je FK uključen sa RESTRICT
+
+-- Ako je ON DELETE CASCADE, zaposleni iz tog departmana biće obrisani automatski
+
+DELETE FROM departments WHERE id = 3; -- Sada će proći ako je CASCADE
+SELECT * FROM employees; -- Provera da li su zaposleni iz departmana 3 obrisani
+
+-- Provera da li je departman 3 obrisan
+SELECT * FROM departments;
+
+-- Provera da li su svi zaposleni iz departmana 3 obrisani
+SELECT * FROM employees;
+
+-- Provera da li su svi zaposleni iz departmana 3 obrisani sa JOIN-om
+SELECT e.id, e.name, d.name AS department_name
+FROM employees e
+LEFT JOIN departments d ON e.department_id = d.id
+WHERE e.department_id = 3;
+
+-- Ako je rezultat prazan, znači da su svi zaposleni iz departmana 3 obrisani
+-- Ako nije prazan, ostali su zaposleni koji još uvek pripadaju tom departmanu, što može ukazivati na problem sa FK ograničenjem ili brisanjem bez CASCADE.
+```
+
+FK ograničenje proverava integritet, ali samo po sebi ne spaja tabele niti vraća podatke iz roditelja. Za prikaz imena departmana uz ime zaposlenog potreban je `JOIN`, kao u završnom upitu iz primera.
+
+SQLite podržava deklarisanje stranih ključeva, ali njihova provera mora biti uključena za **svaku konekciju**, pre početka transakcije:
+
+```sql
+PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys;
 ```
 
-Provera treba biti uključena pre početka transakcije. Druga konekcija — na primer SQLTools, SQLite CLI ili aplikacija — može imati drugo podešavanje. Ne pretpostavljaj da uključivanje u jednom klijentu važi i za ostale.
+Proveri da je rezultat `1`. Druga konekcija — na primer SQLTools, SQLite CLI ili konekcija koju otvara aplikacija — može imati drugo podešavanje. Ne pretpostavljaj da uključivanje u jednom klijentu važi i za ostale.
 
-FK može definisati i ponašanje pri brisanju roditelja, kao što je `ON DELETE RESTRICT` ili `ON DELETE CASCADE`. Izaberi ga prema pravilima aplikacije; `CASCADE` može obrisati zavisne redove, pa ga nemoj dodavati rutinski.
+`FK` može definisati i ponašanje pri brisanju roditelja, kao što je `ON DELETE RESTRICT` (odbija brisanje dok postoje zavisni redovi) ili `ON DELETE CASCADE` (briše i zavisne redove). Izaberi ponašanje prema pravilima aplikacije; `CASCADE` može obrisati više podataka nego što se očekuje, pa ga nemoj dodavati rutinski.
+
+Za dodatno objašnjenje i razliku između FK-a i drugih ograničenja pogledaj [beleške za Dan 13](../pitanja_i_odgovori/dan_13_creating_database_tables_updating_data_deleting_records.md#pitanje-kako-strani-ključ-povezuje-dve-tabele).
 
 ---
 
@@ -390,18 +540,168 @@ FK može definisati i ponašanje pri brisanju roditelja, kao što je `ON DELETE 
 `CHECK` odbija red kada uslov daje nulu (false). Na primer:
 
 ```sql
-priority INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 5)
+-- Primer tabele sa `CHECK` ograničenjem na koloni `priority`
+-- `priority` mora biti između 1 i 5 uključujući i jedinicu i peticu
+
+CREATE TABLE tasks (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    priority INTEGER NOT NULL CHECK (priority BETWEEN 1 AND 5)
+);
+
+-- Pokušaj ubacivanja reda sa nevalidnom vrednošću prioriteta će biti odbijen zbog CHECK ograničenja
+
+INSERT INTO tasks (title, priority) VALUES ('New task', 6); -- Odbijeno zbog CHECK ograničenja (6 nije između 1 i 5)
+INSERT INTO tasks (title, priority) VALUES ('New task', 3); -- Prihvaćeno, jer je prioritet između 1 i 5
+
+SELECT * FROM tasks; -- Prikazuje sve redove u tabeli tasks, uključujući one sa validnim prioritetom
+
+╭────┬───────────┬──────────╮
+│ id │   title   │ priority │
+╞════╪═══════════╪══════════╡
+│  1 │ New task  │        3 │
+╰────┴───────────┴──────────╯
 ```
 
 Može da proverava i više kolona istog reda:
 
 ```sql
-CHECK (end_date >= start_date)
+-- Primer `CHECK` ograničenja koje proverava više kolona istog reda
+
+CREATE TABLE events (
+    id INTEGER PRIMARY KEY,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    CONSTRAINT ck_events_dates CHECK (end_date >= start_date)
+);
+
+-- Pokušaj ubacivanja reda sa nevalidnim datumima će biti odbijen
+INSERT INTO events (start_date, end_date) VALUES ('2025-06-01', '2024-05-31');
+Error near line 60: CHECK constraint failed: ck_events_dates
+
+-- Pokušaj ubacivanja reda sa validnim datumima. Dozvoljeni je ponavljanje datuma u različitim redovima.
+-- `start_date` i `end_date` kolone nemaju UNIQUE ograničenje, pa se isti datumi mogu ponavljati u različitim redovima.
+INSERT INTO events (start_date, end_date) VALUES ('2023-06-01', '2024-06-02');
+INSERT INTO events (start_date, end_date) VALUES ('2023-06-01', '2024-06-02');
+
+SELECT * FROM events;
+
+╭────┬────────────┬────────────╮
+│ id │ start_date │  end_date  │
+╞════╪════════════╪════════════╡
+│  1 │ 2023-06-01 │ 2024-06-02 │
+│  2 │ 2023-06-01 │ 2024-06-02 │
+│  3 │ 2023-06-01 │ 2024-06-02 │
+╰────┴────────────┴────────────╯
 ```
 
-U SQLite-u `CHECK` koji daje `NULL` ne smatra se prekršenim. Zato `CHECK (age >= 18)` sam po sebi dozvoljava `NULL`; ako je starost obavezna, dodaj i `NOT NULL`. SQLite `CHECK` ne može sadržati podupit niti proveravati vrednosti u drugoj tabeli. Takve relacije se modeluju FK ograničenjem ili logikom aplikacije, u zavisnosti od pravila.
+U SQLite-u `CHECK` koji daje `NULL` ne smatra se prekršenim. Zato `CHECK (age >= 18)` sam po sebi dozvoljava `NULL`;
 
-`CHECK` proverava rezultat izraza, ne garantuje deklarisani tip vrednosti. U običnoj, fleksibilno tipizovanoj SQLite tabeli, `CHECK (price >= 0)` može prihvatiti nenumerički tekst: SQLite poredi storage klase, pa tekstualna vrednost može biti veća od broja. Ako pravilo zahteva numeričku cenu, koristi `STRICT` tabelu sa podržanim tipom ili dodaj proveru SQLite klase skladištenja, na primer `CHECK (typeof(price) IN ('integer', 'real') AND price >= 0)`. `typeof()` pristup je SQLite specifičan; proveri primer u playground skripti.
+```sql
+CREATE TABLE people (
+    id INTEGER PRIMARY KEY,
+    age INTEGER,
+    CONSTRAINT ck_people_age CHECK (age >= 18)
+);
+
+-- Pokušaj ubacivanja reda sa NULL vrednošću za age je dozvoljen
+INSERT INTO people (age) VALUES (NULL);
+
+-- Pokušaj ubacivanja reda sa nevalidnom starošću će biti odbijen
+INSERT INTO people (age) VALUES (17);
+Error near line 60: CHECK constraint failed: ck_people_age
+
+-- Pokušaj ubacivanja reda sa validnom starošću
+INSERT INTO people (age) VALUES (18);
+INSERT INTO people (age) VALUES (25);
+
+SELECT * FROM people;
+
+╭────┬──────╮
+│ id │ age  │
+╞════╪══════╡
+│  1 │ NULL │
+│  2 │   18 │
+│  3 │   25 │
+╰────┴──────╯
+```
+
+**Ako je starost obavezna, dodaj i `NOT NULL` kao ograničenje za kolonu `age`.**
+
+SQLite `CHECK` ne može sadržati **podupit (npr. `SELECT ...` ili `EXISTS (...)`) niti proveravati vrednosti u drugoj tabeli (npr. `CHECK (age > (SELECT AVG(age) FROM people))`)**. Takve relacije se modeluju **`FK` ograničenjem ili logikom aplikacije**, u zavisnosti od pravila.
+
+`CHECK` samo **proverava rezultat izraza, ne garantuje deklarisani tip vrednosti.** Ovo znači da u **fleksibilno tipizovanoj SQLite tabeli**, `CHECK` može biti zadovoljen i sa vrednostima koje **nisu striktno očekivanog tipa.**
+
+Na primer, u običnoj, **fleksibilno tipizovanoj SQLite tabeli**, `CHECK (price >= 0)` može prihvatiti **nenumerički tekst**: SQLite poredi svoje **storage klase**, pa tekstualna vrednost može biti veća od broja. Primer:
+
+```sql
+CREATE TABLE products (
+    id INTEGER PRIMARY KEY,
+    price TEXT,
+    CONSTRAINT ck_products_price CHECK (price >= 0)
+);
+
+INSERT INTO products (price) VALUES ('free');
+
+SELECT * FROM products;
+
+╭────┬───────╮
+│ id │ price │
+╞════╪═══════╡
+│  1 │ free  │
+╰────┴───────╯
+
+-- Pokušaj ubacivanja reda sa negativnom cenom će biti odbijen
+INSERT INTO products (price) VALUES (-5);
+Error near line 60: CHECK constraint failed: ck_products_price
+
+-- Pokušaj ubacivanja reda sa numeričkom cenom koja zadovoljava ograničenje
+INSERT INTO products (price) VALUES (10);
+
+SELECT * FROM products;
+
+╭────┬───────╮
+│ id │ price │
+╞════╪═══════╡
+│  1 │ free  │
+│  2 │   10  │
+╰────┴───────╯
+```
+
+Ako pravilo **zahteva numeričku cenu (NUMERIC, REAL ili INTEGER)**, koristi `STRICT` tabelu sa podržanim tipom ili **dodaj proveru SQLite klase skladištenja**, na primer `CHECK (typeof(price) IN ('integer', 'real') AND price >= 0)`. `typeof()` pristup je SQLite specifičan.
+
+```sql
+CREATE TABLE products_strict (
+    id INTEGER PRIMARY KEY,
+    price NUMERIC NOT NULL,
+    CONSTRAINT ck_products_strict_price CHECK (typeof(price) IN ('integer', 'real') AND price >= 0)
+);
+
+-- Pokušaj ubacivanja reda sa negativnom cenom će biti odbijen
+INSERT INTO products_strict (price) VALUES (-5);
+Error near line 60: CHECK constraint failed: ck_products_strict_price
+
+-- Pokušaj ubacivanja reda sa nenumeričkom cenom će sada biti odbijen zbog `CHECK` ograničenja
+INSERT INTO products_strict (price) VALUES ('free');
+Error near line 90: CHECK constraint failed: ck_products_strict_price
+
+-- Pokušaj ubacivanja reda sa validnom numeričkom cenom koja zadovoljava ograničenje
+INSERT INTO products_strict (price) VALUES (15);
+INSERT INTO products_strict (price) VALUES (15);
+INSERT INTO products_strict (price) VALUES (20);
+
+SELECT * FROM products_strict;
+
+╭────┬───────╮
+│ id │ price │
+╞════╪═══════╡
+│  1 │    15 │
+│  2 │    15 │
+│  3 │    20 │
+╰────┴───────╯
+```
+
+**Proveri primer u playground skripti!**
 
 ---
 
@@ -410,35 +710,73 @@ U SQLite-u `CHECK` koji daje `NULL` ne smatra se prekršenim. Zato `CHECK (age >
 `DEFAULT` daje vrednost kada `INSERT` izostavi kolonu:
 
 ```sql
-status TEXT NOT NULL DEFAULT 'open'
+CREATE TABLE zadaci (
+    id INTEGER PRIMARY KEY,
+    naziv_zadatka TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'u toku'
+);
+
+-- Ubacujemo zadatak bez eksplicitnog statusa, koristiće se DEFAULT vrednost 'u toku'
+INSERT INTO zadaci (naziv_zadatka) VALUES ('Pročitaj lekciju');
+
+-- Ubacujemo zadatak sa eksplicitnim statusom
+INSERT INTO zadaci (naziv_zadatka, status) VALUES ('Napiši vežbu', 'u planu');
+
+SELECT * FROM zadaci;
+
+╭────┬──────────────────┬─────────╮
+│ id │  naziv_zadatka   │ status  │
+╞════╪══════════════════╪═════════╡
+│  1 │ Pročitaj lekciju │ u toku  │
+│  2 │ Napiši vežbu     │ u planu │
+╰────┴──────────────────┴─────────╯
 ```
 
-Ovo prihvata:
-
-```sql
-INSERT INTO tasks (user_id, title) VALUES (1, 'Pročitaj lekciju');
-```
-
-`status` dobija `'open'`. Ali `DEFAULT` **nije validaciono ograničenje** i ne znači „vrednost mora biti open“: upit može izričito poslati drugi dozvoljeni status. Ne primenjuje se ni kada eksplicitno pošalješ `NULL` — tada `NOT NULL` odbija red.
+Kolona `status` dobija vrednost `'u toku'`. Ali `DEFAULT` **nije validaciono ograničenje** i ne znači „vrednost mora biti u toku“: Upit može izričito poslati drugi dozvoljeni status. Ne primenjuje se ni kada eksplicitno pošalješ `NULL` — tada `NOT NULL` u kolonama koje imaju ovo ograničenje odbija unos reda.
 
 Za dozvoljene vrednosti statusa koristi `CHECK`, a `DEFAULT` koristi kao pogodnu početnu vrednost:
 
 ```sql
-status TEXT NOT NULL DEFAULT 'open'
-    CHECK (status IN ('open', 'in_progress', 'done'))
+CREATE TABLE zadaci_status (
+status TEXT NOT NULL DEFAULT 'u toku'
+    CHECK (status IN ('u toku', 'u izradi', 'završeno'))
+);
+
+-- Ubacujemo zadatak bez eksplicitnog statusa, koristiće se DEFAULT vrednost 'u toku'
+INSERT INTO zadaci_status DEFAULT VALUES;
+
+-- Ubacujemo zadatak sa eksplicitnim statusom
+INSERT INTO zadaci_status (status) VALUES ('završeno');
+
+SELECT * FROM zadaci_status;
+
+╭──────────╮
+│  status  │
+╞══════════╡
+│ u toku   │
+│ završeno │
+╰──────────╯
+
+-- Pokušaj ubacivanja reda sa nevalidnim statusom će biti odbijen zbog CHECK ograničenja
+INSERT INTO zadaci_status (status) VALUES ('nepoznato');
+Error near line 142: CHECK constraint failed: status IN ('u toku', 'u izradi', 'završeno')
+
+-- Pokušaj ubacivanja reda sa NULL vrednošću će biti odbijen zbog NOT NULL ograničenja
+INSERT INTO zadaci_status (status) VALUES (NULL);
+Error near line 144: NOT NULL constraint failed: zadaci_status.status
 ```
 
 ---
 
 ## Primer SQLite šeme
 
-Primer ispod sadrži sve glavne pojmove. Pokreni ga samo u privremenoj memorijskoj bazi, ne nad Chinook ili TodoApp bazom:
+Primer ispod sadrži **sve glavne pojmove SQLite šeme**. Pokreni ga samo u **privremenoj memorijskoj bazi**, ne nad Chinook ili TodoApp bazom:
 
 ```bash
 sqlite3 :memory:
 ```
 
-U SQLite CLI-ju prvo uključi proveru stranih ključeva, pa napravi tabele:
+U `SQLite CLI`-ju prvo **uključi proveru stranih ključeva**, pa napravi tabele:
 
 ```sql
 PRAGMA foreign_keys = ON;

@@ -300,15 +300,19 @@ SELECT * FROM primer3;
 
 **ZAKLJUČAK:**
 
-- U prethodnim primerima smo videli da `INTEGER PRIMARY KEY` u rowid tabeli automatski dodeljuje ID kada se izostavi ili se prosledi `NULL`. Međutim, običan `INT PRIMARY KEY` bez `AUTOINCREMENT` ili `rowid` mehanizma ne generiše automatski ID, već zahteva eksplicitnu vrednost. To znači da pokušaj ubacivanja `NULL` ili izostavljanje vrednosti za kolonu `id` u tabeli definisanoj kao `INT PRIMARY KEY` rezultuje greškom, jer SQLite ne može sam da generiše ID.
+- U prethodnim primerima smo videli da `INTEGER PRIMARY KEY` u **rowid tabeli automatski dodeljuje ID kada se izostavi ili se prosledi `NULL`.**
 
-- `AUTOINCREMENT` menja pravilo ponovne upotrebe ID-jeva i treba ga koristiti samo kada je to posebno pravilo aplikacije. Ono nam u suštini garantuje da SQLite neće ponovo koristiti prethodno dodeljene ID-jeve, čak i ako su obrisani. `AUTOINCREMENT` se koristi samo u kombinaciji sa `INTEGER PRIMARY KEY` kolonom u **rowid tabeli** i menja ponašanje automatskog dodeljivanja ID-ja tako da SQLite neće ponovo koristiti prethodno dodeljene ID-jeve, čak i ako su obrisani. Bez `AUTOINCREMENT`, SQLite može ponovo koristiti obrisane ID-jeve.
+- Međutim, običan `INT PRIMARY KEY` bez `AUTOINCREMENT` ili `rowid` mehanizma **ne generiše automatski vrednost za ID kolonu, već zahteva eksplicitnu vrednost.** To znači da pokušaj ubacivanja `NULL` ili izostavljanje vrednosti za kolonu `id` u tabeli definisanoj kao `INT PRIMARY KEY` ne izaziva automatsko dodeljivanje ID-ja već se `id` koloni dodeljuje vrednost `NULL`.
+
+- `AUTOINCREMENT` menja pravilo **ponovne upotrebe `ID`-jeva** i treba ga koristiti samo kada je to posebno pravilo aplikacije. `AUTOINCREMENT` nam u suštini **garantuje da SQLite neće ponovo koristiti prethodno dodeljene `ID`-jeve, čak i ako su obrisani.**
+
+- `AUTOINCREMENT` se koristi samo u kombinaciji sa `INTEGER PRIMARY KEY` kolonom u **rowid tabeli** i menja ponašanje automatskog dodeljivanja ID-ja tako da SQLite neće ponovo koristiti prethodno dodeljene ID-jeve, čak i ako su obrisani. Bez `AUTOINCREMENT`, SQLite može ponovo koristiti obrisane ID-jeve.
 
 ---
 
 ### WITHOUT ROWID tabele i automatsko dodeljivanje ID-ja
 
-- `WITHOUT ROWID` tabela nema skriveni `rowid`, pa njena `INTEGER PRIMARY KEY` kolona ne dobija vrednost kolone `id` ovim mehanizmom automatski.
+- `WITHOUT ROWID` tabela nema skriveni `rowid`, pa njena `INTEGER PRIMARY KEY` kolona ne dobija automatski vrednost kolone `id` SQLite-ovim mehanizmom kreiranja konekcije između `INTEGER PRIMARY KEY` kolone i `rowid`-a.
 
 - Ako se umesto `NULL` prosledi konkretan ceo broj, SQLite koristi taj broj, pod uslovom da ne krši primarni ključ.
 
@@ -346,12 +350,14 @@ Error near line 56: NOT NULL constraint failed: bez_rowid.id
 INSERT INTO bez_rowid (id, ime) VALUES (NULL, 'Marko');
 Error near line 58: NOT NULL constraint failed: bez_rowid.id
 
--- Ubacivanje sa postojećim ID-jem će izazvati grešku zbog kršenja automatskog dodeljivanja UNIQUE vrednosti  za primarni ključ. Ovo važi za sve vrste tabela sa `WITHOUT ROWID` i `INTEGER PRIMARY KEY` kolonom, ali i sa `INT PRIMARY KEY` kolonom u rowid tabelama.
+-- Ubacivanje sa postojećim ID-jem će izazvati grešku zbog kršenja automatskog dodeljivanja UNIQUE vrednosti  za primarni ključ.
+
+--Ovo važi za sve vrste tabela sa `WITHOUT ROWID` i `INTEGER PRIMARY KEY` kolonom, ali i sa `INT PRIMARY KEY` kolonom u rowid tabelama.
 
 INSERT INTO bez_rowid (id, ime) VALUES (1, 'Marko');
 Error near line 61: UNIQUE constraint failed: bez_rowid.id
 
--- Ubacivanje sa novim ID-jem koji još ne postoji u tabeli i ponovljenom vrednošću za kolonu `ime` (koja nije jedinstvena) neće izazvati grešku, jer se krši samo jedinstvenost ID-ja, a ne drugih kolona.
+-- Ubacivanje sa novim ID-jem koji još ne postoji u tabeli sa ponovljenom vrednošću za kolonu `ime` (koja nije jedinstvena) neće izazvati grešku, jer se krši samo jedinstvenost ID-ja, a ne drugih kolona.
 
 INSERT INTO bez_rowid (id, ime) VALUES (5, 'Ana');
 INSERT INTO bez_rowid (id, ime) VALUES (6, NULL);
@@ -398,5 +404,53 @@ Ovo takođe objašnjava zašto `PRAGMA table_info` može prikazati `dflt_value` 
 | SQL Server | Kolona sa svojstvom `IDENTITY(seed, increment)`          | Uobičajeno je izostaviti kolonu iz `INSERT`-a; ručno zadavanje vrednosti zahteva posebno uključivanje `IDENTITY_INSERT`.  |
 
 Praktično pravilo: **ne oslanjaj se na eksplicitni `NULL` kao prenosiv način za generisanje ID-ja**. Koristi mehanizam predviđen za izabrani DBMS; kada je kolona auto-generisana, najčešće je izostavi iz `INSERT` liste.
+
+---
+
+## Pitanje: Kako strani ključ povezuje dve tabele?
+
+Strani ključ je ograničenje u **tabeli deteta**. On proverava da li vrednost FK kolone deteta upućuje na postojeći ključ u **tabeli roditelja**. To održava referencijalni integritet: ne možemo, na primer, dodati zaposlenog koji pripada departmanu koji ne postoji.
+
+```sql
+PRAGMA foreign_keys = ON;
+PRAGMA foreign_keys; -- proveri da rezultat bude 1
+
+CREATE TABLE departments (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL
+);
+
+CREATE TABLE employees (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    department_id INTEGER NOT NULL,
+    FOREIGN KEY (department_id) REFERENCES departments(id)
+);
+
+INSERT INTO departments (name) VALUES ('IT');
+INSERT INTO employees (name, department_id) VALUES ('Ana', 1);
+INSERT INTO employees (name, department_id) VALUES ('Petar', 1);
+
+-- Odbija se jer roditelj sa id=999 ne postoji:
+-- INSERT INTO employees (name, department_id) VALUES ('Mina', 999);
+```
+
+### Kako čitati ovaj primer?
+
+- `departments.id` je primarni ključ i roditeljski ključ na koji pokazuje FK.
+- `employees.department_id` je FK kolona u tabeli deteta. Njena vrednost `1` mora odgovarati postojećem `departments.id`.
+- Dva zapisa zaposlenih smeju imati `department_id = 1`. FK kolona deteta **ne mora biti jedinstvena**; tako se modeluje veza „jedan departman — više zaposlenih“.
+- Ciljna roditeljska kolona (ili kombinacija kolona kod složenog ključa) mora biti `PRIMARY KEY` ili `UNIQUE`. Bez jedinstvenosti, ista vrednost bi mogla da identifikuje više roditelja.
+- `department_id NOT NULL` zahteva da svaki zaposleni u ovom primeru bude dodeljen departmanu. Kada FK kolona dozvoljava `NULL`, `NULL` se tretira kao nenavedena veza i ne mora odgovarati roditeljskom redu. FK ne zahteva da svaki departman ima zaposlene — proverava reference koje postoje na strani deteta.
+
+FK ograničenje **ne spaja automatski** tabele. Ono validira vezu; ako želiš da dobiješ podatke iz obe tabele, napiši `JOIN`:
+
+```sql
+SELECT employees.name, departments.name AS department
+FROM employees
+JOIN departments ON departments.id = employees.department_id;
+```
+
+U SQLite-u sama deklaracija FK-a nije dovoljna da bi se provera izvršila: moraš uključiti `PRAGMA foreign_keys = ON` za **svaku konekciju**, pre nego što započne transakcija. Zbog toga treba proveriti podešavanje i u CLI-ju i u aplikaciji. Primer i detaljnija diskusija nalaze se u [teorijskoj lekciji o ograničenjima](../03_creating_database_tables_updating_data_deleting_records/01_sqlite_constraints.md#foreign-key--referencijalna-veza).
 
 ---
