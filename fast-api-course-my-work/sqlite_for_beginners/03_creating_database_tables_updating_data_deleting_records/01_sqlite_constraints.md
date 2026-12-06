@@ -364,7 +364,7 @@ Ovo jedinstveno identifikuje **par**, ne svaku kolonu zasebno. `playlist_id` mo�
 
 ### `FOREIGN KEY` — referencijalna veza
 
-Strani ključ (`FOREIGN KEY`, FK) zahteva da vrednost deteta odgovara postojećem ključu roditeljske tabele, kada je provera FK uključena. FK kolona deteta **ne mora biti jedinstvena**: više zadataka može pripadati istom korisniku.
+Strani ključ (`FOREIGN KEY`, FK) zahteva da vrednost deteta odgovara postojećem ključu roditeljske tabele, kada je provera FK uključena. FK kolona deteta **ne mo i kol ira biti jedinstvena**: više zadataka može pripadati istom korisniku.
 
 ```sql
 user_id INTEGER NOT NULL,
@@ -376,7 +376,6 @@ Roditeljska kolona koju referencira FK mora biti primarni ili odgovarajući jedi
 SQLite važna posebnost: podrška za FK deklaracije postoji, ali se njihova provera mora uključiti za **svaku konekciju**:
 
 ```sql
-PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys;
 ```
 

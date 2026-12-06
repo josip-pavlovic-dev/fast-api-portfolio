@@ -66,17 +66,323 @@ Eksplicitni `NULL` može biti praktičan kada upit iz nekog razloga zadržava ko
 
 ### Kada ovo pravilo važi?
 
-Automatsko dodeljivanje na ovaj način važi za **jednu kolonu deklarisanu tačno kao `INTEGER PRIMARY KEY` u rowid tabeli**. Ne važi samo zato što je kolona „celobrojnog tipa“ ili zato što je deo primarnog ključa:
+**Automatsko dodeljivanje vrednosti za neku kolonu na ovaj način** važi samo u slučaju kada je **samo i isključivo samo** ta kolona deklarisana **tačno** kao `INTEGER PRIMARY KEY` u **`rowid` tabeli**.
 
-- `INT PRIMARY KEY`, `TEXT PRIMARY KEY` i složeni primarni ključevi nisu isti poseban slučaj kao `INTEGER PRIMARY KEY` u rowid tabeli.
+Pod **`rowid` tabelom** se podrazumeva tabela koja je definisana bez naredbe `WITHOUT ROWID`. Ovo znači da je svaka tabela sa **jednim** `INTEGER PRIMARY KEY`-em ujedno i **prava rowid tabela**.
 
-- `WITHOUT ROWID` tabela nema skriveni `rowid`, pa njena `INTEGER PRIMARY KEY` kolona ne dobija ID ovim mehanizmom automatski.
+Ova veza u kojoj jedina `INTEGER PRIMARY KEY` kolona istovremeno postaje i alijas za **skriveni** `rowid` ključ, tj. vrednost kolone `id` postaje jednaka vrednosti `rowid`-a, i upravo ta veza omogućava automatsko generisanje ID-ja.
+
+**NAPOMENA:** Ovo pravilo o automatskom dodeljivanju ID-ja preko `INTEGER PRIMARY KEY` kolone i njena veza sa skrivenim `rowid`-om **NE** važi samo zato što je kolona „celobrojnog tipa/INTEGER“ ili zato što je deo primarnog ključa (`PRIMARY KEY`):
+
+- `INT PRIMARY KEY`, `TEXT PRIMARY KEY` i složeni primarni ključevi **nisu isti** poseban slučaj kao `INTEGER PRIMARY KEY` u **rowid tabeli**. `INT PRIMARY KEY` se ponaša kao `INTEGER PRIMARY KEY` samo u sintaksi, ali ne ostvaruje automatsko generisanje ID-ja preko `rowid`-a.
+
+Primeri gde se ne primenjuje automatsko generisanje ID-ja preko `rowid`-a uključuju:
+
+```sql
+-- Primer 1: `INT PRIMARY KEY` ne koristi `rowid` automatski
+CREATE TABLE primer1 (
+    id INT PRIMARY KEY,
+    ime TEXT
+);
+
+-- Ubacivanje podataka u primer1 tabelu
+INSERT INTO primer1 (id, ime) VALUES (1, 'Marko');
+INSERT INTO primer1 (id, ime) VALUES (2, 'Jelena');
+INSERT INTO primer1 (id, ime) VALUES (3, 'Petar');
+
+-- Ako pokušamo da ubacimo red sa istim ID-jem, dobićemo grešku zbog ponovljenog primarnog ključa
+INSERT INTO primer1 (id, ime) VALUES (3, 'Ana');
+
+-- Rezultat će biti greška:
+Error near line 10: UNIQUE constraint failed: primer1.id
+
+-- Dokaz da uneta vrednost `NULL` kao vrednost kolone `id` ali i izostavljanje vrednosti za kolonu `id` ne generiše automatski ID u primeru sa `INT PRIMARY KEY`
+INSERT INTO primer1 (id, ime) VALUES (NULL, 'Miloš');
+INSERT INTO primer1 (id, ime) VALUES (NULL, NULL);
+
+-- Rezultat neće biti greška. Vrednost `NULL` će biti prihvaćena, ali automatski ID neće biti generisan.
+-- Dakle, u slučaju `INT PRIMARY KEY`, automatsko generisanje ID-ja preko `rowid` ne funkcioniše pa je potrebno ručno dodeljivanje ID-ja, za razliku od `INTEGER PRIMARY KEY` kolone.
+
+SELECT * FROM primer1;
+
+╭──────┬────────╮
+│  id  │  ime   │
+╞══════╪════════╡
+│    1 │ Marko  │
+│    2 │ Jelena │
+│    3 │ Petar  │
+│ NULL │ Miloš  │
+│ NULL │ NULL   │
+╰──────┴────────╯
+
+-- Dokaz da ne uneta vrednost za kolonu `id` takođe ne generiše automatski ID u primeru sa `INT PRIMARY KEY`
+INSERT INTO primer1 (ime) VALUES ('Luka');
+
+-- Rezultat neće biti greška: vrednost `NULL` će biti prihvaćena, ali automatski ID neće biti generisan.
+SELECT * FROM primer1;
+
+╭──────┬────────╮
+│  id  │  ime   │
+╞══════╪════════╡
+│    1 │ Marko  │
+│    2 │ Jelena │
+│    3 │ Petar  │
+│ NULL │ Miloš  │
+│ NULL │ NULL   │
+│ NULL │ Luka   │
+╰──────┴────────╯
+```
+
+Zaključak: `INT PRIMARY KEY` ne generiše automatski ID, već prihvata `NULL` kao validnu vrednost, za razliku od `INTEGER PRIMARY KEY` koji koristi `rowid` za automatsko generisanje ID-ja.
+
+```sql
+-- Primer 2: `TEXT PRIMARY KEY` ne koristi `rowid` automatski
+CREATE TABLE primer2 (
+    id TEXT PRIMARY KEY,
+    ime TEXT
+);
+
+-- Ubacivanje podataka u primer2 tabelu
+INSERT INTO primer2 (id, ime) VALUES ('abc', 'Jovana');
+INSERT INTO primer2 (id, ime) VALUES ('def', 'Ana');
+INSERT INTO primer2 (id, ime) VALUES ('ghi', 'Milan');
+
+-- Za unetu NULL vrednost u kolonu `id` ne dobijamo grešku jer `TEXT PRIMARY KEY` ne koristi `rowid` i prihvata NULL kao validnu vrednost
+INSERT INTO primer2 (id, ime) VALUES (NULL, 'Petar');
+
+SELECT * FROM primer2;
+
+╭──────┬────────╮
+│  id  │  ime   │
+╞══════╪════════╡
+│ abc  │ Jovana │
+│ def  │ Ana    │
+│ ghi  │ Milan  │
+│ NULL │ Petar  │
+╰──────┴────────╯
+
+-- Ubacivanje još jednog reda sa NULL vrednošću u kolonu `id`
+INSERT INTO primer2 (id, ime) VALUES (NULL, 'Luka');
+
+-- Ne dobijamo grešku prilikom ubacivanja NULL vrednosti u kolonu `id` jer `TEXT PRIMARY KEY` ne koristi `rowid` i prihvata NULL kao validnu vrednost. Takođe i ponavljanje NULL vrednosti u koloni `id` je dozvoljeno.
+
+SELECT * FROM primer2;
+
+╭──────┬────────╮
+│  id  │  ime   │
+╞══════╪════════╡
+│ abc  │ Jovana │
+│ def  │ Ana    │
+│ ghi  │ Milan  │
+│ NULL │ Petar  │
+│ NULL │ Luka   │
+╰──────┴────────╯
+
+-- Ubacivanje ponovljene vrednosti za kolonu `id` ('abc' se već pojavljuje u `id` koloni) i ponovljene vrednosti za kolonu `ime` ('Petar' se već pojavljuje u `ime` koloni kao vrednost)
+INSERT INTO primer2 (id, ime) VALUES ('abc', 'Petar');
+
+-- Rezultat će biti greška zbog kršenja jedinstvenog ograničenja primarnog ključa na koloni `id`:
+Error near line 20: UNIQUE constraint failed: primer2.id
+
+-- Ubacivanje reda bez unete vrednosti za kolonu `id` i ponovljene vrednosti u koloni `ime`
+INSERT INTO primer2 (ime) VALUES ('Petar');
+
+-- Rezultat neće biti greška, već će se ubaciti red sa NULL vrednošću u kolonu `id` i ponovljenom vrednošću u koloni `ime`:
+
+SELECT * FROM primer2;
+
+╭──────┬────────╮
+│  id  │  ime   │
+╞══════╪════════╡
+│ abc  │ Jovana │
+│ def  │ Ana    │
+│ ghi  │ Milan  │
+│ NULL │ Petar  │
+│ NULL │ Luka   │
+│ NULL │ Petar  │
+╰──────┴────────╯
+```
+
+**ZAKLJUČAK:**
+
+- Kolona `ime` može imati **ponovljene vrednosti i `NULL` vrednosti** bez problema pošto kolonu `ime` ne sadrži automatski UNIQUE ograničenje. Ovo znači da moramo eksplicitno definisati UNIQUE ograničenje ako želimo da kolona `ime` bude jedinstvena.
+
+- Kolona `id` je drugačija i ona **automatski sadrži UNIQUE ograničenje zbog toga što je primarni ključ.** Ne koristi `rowid` tj. **ne postaje implicitno `rowid` kolona preko alijasa** i ponaša se kao obična kolona sa UNIQUE ograničenjem. **Možemo eksplicitno uneti vrednost `NULL` više puta u kolonu `id`** pošto u SQLite-u važi pravilo da **UNIQUE ograničenje za kolonu ne tretira više NULL vrednosti kao kršenje jedinstvenosti.**
+
+Dakle:
+
+- `TEXT PRIMARY KEY` ne koristi `rowid` i **dozvoljava NULL vrednosti**
+
+- `INT PRIMARY KEY` nije isto što i `INTEGER PRIMARY KEY` i ne koristi `rowid` automatski. `INT PRIMARY KEY` ne generiše automatski ID, već prihvata `NULL` kao validnu vrednost i može imati više `NULL` vrednosti. Takođe, ako ne unesemo vrednost za `INT PRIMARY KEY`, neće se automatski generisati ID, već će se ubaciti `NULL`.
+
+---
+
+### Složeni primarni ključevi i `INTEGER PRIMARY KEY`
+
+Složeni primarni ključevi i `INTEGER PRIMARY KEY` imaju međusobno drugačije ponašanje u pogledu **automatskog generisanja vrednosti i NULL vrednosti**. Takođe se razlikuju i od običnih primarnih ključeva definisanih kao `INT PRIMARY KEY` i `TEXT PRIMARY KEY`.
+
+**Složeni primarni ključ/composite primary key ne može** imati `NULL` vrednosti u bilo kojoj koloni koja učestvuje u složenom primarnom ključu. Na primer `PRIMARY KEY (id1, id2)` -> ni `id1` ni `id2` ne mogu biti `NULL`.
+
+```sql
+-- Primer 3: složeni primarni ključ ne koristi `rowid` automatski
+CREATE TABLE primer3 (
+    id1 INTEGER,
+    id2 INTEGER,
+    ime TEXT,
+    PRIMARY KEY (id1, id2)
+);
+
+-- Ubacivanje podataka u primer3 tabelu
+INSERT INTO primer3 (id1, id2, ime) VALUES (4, 5, 'Nikola');
+INSERT INTO primer3 (id1, id2, ime) VALUES (5, 6, 'Ivana');
+INSERT INTO primer3 (id1, id2, ime) VALUES (6, 7, 'Marko');
+
+-- Ako pokušamo da ubacimo red sa istim (id1, id2), dobićemo grešku zbog primarnog ključa
+INSERT INTO primer3 (id1, id2, ime) VALUES (4, 5, 'Petar');
+Error near line 32: UNIQUE constraint failed: primer3.id1, primer3.id2
+
+--Takođe, ubacivanje samo jednog reda sa istom vrednosti koja već postoji u bilo kojoj od kolona koja učestvuje u složenom primarnom ključu neće izazvati grešku. Greška se javlja samo kada kombinacija svih kolona koje čine složeni primarni ključ nije jedinstvena, kao u primeru iznad gde pokušavamo da ubacimo `(4, 5, 'Petar')`.
+
+INSERT INTO primer3 (id1, id2, ime) VALUES (4, 8, 'Jovana');
+
+SELECT * FROM primer3;
+
+╭─────┬─────┬────────╮
+│ id1 │ id2 │  ime   │
+╞═════╪═════╪════════╡
+│   4 │   5 │ Nikola │
+│   5 │   6 │ Ivana  │
+│   6 │   7 │ Marko  │
+│   4 │   8 │ Jovana │
+╰─────┴─────┴────────╯
+
+-- Ubacivanje redova sa NULL vrednostima u kolone koje učestvuju u složenom primarnom ključu ne izaziva grešku sve dok kombinacija svih kolona koje čine primarni ključ ostaje jedinstvena. Takođe, NULL se može koristiti više puta u istim i različitim kolonama koje učestvuju u složenom primarnom ključu, sve dok kombinacija svih kolona ostaje jedinstvena.
+
+INSERT INTO primer3 (id1, id2, ime) VALUES (NULL, 9, 'Ana');
+INSERT INTO primer3 (id1, id2, ime) VALUES (NULL, 10, 'Milan');
+INSERT INTO primer3 (id1, id2, ime) VALUES (NULL, NULL, NULL);
+INSERT INTO primer3 (id1, id2, ime) VALUES (1, NULL, 'Petar');
+
+SELECT * FROM primer3;
+
+╭──────┬──────┬────────╮
+│ id1  │ id2  │  ime   │
+╞══════╪══════╪════════╡
+│    4 │    5 │ Nikola │
+│    5 │    6 │ Ivana  │
+│    6 │    7 │ Marko  │
+│    4 │    8 │ Jovana │
+│ NULL │    9 │ Ana    │
+│ NULL │   10 │ Milan  │
+│ NULL │ NULL │ NULL   │
+│    1 │ NULL │ Petar  │
+╰──────┴──────┴────────╯
+
+-- Ubacivanje vrednosti u tabelu primer3 bez eksplicitnog ID-ja za kolonu id1 i id2
+INSERT INTO primer3 (ime) VALUES ('Marko');
+
+SELECT * FROM primer3;
+
+╭──────┬──────┬────────╮
+│ id1  │ id2  │  ime   │
+╞══════╪══════╪════════╡
+│    4 │    5 │ Nikola │
+│    5 │    6 │ Ivana  │
+│    6 │    7 │ Marko  │
+│    4 │    8 │ Jovana │
+│ NULL │    9 │ Ana    │
+│ NULL │   10 │ Milan  │
+│ NULL │ NULL │ NULL   │
+│    1 │ NULL │ Petar  │
+│ NULL │ NULL │ Marko  │
+╰──────┴──────┴────────╯
+```
+
+**ZAKLJUČAK:**
+
+- U prethodnim primerima smo videli da `INTEGER PRIMARY KEY` u rowid tabeli automatski dodeljuje ID kada se izostavi ili se prosledi `NULL`. Međutim, običan `INT PRIMARY KEY` bez `AUTOINCREMENT` ili `rowid` mehanizma ne generiše automatski ID, već zahteva eksplicitnu vrednost. To znači da pokušaj ubacivanja `NULL` ili izostavljanje vrednosti za kolonu `id` u tabeli definisanoj kao `INT PRIMARY KEY` rezultuje greškom, jer SQLite ne može sam da generiše ID.
+
+- `AUTOINCREMENT` menja pravilo ponovne upotrebe ID-jeva i treba ga koristiti samo kada je to posebno pravilo aplikacije. Ono nam u suštini garantuje da SQLite neće ponovo koristiti prethodno dodeljene ID-jeve, čak i ako su obrisani. `AUTOINCREMENT` se koristi samo u kombinaciji sa `INTEGER PRIMARY KEY` kolonom u **rowid tabeli** i menja ponašanje automatskog dodeljivanja ID-ja tako da SQLite neće ponovo koristiti prethodno dodeljene ID-jeve, čak i ako su obrisani. Bez `AUTOINCREMENT`, SQLite može ponovo koristiti obrisane ID-jeve.
+
+---
+
+### WITHOUT ROWID tabele i automatsko dodeljivanje ID-ja
+
+- `WITHOUT ROWID` tabela nema skriveni `rowid`, pa njena `INTEGER PRIMARY KEY` kolona ne dobija vrednost kolone `id` ovim mehanizmom automatski.
 
 - Ako se umesto `NULL` prosledi konkretan ceo broj, SQLite koristi taj broj, pod uslovom da ne krši primarni ključ.
 
-Kod ostalih definicija kolona, `NULL` ne znači automatski „izgeneriši ID“: vrednost će biti prihvaćena ili odbijena u skladu sa konkretnom šemom i njenim ograničenjima.
+```sql
+-- Primer WITHOUT ROWID tabele
+CREATE TABLE bez_rowid (
+    id INTEGER PRIMARY KEY,
+    ime TEXT
+) WITHOUT ROWID;
 
-Ovo takođe objašnjava zašto `PRAGMA table_info` može prikazati `dflt_value` kao `NULL`, iako se ID automatski dodeljuje. `dflt_value` govori da li je u šemi definisan izraz `DEFAULT`; automatsko dodeljivanje ovde dolazi iz posebne veze `INTEGER PRIMARY KEY` kolone sa `rowid`-em, a ne iz `DEFAULT` klauzule.
+-- Ubacivanje sa konkretnim ID-jem je dozvoljeno
+INSERT INTO bez_rowid (id, ime) VALUES (1, 'Jovan');
+INSERT INTO bez_rowid (id, ime) VALUES (2, 'Petar');
+INSERT INTO bez_rowid (id, ime) VALUES (3, 'Ana');
+
+-- Ubacivanje s novim ID-jem i NULL vrednošću za ime ne izaziva grešku
+INSERT INTO bez_rowid (id, ime) VALUES (4, NULL);
+
+SELECT * FROM bez_rowid;
+
+╭────┬───────╮
+│ id │  ime  │
+╞════╪═══════╡
+│  1 │ Jovan │
+│  2 │ Petar │
+│  3 │ Ana   │
+│  4 │ NULL  │
+╰────┴───────╯
+
+-- Ubacivanje bez eksplicitnog ID-ja nije dozvoljeno
+INSERT INTO bez_rowid (ime) VALUES ('Marko');
+Error near line 56: NOT NULL constraint failed: bez_rowid.id
+
+-- Ubacivanje sa NULL neće automatski generisati ID i nije dozvoljeno u WITHOUT ROWID tabeli
+INSERT INTO bez_rowid (id, ime) VALUES (NULL, 'Marko');
+Error near line 58: NOT NULL constraint failed: bez_rowid.id
+
+-- Ubacivanje sa postojećim ID-jem će izazvati grešku zbog kršenja automatskog dodeljivanja UNIQUE vrednosti  za primarni ključ. Ovo važi za sve vrste tabela sa `WITHOUT ROWID` i `INTEGER PRIMARY KEY` kolonom, ali i sa `INT PRIMARY KEY` kolonom u rowid tabelama.
+
+INSERT INTO bez_rowid (id, ime) VALUES (1, 'Marko');
+Error near line 61: UNIQUE constraint failed: bez_rowid.id
+
+-- Ubacivanje sa novim ID-jem koji još ne postoji u tabeli i ponovljenom vrednošću za kolonu `ime` (koja nije jedinstvena) neće izazvati grešku, jer se krši samo jedinstvenost ID-ja, a ne drugih kolona.
+
+INSERT INTO bez_rowid (id, ime) VALUES (5, 'Ana');
+INSERT INTO bez_rowid (id, ime) VALUES (6, NULL);
+
+SELECT * FROM bez_rowid;
+
+╭────┬───────╮
+│ id │  ime  │
+╞════╪═══════╡
+│  1 │ Jovan │
+│  2 │ Petar │
+│  3 │ Ana   │
+│  4 │ NULL  │
+│  5 │ Ana   │
+│  6 │ NULL  │
+╰────┴───────╯
+```
+
+**ZAKLJUČAK:**
+
+- `NULL` ne znači automatski **„izgeneriši ID“ kod svih vrsta PRIMARY KEY kolona u tabelama.**
+
+- **Vrednost u `PK` koloni ali i u drugim kolonama** će biti **prihvaćena ili odbijena** u skladu sa konkretnom **šemom tabele i njenim ograničenjima.**
+
+**Pod konkretnom šemom tabele podrazumeva se analiza definicije tabele i njenih ograničenja:**
+
+1. Da li je tabela definisana kao tabela sa **običnim `rowid`-om ili bez `rowid`-a**
+
+2. Da li je `PK` kolona u tabeli deklarisana sa `INTEGER PRIMARY KEY` (što omogućava automatsko generisanje ID-ja, tabela ima posebnu vezu sa `rowid`-om) ili je definisana na neki drugi način koji ne omogućava automatsko generisanje ID-ja (npr. tabela ima običan `PRIMARY KEY` bez `INTEGER` tipa ili je `PK` složena kombinacija više kolona ili je tabela definisana kao `WITHOUT ROWID` tabela).
+
+Ovo takođe objašnjava zašto `PRAGMA table_info` može prikazati `dflt_value` kao `NULL`, iako se ID automatski dodeljuje. `dflt_value` u tabeli nam govori da li je u šemi definisan izraz `DEFAULT`. Ako nije definisan `DEFAULT`, to ne znači da SQLite neće automatski dodeliti ID u rowid tabeli sa `INTEGER PRIMARY KEY` kolonom. Treba imati na umu da automatsko dodeljivanje ovde dolazi iz posebne veze `INTEGER PRIMARY KEY` kolone sa `rowid`-em, a ne iz `DEFAULT` klauzule.
 
 ---
 
