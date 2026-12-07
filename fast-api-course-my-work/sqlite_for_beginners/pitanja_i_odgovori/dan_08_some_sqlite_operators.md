@@ -125,13 +125,30 @@ SELECT
 
 Rezultat je `1, 1, 0, 0`. SQLite prikazuje tačno kao `1`, a netačno kao `0`.
 
-Uslov je ekvivalentan sledećem za uobičajen stabilan izraz:
+Uslov je ekvivalentan sledećem kada izraz daje istu vrednost pri oba poređenja:
 
 ```sql
 vrednost >= 5 AND vrednost <= 10
 ```
 
-U SQLite-u se levi izraz kod `BETWEEN` evaluira jednom. Ako ga napišeš dva puta kao dva odvojena poređenja, izrazi mogu biti evaluirani odvojeno; to je važno samo za posebne ili nedeterminističke izraze, ne za običnu kolonu.
+U SQLite-u se levi izraz kod `BETWEEN` evaluira jednom. Ako ga napišeš dva puta kao odvojena poređenja, može biti evaluiran pri svakom pojavljivanju. **Deterministički** znači da isti ulazi daju isti rezultat; ne znači da SQLite izraz računa samo jednom. Vrednost kolone je ista za te provere unutar istog reda, ali pozivi nedeterminističke funkcije `random()` mogu dati različite vrednosti. Pojedinačno pokretanje može slučajno prikazati `0` za oba oblika, zato ih ponavljamo kroz 1.000 redova:
+
+```sql
+WITH RECURSIVE pokusaji(n) AS (
+    VALUES (1)
+    UNION ALL
+    SELECT n + 1 FROM pokusaji WHERE n < 1000
+)
+SELECT
+    SUM(random() BETWEEN 0 AND -1) AS tacni_between,
+    SUM(random() >= 0 AND random() <= -1) AS tacna_dva_poredjenja,
+    COUNT(*) AS broj_pokusaja
+FROM pokusaji;
+```
+
+`tacni_between` je uvek `0`, dok je `tacna_dva_poredjenja` obično veći od nule, ali se menja pri svakom pokretanju.
+
+Vrednost `random()` koju upišeš u kolonu tokom `INSERT`-a postaje sačuvani podatak; čitanje te kolone kasnije ne poziva ponovo `random()`. Više primera i objašnjenje nalaze se u [lekciji o `BETWEEN`](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md).
 
 ### Vežba 3 — Vrednosti izvan opsega
 
@@ -968,3 +985,143 @@ Ovo je samo predlog, ne obavezan rok:
 4. `LIMIT`, `OFFSET` i ponavljanje ključnih razlika.
 
 Pređi na sledeći deo kada možeš da objasniš rezultat svakog uslova i zašto mu je potreban baš taj operator.
+
+---
+
+## Dodatno pitanje — Kako se `COLLATE NOCASE` primenjuje uz `BETWEEN`?
+
+U izrazu:
+
+```sql
+SELECT 'B' BETWEEN 'a' AND 'z' COLLATE NOCASE;
+```
+
+`COLLATE` je postfix operator i pripada izrazu koji mu neposredno prethodi, ovde `'z'`. SQLite razmatra `BETWEEN` kao dve poredbene provere:
+
+```sql
+vrednost >= donja_granica
+AND vrednost <= gornja_granica
+```
+
+Kolacija se zato određuje za svako tekstualno poređenje. U gornjem upitu:
+
+- donja provera `'B' >= 'a'` koristi podrazumevanu `BINARY` kolaciju i daje `0` (`FALSE`), jer veliko `'B'` dolazi pre malog `'a'`;
+- gornja provera `'B' <= 'z' COLLATE NOCASE` koristi `NOCASE` i daje `1` (`TRUE`);
+- `FALSE AND TRUE` daje `FALSE`, pa ceo `BETWEEN` vraća `0`.
+
+Dakle, `COLLATE NOCASE` na gornjoj granici ne menja automatski kolaciju donje provere. Postavi je na vrednost koja se poredi da bi važila za obe provere:
+
+```sql
+SELECT 'B' COLLATE NOCASE BETWEEN 'a' AND 'z'; -- vraća 1 (TRUE)
+SELECT 'B' COLLATE BINARY BETWEEN 'a' AND 'z'; -- vraća 0 (FALSE)
+```
+
+Kolacija ne menja sačuvani tekst; ona određuje pravila poređenja. Isti princip važi kada porediš tekstualne kolone — kolaciju možeš postaviti na izraz koji se poredi ili eksplicitno na odgovarajuće operande.
+
+---
+
+## Dodatno pitanje — Zašto se `timestamp` boji kao ključna reč u VS Code-u?
+
+U primeru:
+
+```sql
+CREATE TABLE tabela_datum_vreme (
+    id INTEGER PRIMARY KEY,
+    timestamp TEXT
+);
+```
+
+`timestamp` je namerno izabrano kao opisno, generičko ime kolone za vrednost datuma i vremena. Ono nije izabrano zato što bi SQLite zahtevao posebno ime ili zato što bi samo ime kolone definisalo njen tip. U definiciji `timestamp TEXT`, `timestamp` je ime kolone, a `TEXT` je njen deklarisani tip.
+
+SQLite prihvata `timestamp` kao ime kolone bez navodnika u ovom kontekstu. Provera sa `PRAGMA table_info(tabela_datum_vreme)` prikazuje `timestamp` u polju `name`, a `TEXT` u polju `type`. To potvrđuje da ime i tip imaju različite uloge. SQLite nema zasebnu storage klasu za datume i vreme; ovaj primer čuva dosledno formatirane vrednosti kao tekst.
+
+Boja u VS Code-u dolazi od SQL sintaksnog isticanja: editor ili njegova SQL ekstenzija može da prepozna reč `timestamp` kao termin koji se koristi za tip podataka i oboji je tako, čak i kada je u ovom kontekstu ime kolone. Boja nije dokaz da SQLite tu reč tumači kao tip ili da je ne dozvoljava kao identifikator. SQLite CLI prihvata ovu definiciju, a `TEXT` ostaje tip kolone.
+
+U stvarnoj šemi ime treba da opisuje značenje podatka, na primer `created_at`, `occurred_at` ili `event_time`, umesto da bude samo opšti naziv `timestamp`. Takva imena su jasnija i izbegavaju zabunu sa rečju koja u drugim SQL dijalektima može označavati tip podataka.
+
+---
+
+## Dodatno pitanje — Kako razlikovati `AND` unutar `BETWEEN` od dodatnog uslova?
+
+U `x BETWEEN donja_granica AND gornja_granica` prvi `AND` je deo sintakse operatora `BETWEEN`: razdvaja granice. `AND` koji sledi posle gornje granice kombinuje ceo predikat sa drugim uslovom u `WHERE`. To je normalna SQL sintaksa i nije samo po sebi dvosmisleno.
+
+```sql
+SELECT id, timestamp
+FROM tabela_datum_vreme
+WHERE timestamp BETWEEN '2024-06-01 10:00:00' AND '2024-06-01 15:30:00'
+  AND id > 1;
+```
+
+Prvi `AND` je unutar `BETWEEN`; poslednji `AND` zahteva da dodatno važi `id > 1`. Pošto je `BETWEEN` uključiv, obe vremenske granice ulaze u opseg.
+
+Posebno pazi kada kombinuješ `AND` i `OR`: `AND` ima veći prioritet, pa se uslov bez zagrada kao `A AND B OR C` tumači kao `(A AND B) OR C`. Zbog toga `C` može da uključi red koji ne zadovoljava opseg. Ako želiš da se `OR` uslovi primenjuju samo unutar opsega, grupiši ih:
+
+```sql
+WITH sample(id, ts) AS (
+    VALUES
+        (1, '2024-06-01 10:00:00'),
+        (2, '2024-06-01 15:30:00'),
+        (3, '2024-06-02 09:00:00')
+)
+SELECT id, ts
+FROM sample
+WHERE ts >= '2024-06-01 00:00:00'
+  AND ts <  '2024-06-02 00:00:00'
+  AND id = 1 OR id = 3
+ORDER BY id;
+-- Bez zagrada vraća id 1 i 3; OR id = 3 zaobilazi vremenski opseg.
+
+WITH sample(id, ts) AS (
+    VALUES
+        (1, '2024-06-01 10:00:00'),
+        (2, '2024-06-01 15:30:00'),
+        (3, '2024-06-02 09:00:00')
+)
+SELECT id, ts
+FROM sample
+WHERE ts >= '2024-06-01 00:00:00'
+  AND ts <  '2024-06-02 00:00:00'
+  AND (id = 1 OR id = 3)
+ORDER BY id;
+-- Sa zagradama vraća samo id 1.
+```
+
+Za ceo dan i timestampove koristi poluotvoreni opseg `>= početak_dana AND < početak_sledećeg_dana`. Tako ne moraš da pogađaš poslednju moguću sekundu ili preciznost delova sekunde.
+
+---
+
+## Dodatno pitanje — Da li su `AND` unutar `BETWEEN` i dodatni `AND` dvosmisleni?
+
+Nisu. Prvi `AND` u `timestamp BETWEEN donja_granica AND gornja_granica` razdvaja granice operatora `BETWEEN`. `AND` posle gornje granice kombinuje taj predikat sa drugim uslovom u `WHERE`. Oprez je potreban kada se uslovi kombinuju sa `OR`: bez zagrada se `AND` prvo izračunava, pa se upit može proširiti na redove izvan opsega.
+
+```sql
+WITH sample(id, ts) AS (
+    VALUES
+        (1, '2024-06-01 10:00:00'),
+        (2, '2024-06-01 15:30:00'),
+        (3, '2024-06-02 09:00:00')
+)
+SELECT id, ts
+FROM sample
+WHERE ts >= '2024-06-01 00:00:00'
+  AND ts <  '2024-06-02 00:00:00'
+  AND id = 1 OR id = 3
+ORDER BY id;
+-- Tumači se kao (opseg AND id = 1) OR id = 3; vraća id 1 i 3.
+
+WITH sample(id, ts) AS (
+    VALUES
+        (1, '2024-06-01 10:00:00'),
+        (2, '2024-06-01 15:30:00'),
+        (3, '2024-06-02 09:00:00')
+)
+SELECT id, ts
+FROM sample
+WHERE ts >= '2024-06-01 00:00:00'
+  AND ts <  '2024-06-02 00:00:00'
+  AND (id = 1 OR id = 3)
+ORDER BY id;
+-- Zagrade traže da OR uslov važi unutar opsega; vraća samo id 1.
+```
+
+U [README oblasti 04](../04_some_sqlite_operators/README.md) primer `BETWEEN` sa dodatnim uslovom i primer sa zagradama nalaze se uz sažeta pravila za operatore.

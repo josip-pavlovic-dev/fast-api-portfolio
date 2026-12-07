@@ -1,0 +1,88 @@
+<mxfile host="app.diagrams.net" modified="2026-12-07T21:46:00.000Z" agent="Copilot" version="24.7.17" type="device">
+  <diagram id="chinook-postgresql-erd" name="PostgreSQL Chinook ERD">
+    <mxGraphModel dx="2500" dy="1600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="1600" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="PostgreSQL Chinook — ER dijagram" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=24;fontStyle=1;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="50" y="20" width="1000" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="subtitle" value="11 tabela | PostgreSQL nazivi kolona i tipovi | relacije i nullable FK vrednosti prema chinook/schema.sql" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=13;fontColor=#455A64;" vertex="1" parent="1">
+          <mxGeometry x="50" y="65" width="1500" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="artists" value="&lt;b&gt;artists&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] artist_id integer&lt;br&gt;[NULL] name varchar(120)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="50" y="130" width="350" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="albums" value="&lt;b&gt;albums&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] album_id integer&lt;br&gt;[NOT NULL] title varchar(160)&lt;br&gt;[FK, NOT NULL] artist_id integer" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="480" y="120" width="370" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="genres" value="&lt;b&gt;genres&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] genre_id integer&lt;br&gt;[NULL] name varchar(120)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="50" y="385" width="350" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="media_types" value="&lt;b&gt;media_types&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] media_type_id integer&lt;br&gt;[NULL] name varchar(120)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="50" y="650" width="350" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="playlists" value="&lt;b&gt;playlists&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] playlist_id integer&lt;br&gt;[NULL] name varchar(120)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1080" width="350" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="tracks" value="&lt;b&gt;tracks&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] track_id integer&lt;br&gt;[NOT NULL] name varchar(200)&lt;br&gt;[FK, NULL] album_id integer&lt;br&gt;[FK, NOT NULL] media_type_id integer&lt;br&gt;[FK, NULL] genre_id integer&lt;br&gt;[NULL] composer varchar(220)&lt;br&gt;[NOT NULL] milliseconds integer&lt;br&gt;[NULL] bytes integer&lt;br&gt;[NOT NULL] unit_price numeric(10, 2)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="900" y="355" width="450" height="315" as="geometry"/>
+        </mxCell>
+        <mxCell id="playlist_track" value="&lt;b&gt;playlist_track&lt;/b&gt;&lt;br&gt;[PK, FK, NOT NULL] playlist_id integer&lt;br&gt;[PK, FK, NOT NULL] track_id integer&lt;br&gt;PK = (playlist_id, track_id)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="480" y="1080" width="370" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="employees" value="&lt;b&gt;employees&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] employee_id integer&lt;br&gt;[NOT NULL] last_name varchar(20)&lt;br&gt;[NOT NULL] first_name varchar(20)&lt;br&gt;[NULL] title varchar(30)&lt;br&gt;[FK, NULL] reports_to integer&lt;br&gt;[NULL] birth_date timestamp without time zone&lt;br&gt;[NULL] hire_date timestamp without time zone&lt;br&gt;[NULL] address varchar(70)&lt;br&gt;[NULL] city varchar(40)&lt;br&gt;[NULL] state varchar(40)&lt;br&gt;[NULL] country varchar(40)&lt;br&gt;[NULL] postal_code varchar(10)&lt;br&gt;[NULL] phone varchar(24)&lt;br&gt;[NULL] fax varchar(24)&lt;br&gt;[NULL] email varchar(60)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="1470" y="115" width="470" height="390" as="geometry"/>
+        </mxCell>
+        <mxCell id="customers" value="&lt;b&gt;customers&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] customer_id integer&lt;br&gt;[NOT NULL] first_name varchar(40)&lt;br&gt;[NOT NULL] last_name varchar(20)&lt;br&gt;[NULL] company varchar(80)&lt;br&gt;[NULL] address varchar(70)&lt;br&gt;[NULL] city varchar(40)&lt;br&gt;[NULL] state varchar(40)&lt;br&gt;[NULL] country varchar(40)&lt;br&gt;[NULL] postal_code varchar(10)&lt;br&gt;[NULL] phone varchar(24)&lt;br&gt;[NULL] fax varchar(24)&lt;br&gt;[NOT NULL] email varchar(60)&lt;br&gt;[FK, NULL] support_rep_id integer" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="120" width="410" height="340" as="geometry"/>
+        </mxCell>
+        <mxCell id="invoices" value="&lt;b&gt;invoices&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] invoice_id integer&lt;br&gt;[FK, NOT NULL] customer_id integer&lt;br&gt;[NOT NULL] invoice_date timestamp without time zone&lt;br&gt;[NULL] billing_address varchar(70)&lt;br&gt;[NULL] billing_city varchar(40)&lt;br&gt;[NULL] billing_state varchar(40)&lt;br&gt;[NULL] billing_country varchar(40)&lt;br&gt;[NULL] billing_postal_code varchar(10)&lt;br&gt;[NOT NULL] total numeric(10, 2)" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="2030" y="590" width="410" height="255" as="geometry"/>
+        </mxCell>
+        <mxCell id="invoice_items" value="&lt;b&gt;invoice_items&lt;/b&gt;&lt;br&gt;[PK, IDENTITY] invoice_line_id integer&lt;br&gt;[FK, NOT NULL] invoice_id integer&lt;br&gt;[FK, NOT NULL] track_id integer&lt;br&gt;[NOT NULL] unit_price numeric(10, 2)&lt;br&gt;[NOT NULL] quantity integer" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=8;fillColor=#F3F8FC;strokeColor=#4472C4;strokeWidth=1.5;fontSize=12;fontColor=#263238;" vertex="1" parent="1">
+          <mxGeometry x="1500" y="1040" width="420" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="PK = primarni ključ | FK = strani ključ | IDENTITY = PostgreSQL identity kolona | NOT NULL = obavezna vrednost | NULL = dozvoljena vrednost" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#455A64;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1390" width="2200" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="relationship_note" value="Oznaka na vezi čita se kao pravilo za redove deteta i roditelja. Indeksi i ON DELETE pravila nisu prikazani; pogledaj schema.sql." style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];fontSize=12;fontColor=#455A64;" vertex="1" parent="1">
+          <mxGeometry x="50" y="1430" width="2200" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_artists_albums" value="artist 1 : albums 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="artists" target="albums">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_albums_tracks" value="track 0..1 album; album 0..N tracks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.8;entryX=0;entryY=0.15;" edge="1" parent="1" source="albums" target="tracks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_genres_tracks" value="track 0..1 genre; genre 0..N tracks" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" parent="1" source="genres" target="tracks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_media_tracks" value="media type 1 : tracks 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" edge="1" parent="1" source="media_types" target="tracks">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_playlists_join" value="playlist 1 : links 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="playlists" target="playlist_track">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_tracks_join" value="track 1 : links 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.25;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="tracks" target="playlist_track">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_employees_customers" value="customer 0..1 rep; employee 0..N customers" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.35;entryX=0;entryY=0.5;" edge="1" parent="1" source="employees" target="customers">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_employees_self" value="employee 0..1 manager; manager 0..N reports" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.15;entryX=1;entryY=0.7;" edge="1" parent="1" source="employees" target="employees">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_customers_invoices" value="invoice 1 : customer 0..N invoices" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="customers" target="invoices">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_invoices_items" value="invoice 1 : items 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.85;entryX=1;entryY=0.2;" edge="1" parent="1" source="invoices" target="invoice_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_tracks_items" value="track 1 : invoice items 0..N" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4472C4;strokeWidth=1.5;endArrow=none;startArrow=none;fontSize=11;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.95;entryX=0;entryY=0.35;" edge="1" parent="1" source="tracks" target="invoice_items">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

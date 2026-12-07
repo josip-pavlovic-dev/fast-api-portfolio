@@ -126,6 +126,9 @@ Vežbe koje menjaju šemu ili podatke radi u novoj `:memory:` bazi ili namenskoj
 - [`chinook/chinook.db`](./chinook/chinook.db) — primer baze korišćen u lekcijama.
 - [`chinook/ERD.drawio`](./chinook/ERD.drawio) — uređivi dijagram tabela i veza.
 - [`chinook/db_schema.jpg`](./chinook/db_schema.jpg) — izvorna slika šeme.
+- [Chinook: odnosi tabela i redosled kreiranja](./chinook/chinook_schema_relationships_and_table_creation_order.md) — objašnjenje PK/FK, kardinalnosti, zavisnosti između tabela i mogućih promena modela.
+- [Dopunska staza — SQL osnove i prelazak na PostgreSQL](../sql_fundamentals_sqlite_to_postgresql/README.md) — etapna objašnjenja strukture upita i razlika između SQLite-a i PostgreSQL-a.
+- [PostgreSQL for Beginners](../postgresql_for_beginners/README.md) — PostgreSQL 19 Chinook baza, paralelne lekcije iz oblasti 02 i SQLAlchemy 2.0 vežbe.
 - [Brightwater i priloženi kursni materijali](./07_course_updates_intro/SQLite_course_lesson_files/) — referentna baza, vodiči, SQL primeri i projektni zadaci.
 
 - [transcripts](./transcripts/) — transkripti koji služe kao izvor za nastavne beleške.

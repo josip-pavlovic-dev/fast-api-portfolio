@@ -1,0 +1,107 @@
+# SQLAlchemy 2.0 sa PostgreSQL Chinook bazom
+
+Ovaj paket povezuje SQL lekcije iz
+[PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md)
+sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
+[SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
+ali mapira PostgreSQL bazu
+[`chinook_postgresql_practice`](../chinook/README.md). Ne sadrži FastAPI rute,
+Pydantic šeme ni autentifikaciju.
+
+## Struktura
+
+```text
+sqlalchemy_postgresql_chinook/
+├── __init__.py
+├── models.py
+├── db/
+│   ├── __init__.py
+│   ├── base.py
+│   ├── database.py
+│   └── session.py
+├── playground/
+│   └── 02_retriving_data_and_manipulating_data/
+│       ├── 01_select.py
+│       ├── 02_all_columns.py
+│       ├── 03_selected_columns.py
+│       ├── 04_order_by.py
+│       ├── 05_distinct.py
+│       ├── 06_where.py
+│       ├── 07_null_values.py
+│       ├── 08_data_types.py
+│       └── 09_aliases.py
+└── tests/
+    └── test_models.py
+```
+
+- `db/base.py` definiše zajedničku deklarativnu bazu.
+- `models.py` mapira svih 11 tabela, njihove kolone, indekse, ključeve i ORM
+  relacije.
+- `db/database.py` povezuje se sa PostgreSQL 19 preko `psycopg` drajvera i
+  podešava sesije kao read-only transakcije.
+- `db/session.py` pruža generator `get_db()` bez zavisnosti od FastAPI-ja.
+- `playground/02_retriving_data_and_manipulating_data/` sadrži po jedan
+  izvršiv primer za svaku od devet SQL lekcija.
+- `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
+  PostgreSQL šemom i da ORM čita postojeće podatke.
+
+| Lekcija | Primer |
+| --- | --- |
+| `SELECT` | [01_select.py](./playground/02_retriving_data_and_manipulating_data/01_select.py) |
+| Sve kolone | [02_all_columns.py](./playground/02_retriving_data_and_manipulating_data/02_all_columns.py) |
+| Izabrane kolone | [03_selected_columns.py](./playground/02_retriving_data_and_manipulating_data/03_selected_columns.py) |
+| `ORDER BY` | [04_order_by.py](./playground/02_retriving_data_and_manipulating_data/04_order_by.py) |
+| `DISTINCT` | [05_distinct.py](./playground/02_retriving_data_and_manipulating_data/05_distinct.py) |
+| `WHERE` | [06_where.py](./playground/02_retriving_data_and_manipulating_data/06_where.py) |
+| `NULL` | [07_null_values.py](./playground/02_retriving_data_and_manipulating_data/07_null_values.py) |
+| Tipovi | [08_data_types.py](./playground/02_retriving_data_and_manipulating_data/08_data_types.py) |
+| Aliasi | [09_aliases.py](./playground/02_retriving_data_and_manipulating_data/09_aliases.py) |
+
+## Šta se menja u odnosu na SQLite?
+
+SQLAlchemy `select()`, `.where()`, `.order_by()` i `relationship()` pripadaju
+Python API-ju. Engine bira PostgreSQL dijalekt, koji sastavlja PostgreSQL SQL;
+`psycopg` je drajver koji razmenjuje podatke sa serverom. Isti ORM izraz ne
+pretvara sve funkcije, tipove ili pravila sistema u univerzalnu sintaksu.
+
+SQLite modeli zadržavaju originalne kolone kao `AlbumId` i mapiraju ih na
+Python `album_id`. PostgreSQL kopija koristi stvarne kolone `album_id` i
+`artist_id`, pa se mapiranje piše direktno u `snake_case`. Tipovi su takođe
+prilagođeni PostgreSQL-u: npr. `Numeric(10, 2)` predstavlja `numeric(10,2)`,
+a `DateTime(timezone=False)` predstavlja `timestamp without time zone`.
+
+Modeli opisuju postojeću šemu. Sam import modela ne kreira tabele; u ovim
+vežbama ne pozivaj `Base.metadata.create_all()` nad Chinook bazom.
+
+## Pokretanje vežbi
+
+Iz korena repozitorijuma pokreni primer željene lekcije sa `.venv` Python-om.
+`PYTHONPATH` određuje PostgreSQL paket, pa ne dodaj istovremeno SQLite course
+root ako želiš da izbegneš istoimene module iz drugog kursa.
+
+```bash
+PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py
+```
+
+Zameni poslednji deo putanjom odgovarajuće skripte iz stabla iznad. Potrebna
+su već instalirana SQLAlchemy 2.0 i `psycopg` paketi iz repozitorijumskog
+`.venv` okruženja.
+
+Prvi SQLAlchemy primer koristi PostgreSQL izraze; `psql` i Python primeri se
+povezuju sa istom bazom na portu `5433`. Engine traži od servera da otvara
+read-only transakcije, što odgovara ovoj oblasti koja samo čita podatke.
+
+## Pokretanje provera
+
+Iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
+  .venv/bin/python -m pytest \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/tests
+```
+
+Testovi zahtevaju pokrenut PostgreSQL 19 klaster i pripremljenu
+`chinook_postgresql_practice` bazu.

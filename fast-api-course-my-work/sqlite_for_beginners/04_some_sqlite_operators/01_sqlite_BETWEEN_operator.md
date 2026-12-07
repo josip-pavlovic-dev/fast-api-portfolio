@@ -38,9 +38,55 @@ znači isto što i:
 vrednost >= 5 AND vrednost <= 10
 ```
 
-Ovo objašnjenje važi za uobičajen stabilan izraz, kao što je kolona. SQLite kod `BETWEEN` procenjuje izraz sa leve strane jednom; ako ga ručno napišeš dva puta kao odvojena poređenja, izraz može biti procenjen dvaput. To je bitno samo za posebne ili nedeterminističke izraze, ne za običnu kolonu.
+Ova zamena daje isti rezultat kada je izraz deterministički ili kada koristi vrednost kolone istog reda. **Deterministički izraz** vraća isti rezultat za iste ulazne vrednosti; na primer, `ABS(v)` je deterministički za istu vrednost `v`. Determinističnost ne znači da SQLite izraz izračunava samo jednom.
 
-Zato su i `5` i `10` unutar opsega:
+```sql
+-- v je fiksna vrednost tekućeg reda; ABS(v) daje isti rezultat za isti v.
+WITH sample(v) AS (
+    VALUES (-12), (-7), (5), (10)
+)
+SELECT
+    v,
+    ABS(v) BETWEEN 5 AND 10 AS preko_between,
+    (ABS(v) >= 5 AND ABS(v) <= 10) AS preko_dva_poredjenja
+FROM sample
+ORDER BY v;
+-- Dva oblika daju isti rezultat za svaki red.
+```
+
+Važno je razlikovati **vrednost izraza** od **broja njegovih izračunavanja**. SQLite procenjuje levi izraz u `BETWEEN` jednom. Ako ga napišeš dva puta kao odvojena poređenja, SQLite može da ga proceni pri svakom pojavljivanju. Za deterministički izraz to ne menja rezultat; za nedeterministički izraz može.
+
+**Nedeterministički izraz** može dati različitu vrednost pri svakom pozivu. SQLite funkcija `random()` je takav primer:
+
+```sql
+-- Jedan poziv random() mora istovremeno biti >= 0 i <= -1, što je nemoguce.
+SELECT random() BETWEEN 0 AND -1 AS jedan_poziv; -- uvek 0 (FALSE)
+
+-- Ovde su dva odvojena poziva; prvi može biti nenegativan, a drugi negativan.
+SELECT random() >= 0 AND random() <= -1 AS dva_poziva; -- može vratiti 1 (TRUE)
+
+-- Ponavljanje čini razliku vidljivijom; tačan broj zavisi od slučajnih vrednosti.
+WITH RECURSIVE pokusaji(n) AS (
+    VALUES (1)
+    UNION ALL
+    SELECT n + 1 FROM pokusaji WHERE n < 1000
+)
+SELECT
+    SUM(random() BETWEEN 0 AND -1) AS tacni_between,
+    SUM(random() >= 0 AND random() <= -1) AS tacna_dva_poredjenja,
+    COUNT(*) AS broj_pokusaja
+FROM pokusaji;
+```
+
+Prvi zbir je uvek `0`. Drugi obično sadrži neke tačne slučajeve, ali njegov broj menja se pri svakom pokretanju.
+
+Ako pozoveš `random()` tokom `INSERT`-a i upišeš rezultat u tabelu, slučajna vrednost se izračunava tada. Kasniji `SELECT` čita već sačuvanu vrednost kolone; sam po sebi ne poziva ponovo `random()`.
+
+---
+
+## Opseg uključuje granice
+
+Kao što je prethodno objašnjeno, `BETWEEN` uključuje granice. Zato su i `5` i `10` unutar opsega:
 
 ```sql
 SELECT

@@ -2,153 +2,173 @@
 
 ## Osnovna svrha
 
-Ovaj plan je praktičan put od SQLite osnova do radne baze u PostgreSQL-u, a zatim do naprednog SQLAlchemy 2.0 kursa i dva FastAPI projekta.
+Ovaj plan je praktičan put kroz SQL u SQLite-u i PostgreSQL-u, a zatim kroz SQLAlchemy 2.0 i dva FastAPI projekta. Od **7. decembra 2026.** ponavljanje oblasti 02 u SQLite-u ide paralelno sa obradom iste teme u PostgreSQL-u. Isti pristup primenjuje se na svaku sledeću oblast; ne čeka se da se završi ceo SQLite kurs pre početka rada u PostgreSQL-u.
 
-Datum početka je **3. decembar 2026.** Cilj je da se glavni SQLite kurs završi najkasnije u roku od dve nedelje, potom da se izabere odgovarajući Udemy PostgreSQL kurs i da se taj kurs obavi pre daljeg rada na TodoApp i PortfolioItemsAPI.
+Datumi su orijentiri za početak i redosled, a ne rokovi za završetak. Napredak se određuje prema razumevanju i samostalnom rešavanju, ne prema kalendaru.
 
-Plan ne menja proces učenja:
+Za svaku oblast koristi ovaj tok:
 
-1. Prvo se čita teorija iz generisanih materijala;
-2. Zatim se vežba SQL u datom blok notes/`.sql` fajlu;
-3. Zatim se ista logika pravi u SQLAlchemy Core ili ORM-u;
-4. Tek na kraju se otvaraju rešenja i upoređuje pristup;
-5. Tokom vežbe se posebnu pažnju poklanja razlici SQLite/PostgreSQL.
+1. Pročitaj teoriju i razjasni pojmove;
+2. Pokušaj odgovarajući SQL zadatak u SQLite-u;
+3. Obradi isti koncept u PostgreSQL-u, uz njegovu sintaksu, tipove i ponašanje;
+4. Uporedi rezultate i zabeleži prenosivo pravilo i razlike između sistema;
+5. Kada je tema u obimu SQLAlchemy vežbi, uporedi i odgovarajuće Core/ORM primere;
+6. Tek nakon samostalnog pokušaja otvori rešenja i proveri pristup.
+
+Ako tema nema direktan ekvivalent u jednom od sistema, zabeleži to jasno i objasni najbližu odgovarajuću mogućnost umesto da forsiraš lažnu ekvivalenciju.
 
 ---
 
-## Trenutna polazna tačka — 4. decembar 2026
+## Trenutna polazna tačka — 7. decembar 2026
 
-Trenutno ponavljam [oblast 02 — čitanje i manipulisanje podacima](../02_retriving_data_and_manipulating_data/README.md) i tek počinjem da vežbam u [SQLAlchemy Chinook playground-u](../sqlalchemy_chinook/README.md). Ranije beleške o prolasku kroz oblasti ne znače da je sadašnje ponavljanje ili samostalno savladavanje završeno. Pripremljeni primeri za kasnije oblasti nisu dokaz da su te oblasti uvežbane.
+Od danas ponavljam [oblast 02 — čitanje i manipulisanje podacima u SQLite-u](../02_retriving_data_and_manipulating_data/README.md) i istovremeno počinjem [oblast 02 u PostgreSQL-u](../../postgresql_for_beginners/02_retriving_data_and_manipulating_data/README.md). Ovo je početak uparenog načina rada koji ćemo nastaviti u svakoj oblasti. Ranije beleške o prolasku kroz oblasti ne znače da je sadašnje ponavljanje ili samostalno savladavanje završeno.
 
 - Dosad su obrađivani `SELECT`, izbor kolona, `DISTINCT`, `ORDER BY`, `NULL`, kolacije i aliasi, kao i pitanja o SQLite tipovima. Primer povezivanja `tracks` i `albums` poslužio je kao rani uvod; ne znači da je oblast `JOIN` već završena.
 
-- Za SQL vežbe koristi [SQL playground oblasti 02](../playground/sql/02_retriving_data_and_manipulating_data/); za istu nameru u SQLAlchemy-ju koristi [Python vežbe oblasti 02](../sqlalchemy_chinook/playground/02_retriving_data_and_manipulating_data/). Najpre pokušaj samostalno, pa uporedi i izvrši rešenja.
+- Za SQLite SQL koristi [playground oblasti 02](../playground/sql/02_retriving_data_and_manipulating_data/). PostgreSQL lekcije i uputstva za vežbanje nalaze se u [PostgreSQL oblasti 02](../../postgresql_for_beginners/02_retriving_data_and_manipulating_data/README.md) i njenoj [Chinook bazi](../../postgresql_for_beginners/chinook/README.md). PostgreSQL vežbe pokreći nad odgovarajućom PostgreSQL bazom, a ne nad SQLite fajlom.
+
+- Za SQLAlchemy poređenje koristi [SQLite Chinook vežbe](../sqlalchemy_chinook/README.md) i pripremljene [PostgreSQL Chinook vežbe](../../postgresql_for_beginners/sqlalchemy_postgresql_chinook/README.md). Najpre pokušaj samostalno, pa uporedi i izvrši rešenja.
 
 - Dosadašnja objašnjenja i primeri su u [Danu 06](../pitanja_i_odgovori/dan_06_retriving_data_and_manipulating_data_vezbe.md) i [Danu 11](../pitanja_i_odgovori/dan_11_retriving_data_and_manipulating_data.md); pitanja o SQLAlchemy početku i odgovori za ovaj nastavak su u [Danu 12](../pitanja_i_odgovori/dan_12_sqlalchemy_chinook_playground.md).
 
-- Oblast 02 je spremna za nastavak kada samostalno mogu da sastavim i objasnim upite sa izborom kolona, filtriranjem, `DISTINCT`, `IS NULL`, sortiranjem i aliasima, kao i da proverim njihove rezultate i povežem ih sa SQLAlchemy izrazima. `JOIN` nije obavezan deo te završne provere; obrađuje se zasebno u oblasti 05.
+- Oblast 02 je spremna za nastavak kada samostalno mogu da sastavim i objasnim upite sa izborom kolona, filtriranjem, `DISTINCT`, `IS NULL`, sortiranjem i aliasima u oba sistema, kao i da objasnim njihove važne razlike (na primer tipove, velika/mala slova i podrazumevano sortiranje `NULL` vrednosti). `JOIN` nije obavezan deo te provere; obrađuje se zasebno u oblasti 05.
 
-- Nakon oblasti 02 nastavljam sa oblašću 03, proveravam šta još treba uvežbati, a zatim radim oblasti 04–06 na Chinook-u. Tek po završetku starog dela kursa prelazim na oblast 07 i naredne: Brightwater je tada primarna, a Chinook sekundarna baza.
+- Nakon uparene oblasti 02 nastavljam oblastima po redosledu SQLite kursa: prvo 03, zatim 04–06 na Chinook-u, pa dalje. Za svaku oblast obrađujem PostgreSQL par pre nego što smatram temu završenom. Tek nakon starog dela kursa prelazim na oblast 07 i naredne: Brightwater je tada primarna, a Chinook sekundarna baza.
 
 Originalne Chinook i Brightwater baze ostaju referentne i ne menjaju se. Za upite se koriste njihove radne kopije preko read-only konekcija; vežbe koje menjaju podatke ili šemu rade se u zasebnoj `:memory:` ili namenskoj probnoj bazi. Pre upisa treba proveriti koja je baza zaista otvorena; postojeće baze se ne prepisuju bez izričitog dogovora.
 
-Raspored od 3. decembra nadalje je **plan, ne dokaz napretka**. Ako su prethodne oblasti ili vežbe još u toku, pomeri datume i nastavi od stvarnog stanja; razumevanje i samostalna provera imaju prednost nad rokom.
+Raspored od **7. decembra** nadalje je plan, ne dokaz napretka. Ako su lekcije ili vežbe još u toku, nastavi od stvarnog stanja; razumevanje i samostalna provera imaju prednost nad datumom.
 
 ---
 
 ### Koliko duboko učiti
 
-Prema [prioritetima učenja](./sta_je_vazno.md), temeljno usvoji prenosive osnove: SQL upite i CRUD, relacije i ključeve, ograničenja, transakcije, indekse i osnovni plan upita, kao i pristup bazi iz aplikacije. SQLite specifičnosti — na primer afinitet tipova, `PRAGMA`, backup i zaključavanje — razumi dovoljno da znaš kada i kako utiču na praksu, bez potrebe da pamtiš unutrašnju implementaciju. Razlike u PostgreSQL-u proveravaju se u kontekstu konkretne teme; SQLAlchemy ih ne uklanja automatski.
+Prema [prioritetima učenja](./sta_je_vazno.md), temeljno usvoji prenosive osnove: SQL upite i CRUD, relacije i ključeve, ograničenja, transakcije, indekse i osnovni plan upita, kao i pristup bazi iz aplikacije. SQLite specifičnosti — na primer afinitet tipova, `PRAGMA`, backup i zaključavanje — razumi dovoljno da znaš kada i kako utiču na praksu, bez potrebe da pamtiš unutrašnju implementaciju. PostgreSQL razlike uči uz istu temu, a ne kao zasebnu celinu tek po završetku SQLite-a; SQLAlchemy ih ne uklanja automatski.
 
 ---
 
 ## Pravilo dnevnog rada — 4 sata
 
-| Blok              | Trajanje | Obaveza                                                |
-| ----------------- | -------: | ------------------------------------------------------ |
-| Priprema i cilj   |   30 min | Ponavljanje bez beleški, određivanje jedne ciljne teme |
-| Teorija           |   60 min | Čitanje lekcije i odgovori na vlastita pitanja u Q&A   |
-| Praktični rad     |  120 min | Samostalni `.sql` i SQLAlchemy zadaci                  |
-| Provera i beleška |   30 min | Pokrenuti kod, zabeležiti greške i sledeću nejasnoću   |
+| Blok              | Trajanje | Obaveza                                                                      |
+| ----------------- | -------: | ---------------------------------------------------------------------------- |
+| Priprema i cilj   |   30 min | Ponavljanje bez beleški, određivanje jedne ciljne teme                       |
+| Teorija           |   60 min | Čitanje lekcije/lekcija i odgovori na vlastita pitanja u Q&A                 |
+| Praktični rad     |  120 min | Pokušaj u SQLite-u i PostgreSQL-u; SQLAlchemy kada je primer u obimu oblasti |
+| Provera i beleška |   30 min | Pokrenuti kod, uporediti ponašanje i zabeležiti sledeću nejasnoću            |
 
-Ako je dan previše obiman, pomera se ceo blok, ne preskaču se vežbe. Vežbe su ključne za razumevanje.
+Praktično vreme deli se prema težini teme; ne mora svaki dan sadržati isti broj zadataka iz obe baze. Ako je dan previše obiman, pomera se ceo blok, ne preskače se PostgreSQL poređenje niti se prelazi na novu oblast bez provere razumevanja.
 
 Svaki blok treba da završava sledećim zapisom:
 
 - Tačna tema lekcije;
 - Nova stvar koja je sada razumljiva;
 - Greška koja je napravljena;
-- SQL rezultat koji je potvrdio razumevanje;
-- Razlika u odnosu na PostgreSQL;
+- SQL rezultat u oba sistema kada je koncept uporediv;
+- Razlika u odnosu na drugi sistem ili objašnjenje zašto direktan par ne postoji;
 - Sledeći zadatak koji se radi bez rešenja.
 
 ---
 
-## Kriterijum završetka glavnog SQLite dela
+## Kriterijum završetka oblasti u uparenoj stazi
 
-Glavni SQLite deo nije završen samo kada se neki `.md` fajl pročita. Kriterijum je:
+Oblast nije završena samo zato što je pročitana SQLite lekcija ili izvršen jedan upit. Za svaku oblast važi:
 
-- Sve lekcije planirane za dan su pročitane i razjašnjene sve nejasnoće
-- Odgovarajuća SQL skripta je pokrenuta i rezultati su provereni
-- Memorijske baze se koriste za `DDL` i `DML` promene u toku vežbi
+- Pročitane su SQLite lekcija i odgovarajuća PostgreSQL lekcija; ako nema direktne parne teme, razlika i najbliži ekvivalent su objašnjeni.
+- Odgovarajući SQL je prvo pokušan samostalno, pa izvršen u radnim bazama oba sistema kada je tema uporediva.
+- Rezultati i razlike u tipovima, identifikatorima, kolacijama, `NULL` ponašanju ili funkcijama su provereni i zabeleženi.
+- Kada je SQLAlchemy u obimu oblasti, primeri su upoređeni nakon samostalnog SQL pokušaja; ORM ne zamenjuje razumevanje upita.
+- `DDL` (Data Definition Language) vežbe definišu šemu, a `DML` (Data Manipulation Language) vežbe manipulišu podacima; obe rade se samo u namenskom sandbox-u ili radnoj bazi.
+- `Brightwater` i izvorne `Chinook` baze ostaju netaknute; postojeće `.db` radne kopije ne menjaju se. Menjanje šeme i podataka radi se u `:memory:` bazi, testnoj kopiji ili namenskoj probnoj bazi.
 
-- `DDL`(Skraćeno za Data Definition Language) se koristi za definisanje šeme baze u toku vežbi (npr. kreiranje tabela, indeksa i ograničenja), dok se `DML` (Data Manipulation Language) koristi za manipulaciju podacima (npr. umetanje, ažuriranje i brisanje redova)
-
-- `Brightwater` i `Chinook` baze su `read-only` kopije i ne menjaju se u toku vežbi
-- Korisnik može objasniti `WHERE`, `join`, `agregaciju`, `tip`, `ključ`, `transakciju` i `migraciju` svojim rečima i dati primere iz prakse
-
-- `PostgreSQL` razlike su zabeležene u svakoj relevantnoj lekciji i upoređene sa `SQLite` ponašanjem kada je to potrebno
-
-Postojeće `.db` radne kopije ostaju read-only. Menjanje šeme i podataka radi se u `:memory:` bazi, testnoj kopiji ili dedikovanoj probnoj bazi.
+Korisnik može svojim rečima objasniti prenosivu ideju, napisati osnovni primer u oba sistema i navesti gde se sistemi razlikuju. PostgreSQL poređenje radi se uz svaku relevantnu oblast, a ne tek na kraju SQLite kursa.
 
 ---
 
 ## Gate 1 — proveri staru oblast pre nastavka
 
-Pre nego što nastaviš oblast 10 kao glavni deo, proveri da li su stare oblasti 04–06 završene:
+Pre nego što nastaviš na oblast 10 kao glavni deo, proveri da li su stare oblasti 04–06 završene u SQLite-u i da li je ista tema proverena u PostgreSQL-u:
 
-- [ ] 04 — SQLite operatori i `LIMIT`;
-- [ ] 05 — `JOIN` i kardinalnost;
-- [ ] 06 — agregatne funkcije, `GROUP BY`, `HAVING`.
+- [ ] 04 — SQLite operatori i `LIMIT`, uz PostgreSQL poređenje;
+- [ ] 05 — `JOIN` i kardinalnost u oba sistema;
+- [ ] 06 — agregatne funkcije, `GROUP BY`, `HAVING` i odgovarajuće PostgreSQL ponašanje.
 
-Ako nisu završene, koristi sledeća tri dana kao okvir za proveru, a po potrebi produži rad bez preskakanja vežbi:
+Ako nisu završene, koristi sledeća tri radna bloka kao okvir za proveru, a po potrebi produži rad bez preskakanja vežbi:
 
-| Dan       | Cilj                                        |
-| --------- | ------------------------------------------- |
-| Prvi dan  | proveri 04 i 05, uradi sve rubne slučajeve  |
-| Drugi dan | proveri 06 i pripremi 5 agregatnih zadataka |
-| Treći dan | reši mešovit mini-test bez gledanja rešenja |
+| Radni blok | Cilj                                                                 |
+| ---------- | ------------------------------------------------------------------- |
+| Prvi       | proveri 04 i 05 u SQLite-u, pa uporedi odgovarajuće upite u PostgreSQL-u |
+| Drugi      | proveri 06 u oba sistema i pripremi 5 agregatnih zadataka            |
+| Treći      | reši mešovit mini-test bez gledanja rešenja i objasni razlike        |
 
-Rezultat Gate-a mora da bude rečima: „znam koje upite iz oblasti 04–06 bezbedno mogu ponovo da izvedem i gde se razlikuju SQLite i PostgreSQL.“
+Rezultat Gate-a mora da bude rečima: „znam koje upite iz oblasti 04–06 mogu ponovo da izvedem u SQLite-u i PostgreSQL-u i gde se njihovo ponašanje razlikuje.“
 
 Ovo je važno jer glavni ažurirani kurs ponavlja isti red: Brightwater primarno, Chinook sekundarno.
 
 ---
 
-## Nedelja 1 — 3. do 9. decembar 2026
+## Plan rada od 7. decembra 2026. — faze, ne rokovi
+
+Datumi označavaju početak plana. Svaku fazu završavamo prema kriterijumima razumevanja; ne pokušavamo da uguramo sve oblasti u unapred zadat broj dana.
+
+### Faza 1 — oblast 02: SQLite ponavljanje i PostgreSQL uvođenje
+
+Počni 7. decembra sa istom temom u oba sistema:
+
+- Prođi po redosledu [SQLite lekcije oblasti 02](../02_retriving_data_and_manipulating_data/README.md) i pripadajuće beleške iz [Dana 06](../pitanja_i_odgovori/dan_06_retriving_data_and_manipulating_data_vezbe.md) i [Dana 11](../pitanja_i_odgovori/dan_11_retriving_data_and_manipulating_data.md).
+- Za svaku lekciju uradi odgovarajuću temu u [PostgreSQL oblasti 02](../../postgresql_for_beginners/02_retriving_data_and_manipulating_data/README.md), pokreni SQL u PostgreSQL-u i zabeleži samo stvarne razlike.
+- Kada je korisno, uporedi SQL sa pripadajućim SQLAlchemy 2.0 primerom iz oba [SQLite](../sqlalchemy_chinook/README.md) i [PostgreSQL Chinook playground-a](../../postgresql_for_beginners/sqlalchemy_postgresql_chinook/README.md).
+- Zaštiti referentne baze; u PostgreSQL-u koristi namensku `chinook_postgresql_practice` bazu i eksplicitni port `5433`.
+
+Ova faza se završava kada mogu samostalno da napišem upite iz oblasti 02 u oba sistema, proverim rezultate i objasnim prenosive SQL koncepte naspram PostgreSQL/SQLite specifičnosti. `JOIN` ostaje za oblast 05.
+
+### Faza 2 — oblast 03, zatim oblasti 04–06
+
+Nastavi po redosledu učenja: oblast 03, zatim stare oblasti 04–06 na Chinook-u. Za svaku temu ponovi isti upareni tok. Ako PostgreSQL par još nema pripremljenu lekciju ili vežbu, pripremićemo je kada oblast dođe na red, umesto da preskočimo PostgreSQL poređenje.
+
+Gate 1 iznad proverava da li su oblasti 04–06 dovoljno uvežbane u oba sistema pre prelaska na oblast 10. Posebno obrati pažnju na razlike kod operatora, `LIMIT`, `JOIN` kardinalnosti, agregacija, `GROUP BY` i `HAVING`.
+
+### Faza 3 — nastavak kursa, oblasti 07–09
+
+Posle starog dela kursa 04–06 nastavi preostale oblasti redom, bez preskakanja između 06 i 10. Od oblasti 07 nadalje `Brightwater` je primarna baza, a `Chinook` sekundarna. Za svaku oblast uporedi SQLite materijal sa PostgreSQL ekvivalentom; ako je ponašanje specifično za SQLite, prouči ga praktično i zabeleži PostgreSQL alternativu ili razliku.
+
+### Faze 4–7 — oblasti 10–13
+
+Oblasti ispod dolaze nakon prethodnih oblasti po redosledu kursa. I u njima nastavi isti upareni pristup: prvo razumi konkretnu SQLite temu, zatim proveri kako se ista namera ostvaruje ili razlikuje u PostgreSQL-u. Za SQLite-specifične alate i mogućnosti objasni PostgreSQL alternativu, ako postoji, bez pretvaranja da su identični.
+
+#### Faza 4 — oblast 10: kreiranje i menjanje podataka
+
+Kada se do nje stigne, obradi lekcije oblasti 10 i zatim uporedi odgovarajuće koncepte sa PostgreSQL-om:
+
+| Lekcija | Tema i ishod |
+| ------- | ------------ |
+| [10/01](../10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_STRICT_tables.md) | Razlikovanje SQLite storage class, afiniteta, tipa, ograničenja i `STRICT` režima; poređenje sa PostgreSQL tipovima |
+| [10/02](../10_building_and_changing_data_UPDATED/02_CREATE_TABLE_keys_constraints_and_FK.md) | Kreiranje tabela sa primarnim/stranim ključevima i ograničenjima u oba sistema |
+| [10/03](../10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.md) | `INSERT`, `UPDATE`, `DELETE`, `RETURNING` i transakcioni pokušaj |
+| [10/04](../10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md) | `UPSERT`, konflikt i ponašanje jedinstvenosti |
+| [10/05](../10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.md) | `ALTER TABLE`, `DROP TABLE` i generated columns |
+| [10/06](../10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.md) i [10/07](../10_building_and_changing_data_UPDATED/07_views_and_triggers.md) | Transakcije, pregledi i trigeri kao granice SQL posla |
+
+Pri radu treba razumeti:
+
+- Šta su SQLite storage class i afinitet i kako se ponašaju u praksi;
+- Šta je `STRICT` i kako se razlikuje od PostgreSQL tipova i ograničenja;
+- Zašto `REAL` nije tačan novac i kako se pravilno čuvaju decimalni iznosi;
+- Zašto se `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `UNIQUE` i `CHECK` ne mešaju;
+- Kako se `RETURNING`, `UPSERT` i transakcije razlikuju između sistema i kako izgledaju u SQLAlchemy Core-u.
 
 ---
 
-### Cilj prve nedelje
+### Obavezni zadatak oblasti 10
 
-Cilj prve nedelje je da se korisnik upozna sa naprednim konceptima SQLite-a, razume razlike u ponašanju u odnosu na PostgreSQL i pripremi podatke za eventualnu migraciju između ovih sistema. Fokus je na praktičnom razumevanju tipova podataka, ograničenja, transakcija i generisanih kolona, kao i na sposobnosti da se kreiraju i manipulišu tabelama u skladu sa najboljim praksama.
-
-Korisnik treba da bude sposoban da praktično primeni ove koncepte kroz kreiranje i manipulaciju tabelama, kao i da razume kako se specifičnosti SQLite-a odražavaju na migraciju podataka u PostgreSQL.
-
-Završiti oblast 10 i razumeti kako se jedan model podataka priprema za migraciju iz SQLite-a u PostgreSQL, uključujući identifikaciju potencijalnih problema i prilagođavanje šeme i podataka kako bi se osigurala konzistentnost i integritet u ciljanom sistemu.
-
-| Datumi        | Oblast i lekcije                                                                                                                                                                             | Krajnji ishod                                                            |
-| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 3–4. decembar | [Oblast 10 — lekcija 01](../10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_STRICT_tables.md)                                                                          | Razlikovanje storage class, afiniteta, tipa, ograničenja i STRICT režima |
-| 5. decembar   | [Oblast 10/02](../10_building_and_changing_data_UPDATED/02_CREATE_TABLE_keys_constraints_and_FK.md)                                                                                          | Kreiranje tabele sa primarnim/stranim ključevima i ograničenjima         |
-| 6. decembar   | [Oblast 10/03](../10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.md)                                                                                       | `INSERT`, `UPDATE`, `DELETE`, `RETURNING` i transakcioni pokušaj         |
-| 7. decembar   | [Oblast 10/04](../10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md)                                                                                           | `UPSERT`, konflikt i ponašanje jedinstvenosti                            |
-| 8. decembar   | [Oblast 10/05](../10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.md)                                                                                  | `ALTER TABLE`, `DROP TABLE` i generated columns                          |
-| 9. decembar   | [Oblast 10/06](../10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.md) i [10/07](../10_building_and_changing_data_UPDATED/07_views_and_triggers.md) | Transakcije i pregledi/trigeri kao granice SQL posla                     |
-
-Pre kraja prve nedelje potrebno je da umeš da objasniš:
-
-- Šta je SQLite storage class i kako se koristi
-- Šta je tip afinitet i kako se primenjuje
-- Šta je `STRICT` i kada ga koristiš u kreiranju tabela
-- Zašto `REAL` nije tačan novac i kako se pravilno čuvaju decimalni iznosi
-- Zašto se `PRIMARY KEY`, `FOREIGN KEY`, `NOT NULL`, `UNIQUE` i `CHECK` ne mešaju i kako se pravilno koriste
-- Kako `RETURNING` i `UPSERT` izgledaju u SQLAlchemy Core-u i kako se koriste u praksi
-- Koje je veći deo ove lekcije SQLite-specifičan, a šta se prenosi na PostgreSQL i druge SQL baze i kako se prilagođava za različite sisteme
-
----
-
-### Obavezni zadatak prve nedelje
-
-Napravi namenski **gift-card projekt u memorijskoj bazi**:
+Napravi namenski **gift-card projekat u izolovanom okruženju**:
 
 ```text
-# Tabela gift_cards u memorijskoj bazi
+# Tabela gift_cards u izolovanom okruženju
 gift_cards
 - identifikator kartice (PRIMARY KEY)
 - identifikator kupca (FOREIGN KEY)
 - jedinstven kod kartice (UNIQUE)
-- saldo u cente ili jasno definisan decimalni iznos (CHECK)
+- saldo u centima ili jasno definisan decimalni iznos (CHECK)
 - datum izdavanja
 - status (CHECK)
 - datum isteka
@@ -160,24 +180,20 @@ Zadatak mora biti rešen u tri sloja:
 2. SQL DDL sa ograničenjima (definisanje tabela i kolona sa pravilnim tipovima i ograničenjima)
 3. `INSERT`/`UPDATE`/`SELECT` i transakcija (manipulacija podacima uz poštovanje ograničenja i integriteta).
 
-Ne pokreći ga nad `Brightwater` radnom kopijom. Razlog je što se radi o namenskom projektu koji može menjati strukturu i podatke baze, pa je važno koristiti izolovanu memorijsku bazu za vežbu.
+Ne pokreći ga nad `Brightwater` radnom kopijom. SQLite verziju radi u `:memory:` bazi, a PostgreSQL verziju u zasebnoj probnoj šemi/bazi; projekat može menjati strukturu i podatke.
 
 ---
 
-## Nedelja 2 — 10. do 16. decembar 2026
+#### Faza 5 — oblast 11: moderni SQLite i PostgreSQL poređenje
 
----
-
-### 10. do 12. decembar
-
-Pripremiti oblast 11:
+Obradi oblast 11 kada dođe na red:
 
 - [11/01](../11_modern_SQLite_UPDATED/01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.md) i [11/02](../11_modern_SQLite_UPDATED/02_window_functions_2_running_totals_moving_averages.md) — **window funkcije**
 - [11/03](../11_modern_SQLite_UPDATED/03_JSON_in_SQLite.md) — **JSON i JSON5/JSONB razlika**
 - [11/04](../11_modern_SQLite_UPDATED/04_full_text_search_with_FTS5.md) — **FTS5 i njegov SQLite-specifičan model**;
 - [11/05](../11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md) — **indeksi i `EXPLAIN QUERY PLAN`**.
 
-Završetak oblasti 11 znači da možeš da:
+Oblast 11 je završena kada mogu da:
 
 - Rangiraš redove bez `agregacije` (grupisanja podataka po kolonama uz pomoć funkcija prozora)
 - Praviš kumulativne iznose i prozore i razumeš kada je prikladno koristiti ove funkcionalnosti u SQL upitima.
@@ -190,9 +206,9 @@ Završetak oblasti 11 znači da možeš da:
 
 ---
 
-### 13. do 15. decembar
+#### Faza 6 — oblast 12: administracija i rad sa bazama
 
-Pripremiti oblast 12:
+Obradi oblast 12 kada dođe na red:
 
 - [12/01](../12_DB_administration_looking_after_a_DB_UPDATED/01_import_and_export_CSV_and_JSON_files.md) — **uvoz i izvoz CSV i JSON fajlova**, staging tabele i read-only/memory pravila.
 - [12/02](../12_DB_administration_looking_after_a_DB_UPDATED/02_automate_a_report_run_saved_sql_scripts.md) — **automatski report i `.read`/čuvane skripte**, `.bail on`, dinamični period i zakazivanje.
@@ -217,9 +233,9 @@ Ne znači da moraš zapamtiti sve `PRAGMA` komande. Moraš razumeti:
 
 ---
 
-### 16. decembar
+#### Faza 7 — oblast 13: capstone i završni pregled
 
-Završi oblast 13:
+Obradi oblast 13 kada dođe na red:
 
 - [13/01](../13_capstone_and_wrap_up_UPDATED/01_capstone_part_1_brightwaters_loyalty_programme.md) — **Brightwater loyalty capstone**, rank, current tier check, proposed 12-month tiers, reusable view i SQLAlchemy rešenje;
 - [13/02](../13_capstone_and_wrap_up_UPDATED/02_capstone_part_2_hand_over_a_healthy_database.md) — **healthy database handover**, backup, health check, index, migration i restore;
@@ -229,30 +245,28 @@ Ne nastavljaj dok ne možeš da objasniš rezultat bez čitanja rešenja.
 
 ---
 
-## Datum prelaska na sledeći kurs
+## Kada preći na sledeću fazu
 
-Planirani završetak osnovnog ažuriranog SQLite dela je **16. ili 17. decembar 2026.**
-
-Ako oblast 10–13 ne završi do 17. decembra, ne bira se novi kurs. Najpre se završava SQLite, jer PostgreSQL i napredni SQLAlchemy grade logiku koja se mora primeniti na stvarnoj bazi.
+Rad u PostgreSQL-u već počinje paralelno sa ponavljanjem SQLite-a. Ne postoji fiksni datum do kog moraju biti završene oblasti 10–13 niti uslov da se čitav SQLite kurs završi pre PostgreSQL vežbi. Sledeće formalne kurseve biramo kada osnovne teme budu dovoljno proverene u oba sistema i kada bude jasno koje znanje još nedostaje.
 
 Završetak se meri projektom, ne brojem obrađenih lekcija:
 
-- Napraviš `poklon-kartice` i normalizovan `report` tabelu
-- Uradiš `SELECT/INSERT/UPDATE/DELETE` upite
-- Rešavaš `transakciju` i `konflikt`
-- Koristiš `view`, `CTE` ili `prozor` gde je prikladno za analizu podataka
-- Proveravaš `čistoću` i `integritet`
-- Modeliraš isto u `SQLAlchemy 2.0`
+- Napraviš `poklon-kartice` i normalizovanu `report` tabelu u izolovanim vežbama;
+- Uradiš `SELECT/INSERT/UPDATE/DELETE` upite u oba sistema;
+- Rešavaš `transakciju` i `konflikt`;
+- Koristiš `view`, `CTE` ili prozor kada je prikladno za analizu podataka;
+- Proveravaš čistoću podataka i integritet;
+- Modeliraš isto u `SQLAlchemy 2.0` i objasniš razlike između SQLite i PostgreSQL dijalekata.
 
 ---
 
-## Redosled kurseva posle SQLite-a
+## Sledeće faze posle paralelnih SQL osnova
 
-### 1. PostgreSQL kurs
+### 1. Dodatni sistematičan PostgreSQL kurs
 
-Posle SQLite-a naredni kurs je **PostgreSQL**, jer cilj nije samo novi SQL editor, već rad sa mrežnom relacionom bazom i drugim drajverom.
+PostgreSQL učenje počinje već uz ponavljanje SQLite oblasti 02. Za sada koristimo postojeću [praktičnu PostgreSQL stazu](../../postgresql_for_beginners/README.md) i dopunsku [stazu SQL osnova od SQLite-a do PostgreSQL-a](../../sql_fundamentals_sqlite_to_postgresql/README.md). Cilj je da ista tema bude proverena u oba sistema, a ne da se PostgreSQL odloži dok se ne završi ceo SQLite kurs.
 
-Postojeći repozitorijum nema PostgreSQL kursni materijal. Izbor kursa se radi zajedno kada SQLite cilj dodigmo, ne danas nasumično.
+Poseban, celovit Udemy PostgreSQL kurs je moguća kasnija dopuna, ne preduslov za sadašnje vežbe. Izbor ćemo napraviti zajedno kada uparene osnove budu dovoljno obrađene i kada budemo znali koje teme nedostaju.
 
 Kurs treba da obuhvata:
 
@@ -282,7 +296,7 @@ Ne biraj kurs koji samo prikazuje SQLAlchemy 1.x `.query()`. Prioritet je SQLAlc
 
 ### 2. Napredni SQLAlchemy 2.0 kurs
 
-Posle osnova PostgreSQL-a nastavlja se rad na naprednom SQLAlchemy 2.0.
+Kada prenosive SQL teme budu proverene u oba sistema i PostgreSQL osnove budu dovoljno čvrste, nastavlja se rad na naprednom SQLAlchemy 2.0.
 
 1. Priprema: Python klase i instance;
 2. Priprema: osnovni SQL;
@@ -344,17 +358,18 @@ Samo zamena sintakse nije završetak TodoApp refaktorizacije. Cilj je da svaka r
 
 ## Kako se radi SQLAlchemy u svakoj oblasti
 
-Svaka oblast rada sa SQLAlchemy-jem mora imati jasno definisan tok od SQL pitanja do implementacije u FastAPI-ju i testovima.
+Kada je SQLAlchemy u obimu oblasti, vežba prati oba dijalekta. SQLAlchemy olakšava izražavanje upita kroz Python, ali ne uklanja razlike u tipovima, funkcijama i ponašanju baza.
 
 Za svaku lekciju mora postojati jasna veza:
 
 ```text
-SQL pitanje
-    -> SQL upit
+ista SQL namera
+    -> SQLite upit i provera
+    -> PostgreSQL upit i provera
+    -> poređenje sintakse, tipova i rezultata
     -> SQLAlchemy Core ili ORM iskaz
-    -> isti podaci u read-only bazi
-    -> odvajanje SQLite-specifičnosti
-    -> napomena za PostgreSQL
+    -> provera dijalekta i ponašanja nad odgovarajućom bazom
+    -> napomena o SQLite/PostgreSQL specifičnostima
 ```
 
 Primer za tipove:
@@ -400,20 +415,19 @@ Najbitnije je da kurs sadrži i objašnjava:
 
 Kurs koji pokriva samo instalaciju i osnovni `SELECT` nije dovoljan za cilj. Kurs koji odmah ide u napredne optimizacije bez šema, transakcija i migracija takođe nije glavni izbor.
 
-Kada završiš SQLite i zatvoriš Gate, izabraćemo kurs zajedno na osnovu trajanja, kvaliteta lekcija i realne upotrebe sa FastAPI-jem.
+Kada uparene osnove budu dovoljno proverene i Gate bude zatvoren, izabraćemo dodatni kurs zajedno na osnovu trajanja, kvaliteta lekcija i realne upotrebe sa FastAPI-jem. To ne zaustavlja tekuće učenje PostgreSQL-a uz SQLite.
 
 ---
 
-## Konačan cilj decembarskog plana
+## Cilj decembarskog plana
 
-Do kraja decembra:
+Glavni cilj je uspostaviti održiv ritam u kome se svaka SQL oblast uči i proverava u paru:
 
-- [ ] završene su relevantne lekcije i vežbe oblasti 10–13;
-- [ ] svi memorijski i radni testovi su odvojeni;
-- [ ] `STRICT`, migracije i transakcije su razumljive;
-- [ ] SQLAlchemy Core i ORM su povezani sa istim SQL lekcijama;
-- [ ] izabran je PostgreSQL kurs;
-- [ ] SQLAlchemy pripremni materijali imaju jasnu statusnu tačku;
-- [ ] PortfolioItemsAPI i TodoApp imaju definisan sledeći realan zadatak, bez pokušaja da se sve završi istog dana.
+- [ ] oblast 02 se ponavlja u SQLite-u i obrađuje u PostgreSQL-u;
+- [ ] sledeće oblasti nastavljaju se istim redosledom i uparenim pristupom;
+- [ ] razlike između sistema beleže se uz konkretnu temu, bez pokušaja da se nauče svi interni detalji;
+- [ ] SQLAlchemy Core i ORM povezuju se sa SQL primerima kada su relevantni;
+- [ ] za dalji rad koriste se izolovane baze i ne menjaju se referentne baze;
+- [ ] oblasti 10–13 i izbor dodatnog formalnog kursa ostaju kasnije faze, bez veštačkog roka za završetak u decembru.
 
 ---
