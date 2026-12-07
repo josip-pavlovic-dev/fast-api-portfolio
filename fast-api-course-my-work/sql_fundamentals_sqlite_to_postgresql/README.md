@@ -1,15 +1,15 @@
 # SQL osnove: od SQLite-a do PostgreSQL-a
 
-Ova dopunska staza pomaže da čitaš i sastavljaš SQL upite i da postepeno prepoznaš šta je zajedničko SQLite-u i PostgreSQL-u, a šta zavisi od konkretnog sistema. Nije zamena za postojeći SQLite kurs: povezuje se sa njegovim lekcijama i priprema teren za kasniji prelazak na PostgreSQL.
+Ova dopunska staza pomaže da čitaš i sastavljaš SQL upite i da postepeno prepoznaš šta je zajedničko SQLite-u i PostgreSQL-u, a šta zavisi od konkretnog sistema. Nije zamena za postojeći SQLite kurs niti za praktičnu PostgreSQL stazu: povezuje njihove odgovarajuće lekcije i daje teorijski most za paralelan rad u oba sistema.
 
 Glavno pravilo učenja je: **prvo razumi prenosivo značenje SQL-a, a zatim nauči razlike u sintaksi, tipovima, funkcijama i okruženju**. Ne treba unapred pamtiti interne detalje oba sistema.
 
 ## Kako da koristiš materijale
 
-1. Nastavi da učiš osnove `SELECT` upita u [SQLite oblasti 02](../sqlite_for_beginners/02_retriving_data_and_manipulating_data/README.md).
-2. Za razumevanje opšte strukture i razlika između sistema koristi lekcije iz ovog foldera.
+1. Uči jednu oblast u paru: [SQLite lekciju oblasti 02](../sqlite_for_beginners/02_retriving_data_and_manipulating_data/README.md) i njen [PostgreSQL par](../postgresql_for_beginners/02_retriving_data_and_manipulating_data/README.md).
+2. Za razumevanje opšte strukture SQL-a i razlika između sistema koristi odgovarajuću etapu iz ovog foldera.
 3. SQLite vežbe sa stvarnim podacima pokreći nad [radnom kopijom Chinook baze](../sqlite_for_beginners/playground/databases/chinook_practice.db), ne nad originalnom bazom.
-4. Za lokalne PostgreSQL vežbe koristi podešenu bazu `sql_learning` na portu `5433`; detalji za povezivanje su ispod.
+4. Za PostgreSQL primere koji koriste Chinook tabele koristi namensku bazu `chinook_postgresql_practice`; za male samostalne primere koristi `sql_learning`. Obe su na portu `5433`, a detalji za povezivanje su ispod.
 
 ## PostgreSQL lokalno
 
@@ -49,7 +49,9 @@ Obrađuje redosled klauzula, razliku između redosleda pisanja i logičkog tuma�
 
 ### Etapa 2 — CTE-jevi i rekurzivni upiti
 
-**Planirano:** imenovanje i opseg CTE-ja, više zavisnih CTE-jeva, početni (_anchor_) i rekurzivni deo, uslovi zaustavljanja, ciklusi i razlike u evaluaciji i materijalizaciji. Postojeće [SQLite lekcije o CTE-jevima](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md) biće referenca, a nova lekcija će naglasiti šta treba imati na umu pri prelasku na PostgreSQL.
+**Pripremljeno:** [CTE-jevi i rekurzivni upiti](./02_ctes_and_recursive_queries.md).
+
+Obrađuje opseg običnog CTE-ja, više zavisnih koraka, početni (_anchor_) i rekurzivni deo, uslove zaustavljanja, `UNION ALL`, cikluse, redosled rezultata i razlike u materijalizaciji. SQLite/Chinook i PostgreSQL/Chinook primeri provereni su u lokalnim bazama.
 
 ### Etapa 3 — Skupovne operacije
 
@@ -64,6 +66,8 @@ Obrađuje redosled klauzula, razliku između redosleda pisanja i logičkog tuma�
 **Planirano:** pregled važnih razlika u imenima i citiranju identifikatora, tipovima i konverzijama, parametrima, datumima i vremenu, ograničavanju rezultata i radu klijenta sa bazom. Zatim ćemo iste namere proveravati nad SQLite-om i već podešenim PostgreSQL 19 klasterom; server ne treba ponovo instalirati.
 
 ## Veza sa postojećim kursem
+
+Ovaj folder je teorijski most, ne uslov koji treba završiti pre početka praktičnih PostgreSQL vežbi. Radi ga uz odgovarajuću oblast; za oblast 02 već postoje uparene SQLite i PostgreSQL lekcije.
 
 - [SQLite `SELECT` lekcija](../sqlite_for_beginners/02_retriving_data_and_manipulating_data/01_sqlite_select_statement.md) već objašnjava osnovni oblik `SELECT` upita; ova staza ga povezuje sa PostgreSQL-om.
 - [Plan prioriteta za SQLite](../sqlite_for_beginners/plan_ucenja/sta_je_vazno.md) objašnjava šta vredi savladati temeljno kao prenosivi SQL, a šta je dovoljno praktično razumeti kao SQLite posebnost.

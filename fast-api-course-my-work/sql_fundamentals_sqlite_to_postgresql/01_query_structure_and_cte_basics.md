@@ -138,7 +138,7 @@ Rezultat su redovi `1`, `2` i `3`. Primer radi u oba sistema, ali postoji važna
 
 `VALUES (1)` je početni deo (_anchor_). Drugi `SELECT` čita `numbers`, pa može da proizvede naredni broj. Uslov `WHERE n < 3` obezbeđuje da se stvaranje novih redova zaustavi. `UNION ALL` spaja redove početnog i rekurzivnog dela i čuva ponavljanja; **on sam nije naredba koja ponavlja korak** — rekurzivno pozivanje CTE-ja i način obrade baze čine upit rekurzivnim.
 
-Ovo je samo pregled. U narednoj etapi detaljno ćemo rastaviti početni i rekurzivni deo, uslov zaustavljanja, cikluse, kao i razliku između `UNION` i `UNION ALL`.
+Ovo je samo pregled. Početni i rekurzivni deo, uslov zaustavljanja i ciklusi detaljno su obrađeni u [Etapi 2 — CTE-jevi i rekurzivni upiti](./02_ctes_and_recursive_queries.md). Razlika između skupovnih operatora `UNION` i `UNION ALL` sledi u [Etapi 3](./README.md#etapa-3--skupovne-operacije).
 
 ---
 
@@ -166,7 +166,7 @@ SQL naredbe su odvojene od komandnih alata. Na primer, `SELECT ...;` je SQL, dok
 - `FROM sample` čita redove koje je definisao `sample`.
 - Sintaksni redosled klauzula i konceptualni tok obrade nisu isto što ni fizički plan izvršavanja.
 - Za prenosivost napiši `WITH RECURSIVE` za rekurzivne CTE-jeve, čak i kada SQLite prihvata kraći oblik.
-- `UNION ALL` čuva ponovljene redove; detaljno značenje skupovnih operatora sledi kasnije.
+- `UNION ALL` čuva ponovljene redove; njegovu ulogu u rekurziji razmatra [Etapa 2](./02_ctes_and_recursive_queries.md), a skupovne operacije detaljno obrađuje [Etapa 3](./README.md#etapa-3--skupovne-operacije).
 
 ### Kratka samostalna provera
 
@@ -196,8 +196,8 @@ Ovde `sample` jeste Python ime koje drži SQLAlchemy objekat, dok `sample` u gen
 
 - [SQLite: `WITH` clause](https://www.sqlite.org/lang_with.html)
 - [SQLite: `SELECT` statement](https://www.sqlite.org/lang_select.html)
-- [PostgreSQL 16: `WITH` queries](https://www.postgresql.org/docs/16/queries-with.html)
-- [PostgreSQL 16: `SELECT`](https://www.postgresql.org/docs/16/sql-select.html)
+- [PostgreSQL 19: `WITH` queries](https://www.postgresql.org/docs/19/queries-with.html)
+- [PostgreSQL 19: `SELECT`](https://www.postgresql.org/docs/19/sql-select.html)
 - [Postojeća SQLite lekcija o CTE-jevima](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md)
 - [Postojeća SQLite lekcija o `UNION`, `INTERSECT` i `EXCEPT`](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)
 
