@@ -1573,3 +1573,44 @@ WITHOUT ROWID tabela:
 Važan praktičan zaključak: za standardni generisani ID obično izaberi `INTEGER PRIMARY KEY`; nemoj koristiti skriveni `rowid` kao trajni poslovni identifikator. `WITHOUT ROWID` razmatraj samo kada struktura ključa i merenja pokazuju korist.
 
 ---
+
+## Pitanje: Zašto MyPy prijavljuje `import-not-found` za PostgreSQL SQLAlchemy paket?
+
+U prvom primeru MyPy prijavljuje da ne može da pronađe
+`sqlalchemy_postgresql_chinook.db.database`; na slici je prikazan i isti problem
+za `sqlalchemy_postgresql_chinook.models`. To su dva modula unutar istog
+lokalnog paketa, pa uzrok nije u pojedinačnoj liniji koda: MyPy ne zna gde mu je
+roditeljski direktorijum paketa.
+
+Važno je razlikovati tri nezavisna mehanizma:
+
+- `python.analysis.extraPaths` utiče na Pylance i dijagnostiku editora.
+- `PYTHONPATH` dodaje direktorijume putanji za import kada se Python program
+  izvršava.
+- MyPy koristi svoju putanju za pronalaženje modula, podešenu preko `mypy_path`
+  u konfiguraciji ili promenljive okruženja `MYPYPATH`.
+
+Zato činjenica da Pylance ne prijavljuje grešku ili da se skripta izvršava uz
+`PYTHONPATH` ne dokazuje da MyPy može da pronađe lokalni paket. U ovom projektu
+roditeljski direktorijumi su `fast-api-course-my-work/postgresql_for_beginners`
+za paket `sqlalchemy_postgresql_chinook` i
+`fast-api-course-my-work/sqlite_for_beginners` za `sqlalchemy_chinook`.
+
+Repozitorijumski [`mypy.ini`](../../../mypy.ini) navodi oba direktorijuma u
+`mypy_path` i usmerava proveru ka `.venv` interpreteru, gde su instalirani
+SQLAlchemy i ostale zavisnosti. To podešavanje rešava importe iz svih devet
+PostgreSQL primera bez menjanja njihovih upita ili dodavanja `sys.path` koda u
+svaku skriptu.
+
+Iz korena repozitorijuma proveri ih komandom:
+
+```bash
+mypy --show-error-codes \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py
+```
+
+Ova konfiguracija služi MyPy-u; za pokretanje skripti i dalje koristi
+PostgreSQL `PYTHONPATH` ili VS Code konfiguraciju opisanu u
+[PostgreSQL SQLAlchemy README-u](../../postgresql_for_beginners/sqlalchemy_postgresql_chinook/README.md).
+
+---

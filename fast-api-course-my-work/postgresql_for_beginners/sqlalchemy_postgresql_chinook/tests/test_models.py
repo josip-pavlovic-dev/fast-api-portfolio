@@ -7,7 +7,6 @@ from sqlalchemy_postgresql_chinook.db.base import Base
 from sqlalchemy_postgresql_chinook.db.database import SessionLocal, engine
 from sqlalchemy_postgresql_chinook.models import Album, Invoice, Track
 
-
 IDENTITY_COLUMNS = {
     "artists": "artist_id",
     "albums": "album_id",
@@ -38,11 +37,14 @@ def test_models_match_postgresql_chinook_schema() -> None:
             actual_type = actual["type"]
             assert isinstance(actual_type, type(column.type))
             if isinstance(column.type, String):
+                assert isinstance(actual_type, String)
                 assert actual_type.length == column.type.length
             elif isinstance(column.type, Numeric):
+                assert isinstance(actual_type, Numeric)
                 assert actual_type.precision == column.type.precision
                 assert actual_type.scale == column.type.scale
             elif isinstance(column.type, DateTime):
+                assert isinstance(actual_type, DateTime)
                 assert actual_type.timezone == column.type.timezone
             assert actual["nullable"] == column.nullable
 
@@ -74,7 +76,9 @@ def test_models_match_postgresql_chinook_schema() -> None:
         columns = {
             column["name"]: column for column in inspector.get_columns(table_name)
         }
-        assert columns[column_name]["identity"]["always"] is False
+        identity = columns[column_name].get("identity")
+        assert identity is not None
+        assert identity["always"] is False
 
 
 def test_orm_reads_chinook_data_in_read_only_transactions() -> None:

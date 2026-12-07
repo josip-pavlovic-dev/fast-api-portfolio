@@ -45,17 +45,17 @@ sqlalchemy_postgresql_chinook/
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
-| Lekcija | Primer |
-| --- | --- |
-| `SELECT` | [01_select.py](./playground/02_retriving_data_and_manipulating_data/01_select.py) |
-| Sve kolone | [02_all_columns.py](./playground/02_retriving_data_and_manipulating_data/02_all_columns.py) |
+| Lekcija         | Primer                                                                                                |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `SELECT`        | [01_select.py](./playground/02_retriving_data_and_manipulating_data/01_select.py)                     |
+| Sve kolone      | [02_all_columns.py](./playground/02_retriving_data_and_manipulating_data/02_all_columns.py)           |
 | Izabrane kolone | [03_selected_columns.py](./playground/02_retriving_data_and_manipulating_data/03_selected_columns.py) |
-| `ORDER BY` | [04_order_by.py](./playground/02_retriving_data_and_manipulating_data/04_order_by.py) |
-| `DISTINCT` | [05_distinct.py](./playground/02_retriving_data_and_manipulating_data/05_distinct.py) |
-| `WHERE` | [06_where.py](./playground/02_retriving_data_and_manipulating_data/06_where.py) |
-| `NULL` | [07_null_values.py](./playground/02_retriving_data_and_manipulating_data/07_null_values.py) |
-| Tipovi | [08_data_types.py](./playground/02_retriving_data_and_manipulating_data/08_data_types.py) |
-| Aliasi | [09_aliases.py](./playground/02_retriving_data_and_manipulating_data/09_aliases.py) |
+| `ORDER BY`      | [04_order_by.py](./playground/02_retriving_data_and_manipulating_data/04_order_by.py)                 |
+| `DISTINCT`      | [05_distinct.py](./playground/02_retriving_data_and_manipulating_data/05_distinct.py)                 |
+| `WHERE`         | [06_where.py](./playground/02_retriving_data_and_manipulating_data/06_where.py)                       |
+| `NULL`          | [07_null_values.py](./playground/02_retriving_data_and_manipulating_data/07_null_values.py)           |
+| Tipovi          | [08_data_types.py](./playground/02_retriving_data_and_manipulating_data/08_data_types.py)             |
+| Aliasi          | [09_aliases.py](./playground/02_retriving_data_and_manipulating_data/09_aliases.py)                   |
 
 ## Šta se menja u odnosu na SQLite?
 
@@ -89,9 +89,29 @@ Zameni poslednji deo putanjom odgovarajuće skripte iz stabla iznad. Potrebna
 su već instalirana SQLAlchemy 2.0 i `psycopg` paketi iz repozitorijumskog
 `.venv` okruženja.
 
+U VS Code-u možeš pokrenuti otvorenu vežbu i preko konfiguracije
+**Python: PostgreSQL Chinook current file** u prikazu Run and Debug (F5).
+Ona postavlja isti `PYTHONPATH` kao gornja komanda. Obično pokretanje Python
+fajla bez ove konfiguracije ne postavlja putanju do paketa i zato može javiti
+grešku `ModuleNotFoundError`.
+
 Prvi SQLAlchemy primer koristi PostgreSQL izraze; `psql` i Python primeri se
 povezuju sa istom bazom na portu `5433`. Engine traži od servera da otvara
 read-only transakcije, što odgovara ovoj oblasti koja samo čita podatke.
+
+## Provera tipova sa MyPy
+
+Repozitorijumski [`mypy.ini`](../../../../mypy.ini) podešava MyPy da pronađe
+lokalne pakete za SQLite i PostgreSQL, kao i zavisnosti instalirane u `.venv`.
+Iz korena repozitorijuma možeš proveriti devet primera iz ove oblasti ovako:
+
+```bash
+mypy --show-error-codes \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py
+```
+
+Ova MyPy putanja je odvojena od runtime `PYTHONPATH`-a i Pylance postavke
+`python.analysis.extraPaths`.
 
 ## Pokretanje provera
 

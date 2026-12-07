@@ -8,7 +8,11 @@ __pycache__/
 .ruff_cache/
 .DS_Store
 .idea/
+# Keep personal VS Code settings ignored, but share the PostgreSQL launch profile.
 .vscode/
+!/.vscode/
+/.vscode/*
+!/.vscode/launch.json
 
 # Lokalne baze podataka i backup fajlovi koji mogu sadržati lične podatke i lozinke.
 /fast-api-course-my-work/backups/

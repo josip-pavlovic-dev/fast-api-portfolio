@@ -1,5 +1,4 @@
 from sqlalchemy import select
-
 from sqlalchemy_postgresql_chinook.db.database import SessionLocal
 from sqlalchemy_postgresql_chinook.models import Album, Customer
 

@@ -2,7 +2,6 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
-
 database_url = URL.create(
     "postgresql+psycopg",
     database="chinook_postgresql_practice",

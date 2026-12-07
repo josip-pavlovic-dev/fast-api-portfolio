@@ -1,5 +1,4 @@
 from sqlalchemy import Boolean, Integer, Numeric, literal_column, select
-
 from sqlalchemy_postgresql_chinook.db.database import SessionLocal
 from sqlalchemy_postgresql_chinook.models import Album
 

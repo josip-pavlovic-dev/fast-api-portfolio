@@ -61,7 +61,9 @@ Obrađuje kombinovanje rezultatnih redova, duplikate i multiplicitet, tipove, re
 
 ### Etapa 4 — Spajanje tekstualnih vrednosti
 
-**Planirano:** operator `||`, funkcije `concat()` i `concat_ws()`, ponašanje sa `NULL` vrednostima i tipovima koji nisu tekst, kao i verzije SQLite-a koje podržavaju pojedine funkcije. Primeri će eksplicitno razdvojiti šta radi isto, a šta nije prenosivo.
+**Pripremljeno:** [Spajanje tekstualnih vrednosti: `||`, `concat()` i `concat_ws()`](./04_string_concatenation.md).
+
+Obrađuje `NULL` naspram praznog teksta, tipove koji nisu tekst, SQLite verzijsku podršku, primere nad Chinook bazama i vezu sa SQLAlchemy 2.0.
 
 ### Etapa 5 — Prenosivost i praktičan prelazak
 
