@@ -67,7 +67,13 @@ Obrađuje `NULL` naspram praznog teksta, tipove koji nisu tekst, SQLite verzijsk
 
 ### Etapa 5 — Prenosivost i praktičan prelazak
 
-**Planirano:** pregled važnih razlika u imenima i citiranju identifikatora, tipovima i konverzijama, parametrima, datumima i vremenu, ograničavanju rezultata i radu klijenta sa bazom. Zatim ćemo iste namere proveravati nad SQLite-om i već podešenim PostgreSQL 19 klasterom; server ne treba ponovo instalirati.
+**Pripremljeno:** [Prenosivost SQL-a i praktičan prelazak između SQLite-a i PostgreSQL-a](./05_portability_and_practical_transition.md).
+
+Zaokružuje stazu poređenjem šema i identifikatora, tipova i konverzija, bind
+parametara, datuma i vremenskih zona, sortiranja i ograničavanja rezultata, kao
+i komandi klijentskih alata. Završni Chinook primeri provereni su na lokalnim
+SQLite 3.54.1 i PostgreSQL 19.0 bazama; SQLAlchemy 2.0 primer parametara
+proveren je na oba dijalekta.
 
 ## Veza sa postojećim kursem
 
