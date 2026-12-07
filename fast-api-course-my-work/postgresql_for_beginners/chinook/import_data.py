@@ -5,10 +5,10 @@ import sqlite3
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
+from typing import TypeVar
 
 import psycopg
 from psycopg import sql
-
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_DATABASE = (
@@ -46,6 +46,14 @@ IDENTITY_COLUMNS = {
     "playlists": "playlist_id",
     "tracks": "track_id",
 }
+
+_RowT = TypeVar("_RowT")
+
+
+def _require_row(row: _RowT | None, purpose: str) -> _RowT:
+    if row is None:
+        raise RuntimeError(f"PostgreSQL returned no row while {purpose}.")
+    return row
 
 
 def to_snake_case(identifier: str) -> str:
@@ -126,9 +134,10 @@ def main() -> None:
             )
 
         with psycopg.connect(TARGET_DSN) as target:
-            current_database = target.execute(
-                "SELECT current_database()"
-            ).fetchone()[0]
+            current_database = _require_row(
+                target.execute("SELECT current_database()").fetchone(),
+                "checking the current database",
+            )[0]
             if current_database != TARGET_DATABASE:
                 raise RuntimeError(
                     f"Refusing to import into unexpected database: {current_database}"
@@ -148,9 +157,12 @@ def main() -> None:
                 )
 
             existing_counts = {
-                table: target.execute(
-                    sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
-                ).fetchone()[0]
+                table: _require_row(
+                    target.execute(
+                        sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
+                    ).fetchone(),
+                    f"counting rows in {table}",
+                )[0]
                 for table in IMPORT_ORDER
             }
             non_empty_tables = {
@@ -177,16 +189,22 @@ def main() -> None:
                 imported_counts[table] = len(rows)
 
             for table, identity_column in IDENTITY_COLUMNS.items():
-                maximum_id = target.execute(
-                    sql.SQL("SELECT MAX({}) FROM {}").format(
-                        sql.Identifier(identity_column),
-                        sql.Identifier(table),
-                    )
-                ).fetchone()[0]
-                sequence_name = target.execute(
-                    "SELECT pg_get_serial_sequence(%s, %s)",
-                    (f"public.{table}", identity_column),
-                ).fetchone()[0]
+                maximum_id = _require_row(
+                    target.execute(
+                        sql.SQL("SELECT MAX({}) FROM {}").format(
+                            sql.Identifier(identity_column),
+                            sql.Identifier(table),
+                        )
+                    ).fetchone(),
+                    f"reading the maximum ID from {table}",
+                )[0]
+                sequence_name = _require_row(
+                    target.execute(
+                        "SELECT pg_get_serial_sequence(%s, %s)",
+                        (f"public.{table}", identity_column),
+                    ).fetchone(),
+                    f"looking up the identity sequence for {table}.{identity_column}",
+                )[0]
                 if sequence_name is None:
                     raise RuntimeError(
                         f"No identity sequence found for {table}.{identity_column}"
@@ -201,9 +219,12 @@ def main() -> None:
                 )
 
             stored_counts = {
-                table: target.execute(
-                    sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
-                ).fetchone()[0]
+                table: _require_row(
+                    target.execute(
+                        sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
+                    ).fetchone(),
+                    f"verifying the row count for {table}",
+                )[0]
                 for table in IMPORT_ORDER
             }
             if stored_counts != imported_counts:

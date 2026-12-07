@@ -23,17 +23,17 @@ Za svaku lekciju prvo napiši upit samostalno i pokreni ga u `psql`, zatim
 uporedi rezultat sa SQLAlchemy 2.0 primerom iz
 [`sqlalchemy_postgresql_chinook`](../sqlalchemy_postgresql_chinook/README.md).
 
-| Lekcija | SQLAlchemy 2.0 primer |
-| --- | --- |
-| [`SELECT`](./01_postgresql_select_statement.md) | [01_select.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py) |
-| [Sve kolone](./02_querying_data_from_all_columns_in_a_table.md) | [02_all_columns.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/02_all_columns.py) |
+| Lekcija                                                                   | SQLAlchemy 2.0 primer                                                                                                                |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| [`SELECT`](./01_postgresql_select_statement.md)                           | [01_select.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/01_select.py)                     |
+| [Sve kolone](./02_querying_data_from_all_columns_in_a_table.md)           | [02_all_columns.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/02_all_columns.py)           |
 | [Izabrane kolone](./03_querying_data_from_specific_columns_in_a_table.md) | [03_selected_columns.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/03_selected_columns.py) |
-| [`ORDER BY`](./04_sorting_data_using_order_by_clause.md) | [04_order_by.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/04_order_by.py) |
-| [`DISTINCT`](./05_removing_duplicate_records_using_distinct_clause.md) | [05_distinct.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/05_distinct.py) |
-| [`WHERE`](./06_filtering_data_with_where_clause.md) | [06_where.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/06_where.py) |
-| [`NULL`](./07_identifying_null_values.md) | [07_null_values.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/07_null_values.py) |
-| [Tipovi](./08_postgresql_data_types.md) | [08_data_types.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/08_data_types.py) |
-| [Aliasi](./09_postgresql_aliases.md) | [09_aliases.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/09_aliases.py) |
+| [`ORDER BY`](./04_sorting_data_using_order_by_clause.md)                  | [04_order_by.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/04_order_by.py)                 |
+| [`DISTINCT`](./05_removing_duplicate_records_using_distinct_clause.md)    | [05_distinct.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/05_distinct.py)                 |
+| [`WHERE`](./06_filtering_data_with_where_clause.md)                       | [06_where.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/06_where.py)                       |
+| [`NULL`](./07_identifying_null_values.md)                                 | [07_null_values.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/07_null_values.py)           |
+| [Tipovi](./08_postgresql_data_types.md)                                   | [08_data_types.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/08_data_types.py)             |
+| [Aliasi](./09_postgresql_aliases.md)                                      | [09_aliases.py](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/09_aliases.py)                   |
 
 ## Razlike koje će se ponavljati
 

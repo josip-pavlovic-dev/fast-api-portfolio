@@ -129,6 +129,9 @@ Gate 1 iznad proverava da li su oblasti 04–06 dovoljno uvežbane u oba sistema
 
 ### Faza 3 — nastavak kursa, oblasti 07–09
 
+PostgreSQL kopija Brightwater-a, zajedno sa šemom, uvozom i ERD-om, nalazi se u
+[postgresql_for_beginners/brightwater](../../postgresql_for_beginners/brightwater/README.md).
+
 Posle starog dela kursa 04–06 nastavi preostale oblasti redom, bez preskakanja između 06 i 10. Od oblasti 07 nadalje `Brightwater` je primarna baza, a `Chinook` sekundarna. Za svaku oblast uporedi SQLite materijal sa PostgreSQL ekvivalentom; ako je ponašanje specifično za SQLite, prouči ga praktično i zabeleži PostgreSQL alternativu ili razliku.
 
 ### Faze 4–7 — oblasti 10–13

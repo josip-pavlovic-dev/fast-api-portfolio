@@ -21,6 +21,10 @@ si povezan. Lokalna veza koristi `peer` autentifikaciju.
 
 ## Oblasti
 
+- [Brightwater Home baza za PostgreSQL](./brightwater/README.md) — PostgreSQL
+  par Brightwater-a koji se koristi u ažuriranom delu SQLite kursa od oblasti
+  07 nadalje; sadrži šemu, uvoz podataka, ERD i vodič kroz veze i redosled
+  kreiranja tabela.
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza
   popunjena podacima iz SQLite radne kopije.
 - [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/README.md)
