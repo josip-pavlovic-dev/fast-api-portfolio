@@ -1,10 +1,10 @@
+-- @block Vežba 1: Uključi FK proveru za ovu konekciju
 -- Oblast 03, lekcija 01: SQLite constraints
 -- Koristi samo novu privremenu konekciju: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/01_sqlite_constraints.sql
 -- Ovaj skript pravi probne tabele i podatke; ne pokreći ga nad Chinook ili aplikacionom bazom.
 
--- @block Vežba 1: Uključi FK proveru za ovu konekciju
 PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys;
 
@@ -53,7 +53,7 @@ ORDER BY id;
 PRAGMA foreign_key_list(items);
 PRAGMA foreign_keys;
 
--- @block Ivični slučajevi: Svaki naredni upit treba da bude odbijen.
+-- Ivični slučajevi: Svaki naredni upit treba da bude odbijen.
 -- Pokreni ih pojedinačno nakon što proveriš ispravno povezivanje na bazu.
 -- Prazan tekst nije NULL, pa ga ovde odbija CHECK, ne NOT NULL.
 -- INSERT INTO categories (name) VALUES ('   ');

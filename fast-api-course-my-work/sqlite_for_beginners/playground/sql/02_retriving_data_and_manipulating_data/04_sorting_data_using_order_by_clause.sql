@@ -1,8 +1,10 @@
+-- @block Vežba 1.1: Sortiraj po albumu uz eksplicitan ASC
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/04_sorting_data_using_order_by_clause.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- a zatim u CLI promptu:
@@ -10,7 +12,6 @@
 --
 -- Redosled u rezultatu postoji samo ako je zatražen pomoću ORDER BY.
 
--- @block Vežba 1.1: Sortiraj po albumu uz eksplicitan ASC
 SELECT TrackId, Name, AlbumId
 FROM tracks
 ORDER BY AlbumId ASC, TrackId ASC;

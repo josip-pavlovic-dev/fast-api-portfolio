@@ -1,8 +1,10 @@
+-- @block Vežba 1.1: Sve numere sa albuma 1
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/06_filtering_data_with_where_clause.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- a zatim u CLI promptu:
@@ -11,7 +13,6 @@
 -- WHERE izdvaja redove; ne menja ih. Proveri uslove pre dodavanja
 -- LIMIT-a, jer LIMIT prikazuje samo deo redova koji ispunjavaju uslov.
 
--- @block Vežba 1.1: Sve numere sa albuma 1
 SELECT Name, Composer, AlbumId
 FROM tracks
 WHERE AlbumId = 1;

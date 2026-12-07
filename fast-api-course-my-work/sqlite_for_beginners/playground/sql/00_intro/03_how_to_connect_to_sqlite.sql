@@ -1,3 +1,4 @@
+-- @block Vežba 1: Putanja otvorene baze
 -- Lekcija: ../../../00_intro/03_how_to_connect_to_sqlite.md
 -- SQL provere za vežbe povezivanja. Izvršavaj nad chinook_practice.db
 -- otvorenom sa -readonly; SQL naredbe u ovom fajlu ne menjaju bazu.
@@ -9,7 +10,6 @@
 -- sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- Zatim u CLI-ju pokreni .databases, .tables i .schema albums.
 
--- @block Vežba 1: Putanja otvorene baze
 PRAGMA database_list;
 
 -- @block Vežba 1: Broj korisničkih tabela

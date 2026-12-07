@@ -1,10 +1,10 @@
+-- @block Priprema: Omogući FK proveru, napravi šemu i početne redove
 -- Oblast 03, lekcija 06: DELETE
 -- Pokreni u novoj memorijskoj bazi: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/06_sqlite_DELETE_statement.sql
 -- DELETE menja podatke; ne pokreći ga nad Chinook ili aplikacionom bazom.
 
--- @block Priprema: Omogući FK proveru, napravi šemu i početne redove
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE contacts (
@@ -102,5 +102,5 @@ WHERE id = 999;
 
 SELECT changes() AS deleted_rows_for_missing_id;
 
--- @block Ivični slučaj: Ovaj upit bi obrisao sve redove; namerno je samo komentar.
+-- Ivični slučaj: Ovaj upit bi obrisao sve redove; namerno je samo komentar.
 -- DELETE FROM groups;

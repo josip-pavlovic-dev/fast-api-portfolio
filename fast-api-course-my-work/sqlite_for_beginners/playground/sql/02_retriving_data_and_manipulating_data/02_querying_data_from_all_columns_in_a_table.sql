@@ -1,8 +1,11 @@
+-- @block Vežba 1: Sve kolone i svi redovi iz albums
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/02_querying_data_from_all_columns_in_a_table.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: označi samo SQL naredbu i izaberi SQLTools Connection:
+-- Run Selected Query. Za CodeLens privremeno ukloni sve komentare
+-- iz bloka, osim odgovarajućeg -- @block markera.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- a zatim u CLI promptu:
@@ -10,8 +13,6 @@
 --
 -- SELECT * vraća sve kolone koje su trenutno definisane u tabeli.
 -- Za aplikacioni kod obično navedi samo potrebne kolone.
-
--- @block Vežba 1: Sve kolone i svi redovi iz albums
 SELECT *
 FROM albums;
 

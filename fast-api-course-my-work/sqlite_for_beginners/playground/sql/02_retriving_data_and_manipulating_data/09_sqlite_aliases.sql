@@ -1,8 +1,10 @@
+-- @block Vežba 1: Alias kolona u zaglavljima rezultata
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/09_sqlite_aliases.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- a zatim u CLI promptu:
@@ -10,7 +12,6 @@
 --
 -- Alias važi samo u jednom upitu i ne menja šemu niti imena kolona.
 
--- @block Vežba 1: Alias kolona u zaglavljima rezultata
 SELECT
     CustomerId AS id,
     FirstName AS first_name,

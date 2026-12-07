@@ -1,3 +1,4 @@
+-- @block Priprema: Napravi šemu i početne podatke
 -- Lekcija: ../../../00_intro/04_database_concepts.md
 -- VEŽBA 2: izvršiv primer šeme voća, povrća i više boja.
 --

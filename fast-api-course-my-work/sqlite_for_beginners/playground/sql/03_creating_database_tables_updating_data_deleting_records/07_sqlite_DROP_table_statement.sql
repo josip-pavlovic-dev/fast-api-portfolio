@@ -1,10 +1,10 @@
+-- @block Priprema: FK provera, tabele i početni podaci
 -- Oblast 03, lekcija 07: DROP TABLE
 -- Pokreni u novoj memorijskoj bazi: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/07_sqlite_DROP_table_statement.sql
 -- DROP TABLE briše šemu i podatke; ne pokreći ga nad važnom bazom.
 
--- @block Priprema: FK provera, tabele i početni podaci
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE contacts (

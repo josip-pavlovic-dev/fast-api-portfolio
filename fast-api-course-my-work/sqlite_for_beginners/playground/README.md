@@ -532,6 +532,21 @@ SQL naredbu završi tačka-zarezom `;`. `.read` je SQLite CLI komanda koja učit
 
 ---
 
+### SQLTools CodeLens za `.sql` fajlove
+
+U skriptama ostaju objašnjavajući komentari. Za pokretanje upita u SQLTools-u postoje dva načina:
+
+1. **Preporučeno — `Run Selected Query`:** označi samo SQL naredbu, pa iz Command Palette (`Ctrl+Shift+P`) izaberi **SQLTools Connection: Run Selected Query**. Komentari mogu da ostanu u fajlu i van selekcije.
+2. **Alternativa — CodeLens `Run on active connection`:** privremeno ukloni sve komentare iz bloka koji pokrećeš, ali ostavi njegov `-- @block` marker. Zatim izaberi CodeLens iznad tog markera. Komentare možeš vratiti nakon izvršavanja; nije potrebno trajno uklanjati objašnjenja iz skripte.
+
+Važno je razlikovati ove komande: **Run Selected Query** izvršava označeni SQL, dok **Run on active connection** izvršava ceo blok do sledećeg `-- @block` markera i ne uzima u obzir selekciju. U kontrolisanom testu komentari posle SQL naredbe izazvali su `SQLITE_MISUSE: not an error` pri pokretanju CodeLens-a; uklanjanjem komentara iz bloka CodeLens je radio. Zato za CodeLens ukloni sve ostale komentare u tom bloku, uključujući objašnjenja pre i posle SQL-a. Ne uklanjaj sam `-- @block` marker.
+
+Prvi `-- @block` u ovim skriptama nalazi se na prvom redu kako tekst zaglavlja ne bi postao zaseban komentarski blok. Svaki blok koji pokrećeš treba da sadrži SQL. Tekstualne vežbe i komentarisane primere očekivanih grešaka ostavi kao obične komentare, bez zasebnog `-- @block`.
+
+U [02_querying_data_from_all_columns_in_a_table.sql](./sql/02_retriving_data_and_manipulating_data/02_querying_data_from_all_columns_in_a_table.sql) objašnjenja su sačuvana kao komentari u skripti. Upit `SELECT * FROM albums;` i dalje vraća sve redove; nemoj mu dodavati `LIMIT` kao zaobilazno rešenje.
+
+Ovaj raspored blokova primenjen je na [00_intro](./sql/00_intro/), [02_retriving_data_and_manipulating_data](./sql/02_retriving_data_and_manipulating_data/) i [03_creating_database_tables_updating_data_deleting_records](./sql/03_creating_database_tables_updating_data_deleting_records/). CodeLens koristi trenutno aktivnu konekciju. Pre pokretanja oblasti 00 ili 03 proveri ograničenja baze iz odeljka „Rad na SQL vežbama“: vežbe koje prave ili menjaju tabele/podatke pokreći samo u odgovarajućoj svežoj probnoj ili memorijskoj bazi, nikada na Chinook ili aplikacionoj bazi.
+
 ## Rad na SQLite CLI vežbama
 
 Fajlovi u `cli/` služe za beleženje komandi koje počinju tačkom, kao što su `.tables`, `.schema`, `.mode` i `.dump`. To su komande SQLite alata, a ne SQL naredbe; pokreći ih u SQLite CLI-ju, ne kao obične SQL upite u editoru.

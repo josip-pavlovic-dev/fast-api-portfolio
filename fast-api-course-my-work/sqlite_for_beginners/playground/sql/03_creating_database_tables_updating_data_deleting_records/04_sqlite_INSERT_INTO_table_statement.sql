@@ -1,10 +1,10 @@
+-- @block Priprema: Omogući FK proveru i napravi šemu
 -- Oblast 03, lekcija 04: INSERT INTO
 -- Pokreni u novoj memorijskoj bazi: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/04_sqlite_INSERT_INTO_table_statement.sql
 -- Svaki pokrenuti INSERT menja probnu bazu; ne koristi važnu bazu.
 
--- @block Priprema: Omogući FK proveru i napravi šemu
 PRAGMA foreign_keys = ON;
 
 CREATE TABLE contacts (
@@ -70,7 +70,7 @@ RETURNING id, email;
 -- @block Vežba 4: Alternativa za generisani ID na istoj konekciji
 SELECT last_insert_rowid() AS most_recent_rowid;
 
--- @block Ivični slučajevi: očekivane greške, pokreni pojedinačno.
+-- Ivični slučajevi: očekivane greške, pokreni pojedinačno.
 -- INSERT INTO contacts (first_name, last_name, email) VALUES ('No', 'Email', NULL);
 -- INSERT INTO contacts (first_name, last_name, email) VALUES ('Duplicate', 'Email', 'johnny.cash@example.test');
 -- INSERT INTO contact_groups (contact_id, group_id) VALUES (999, 1);

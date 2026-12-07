@@ -1,8 +1,10 @@
+-- @block Vežba 1: Kupci bez kompanije
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/07_identifying_null_values.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- a zatim u CLI promptu:
@@ -11,7 +13,6 @@
 -- NULL nije broj 0, prazan tekst '' ni tekst 'NULL'. Alat može prikazati
 -- NULL kao praznu ćeliju; koristi SQL uslove da pouzdano razlikuješ vrednosti.
 
--- @block Vežba 1: Kupci bez kompanije
 SELECT CustomerId, FirstName, LastName, Company
 FROM customers
 WHERE Company IS NULL

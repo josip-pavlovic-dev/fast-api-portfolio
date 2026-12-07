@@ -1,8 +1,10 @@
+-- @block Vežba 1: Izaberi četiri kolone iz tracks
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/03_querying_data_from_specific_columns_in_a_table.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Ovaj fajl sadrži samo SELECT upite.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- pa u CLI promptu:
@@ -11,7 +13,6 @@
 -- Izbor kolona menja širinu rezultata, ne broj odgovarajućih redova.
 -- Bez ORDER BY ne pretpostavljaj redosled redova.
 
--- @block Vežba 1: Izaberi četiri kolone iz tracks
 SELECT TrackId, Name, Composer, UnitPrice
 FROM tracks;
 

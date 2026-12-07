@@ -1,16 +1,16 @@
+-- @block Vežba 2: Napravi tabelu sa podrazumevanom vrednošću
 -- Oblast 03, lekcija 02: CREATE TABLE, modelovanje i SQLite tabele
 -- Koristi novu konekciju: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/02_sqlite_create_table_statement_part_1.sql
 -- Nacrte i tekstualne odgovore zapiši u komentarima ili svojim beleškama.
 
--- @block Vežba 1: Plan modela adresara
+-- Vežba 1: Plan modela adresara (tekstualni zadatak).
 -- Entiteti: contacts i groups.
 -- Veza je N:M; jedan red u contact_groups predstavlja jedno članstvo.
 -- Oznake modela: contacts.id PK; groups.id PK;
 -- contact_groups(contact_id, group_id) složeni PK i dve FK veze.
 
--- @block Vežba 2: Napravi tabelu sa podrazumevanom vrednošću
 CREATE TABLE reading_notes (
     id INTEGER PRIMARY KEY,
     title TEXT NOT NULL,
@@ -57,6 +57,6 @@ ORDER BY contact_id, group_id;
 -- U običnoj tabeli id INTEGER PRIMARY KEY je alias za rowid.
 -- contact_groups_demo nema rowid; ne pokreći SELECT rowid FROM contact_groups_demo.
 
--- @block Vežba 6: Pregled SQLAlchemy modela
+-- Vežba 6: Pregled SQLAlchemy modela (tekstualni zadatak).
 -- U Python/SQLAlchemy vežbi uporedi modele iz teorijske lekcije sa
 -- reading_notes i kontakt/grupa modelom. relationship() nije FK ograničenje.

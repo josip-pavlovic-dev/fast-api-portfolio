@@ -1,10 +1,10 @@
+-- @block Vežbe 1-2: FK kontrola je podešavanje pojedinačne konekcije
 -- Oblast 03, lekcija 03: Kreiranje contacts, groups i contact_groups
 -- Pokreni u novoj memorijskoj bazi: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/03_sqlite_create_table_statement_part_2.sql
 -- Ne pokreći DDL vežbe nad Chinook ili aplikacionom bazom.
 
--- @block Vežbe 1-2: FK kontrola je podešavanje pojedinačne konekcije
 PRAGMA foreign_keys = ON;
 PRAGMA foreign_keys;
 
@@ -82,7 +82,7 @@ ORDER BY contact_id, group_id;
 
 -- Posle ROLLBACK-a očekuju se sva tri početna članstva.
 
--- @block Vežba 4: Očekivane greške — pokreni pojedinačno, ne kao deo skripta.
+-- Vežba 4: Očekivane greške — pokreni pojedinačno, ne kao deo skripta.
 -- INSERT INTO contacts (first_name, last_name, email) VALUES ('Other', 'Person', 'ana@example.test');
 -- INSERT INTO contact_groups (contact_id, group_id) VALUES (1, 1);
 -- INSERT INTO contact_groups (contact_id, group_id) VALUES (999, 1);

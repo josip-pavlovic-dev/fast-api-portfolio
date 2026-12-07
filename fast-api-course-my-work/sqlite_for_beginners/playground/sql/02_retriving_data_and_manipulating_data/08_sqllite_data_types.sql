@@ -1,3 +1,4 @@
+-- @block Proveri verziju SQLite klijenta pre STRICT primera
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md
 -- Lekcija pokriva SQLite storage classes, afinitet i STRICT tabele.
 -- Upiti nad Chinook čitaju bazu; demonstracioni objekti su isključivo
@@ -15,7 +16,6 @@
 -- bloku; ako je starija, nemoj pokretati strict_demo setup blok.
 -- Ne učitavaj ceo fajl odjednom u starijem klijentu.
 
--- @block Proveri verziju SQLite klijenta pre STRICT primera
 SELECT sqlite_version() AS sqlite_version;
 
 -- @block Vežba 1: Storage class izraza

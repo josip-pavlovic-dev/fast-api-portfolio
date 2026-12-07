@@ -1,8 +1,10 @@
+-- @block Vežba 1.1: Grad za svakog kupca, uz ponavljanja
 -- Lekcija: ../../../02_retriving_data_and_manipulating_data/05_removing_duplicate_records_using_distinct_clause.md
 -- Vežbaj u SQLTools-u povezanim na ChinookPractice ili u SQLite CLI-ju
 -- otvorenom nad chinook_practice.db. Svi blokovi su samo za čitanje.
 --
--- SQLTools: pokreni pojedinačni -- @block ili označeni upit.
+-- SQLTools: pokreni CodeLens Run on active connection iznad bloka.
+-- Za jedan upit označi samo SQL i izaberi SQLTools Connection: Run Selected Query.
 -- SQLite CLI: iz root-a repozitorijuma pokreni:
 --   sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
 -- pa u CLI promptu:
@@ -10,7 +12,6 @@
 --
 -- DISTINCT sužava samo rezultat, ne menja redove customers tabele.
 
--- @block Vežba 1.1: Grad za svakog kupca, uz ponavljanja
 SELECT City
 FROM customers;
 

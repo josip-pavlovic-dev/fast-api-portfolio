@@ -945,3 +945,44 @@ Povezano objašnjenje nalazi se u [lekciji o tipovima podataka](../02_retriving_
 Alias poput `AS BLOOB` samo imenuje kolonu rezultata i ne menja vrednost. Primeri su provereni u svežoj `:memory:` konekciji; postojeće baze nisu menjane.
 
 ---
+
+### Pitanje 23 — Zašto SQLTools prikazuje `SQLITE_MISUSE: not an error` kada pokrenem blok?
+
+**Greška i stranica „Query with errors“ predstavljaju jedan neuspešan pokušaj izvršavanja.** U konkretnom slučaju uzrok nije bila neispravna `SELECT` naredba niti Chinook baza: naslov prikazanog rezultata počinjao je sa `-- Lekcija`, što pokazuje da je SQLTools poslao tekst zaglavlja, a ne upit.
+
+SQLTools 0.28.6 pravi CodeLens blokove deleći ceo fajl na `-- @block` markere. Tekst pre prvog markera takođe postaje zaseban blok. U verziji ove skripte koja je izazvala grešku, zaglavlje sa `-- Lekcija` stajalo je pre prvog `-- @block`, pa je CodeLens iznad zaglavlja pokušao da izvrši samo komentare bez SQL naredbe. SQLTools je u logu prijavio neuspešan `executeQuery`, a SQLite drajver vratio `SQLITE_MISUSE: not an error`.
+
+Ovo objašnjava razliku u korišćenju `00_intro`: fajl `01_what_is_sqlite.sql` počinje sa `-- @block`, pa nema zaseban komentarski blok pre prve vežbe. Nije reč o posebnom ponašanju baze ili konekcije za taj folder. U drugim fajlovima CodeLens iznad zaglavlja može da predstavlja samo tekst pre prvog markera.
+
+### Ispravan način pokretanja
+
+1. Za ručno pokretanje jednog upita označi samo SQL, na primer `SELECT 7 + 7 AS zbir;`.
+2. Otvori Command Palette (`Ctrl+Shift+P`) i izaberi **SQLTools Connection: Run Selected Query**. Nemoj posle označavanja kliknuti CodeLens **Run on active connection**: taj CodeLens šalje svoj ceo blok, nezavisno od tvoje selekcije.
+3. CodeLens **Select block** takođe bira ceo blok između `-- @block` markera, uključujući komentare. Za ručno pokretanje zato selektuj samo SQL naredbu.
+4. Ako želiš da pokreneš CodeLens, privremeno ukloni sve komentare iz bloka osim odgovarajućeg `-- @block` markera, pa klikni **Run on active connection** iznad tog markera. CodeLens šalje ceo blok, bez obzira na selekciju. Komentare možeš vratiti posle izvršavanja.
+5. Nemoj praviti zaseban `-- @block` samo za objašnjenje, tekstualni zadatak ili komentarisane primere očekivanih grešaka — takav blok nema SQL naredbu za izvršavanje.
+6. Komentare nije potrebno brisati da bi se fajl pokrenuo iz SQLite CLI-ja. Za celu read-only skriptu koristi:
+
+```bash
+sqlite3 -readonly fast-api-course-my-work/sqlite_for_beginners/playground/databases/chinook_practice.db
+```
+
+Zatim u SQLite CLI promptu:
+
+```text
+.read fast-api-course-my-work/sqlite_for_beginners/playground/sql/02_retriving_data_and_manipulating_data/01_sqlite_select_statement.sql
+```
+
+Proverio sam celu skriptu nad `chinook_practice.db` u read-only režimu: svi upiti se izvršavaju. Takođe sam proverio da `SELECT 7 + 7 AS zbir;` vraća `14`. SQLTools i SQLite drajver su već instalirani (verzije 0.28.6 i 0.5.4), a log potvrđuje da se `ChinookPractice` konekcija pokreće; instalacija ili promena baze nije potrebna.
+
+Ranije pomenuti otvoreni SQLTools izveštaji [#1324 — greška pri „Run on active connection“ kada fajl sadrži komentare](https://github.com/mtxr/vscode-sqltools/issues/1324) i [#1082 — greška kada komentar sledi iza naredbe](https://github.com/mtxr/vscode-sqltools/issues/1082) odnose se na slične probleme sa komentarima, ali konkretan rezultat koji počinje sa `-- Lekcija` objašnjava komentarski blok pre prvog markera.
+
+U prvom testu korisnik je potvrdio da i CodeLens **Run on active connection** i komanda **SQLTools Connection: Run Selected Query** vraćaju `14` u SELECT skripti. Kasniji kontrolisani test pokazao je da CodeLens može da padne kada blok sadrži završne komentare; zato je preporuka ispod zasnovana na tom novijem nalazu. Isti raspored blokova sada je primenjen na sve `.sql` fajlove u tri foldera navedena u [playground README-u](../playground/README.md#sqltools-codelens-za-sql-fajlove).
+
+#### Naknadna provera — komentari posle SQL naredbe u CodeLens bloku
+
+U `02_querying_data_from_all_columns_in_a_table.sql` korisnik je kontrolisanim testom potvrdio da CodeLens **Run on active connection** radi za Vežbu 2 kada se uklone komentari posle naredbe `SELECT * FROM albums ORDER BY AlbumId LIMIT 5;`, a vraća `SQLITE_MISUSE: not an error` kada se ti komentari vrate. Isti SQL može da se pokrene i preko **SQLTools Connection: Run Selected Query** kada se označi samo naredba.
+
+Problem je, dakle, u obradi sadržaja CodeLens bloka sa komentarima, ne u sintaksi SQL-a, tabeli ili broju vraćenih redova. U konačnoj verziji objašnjenja su sačuvana kao obični komentari u skripti. Preporučeni način je da se označi samo SQL naredba i izabere **Run Selected Query**. Ako se koristi CodeLens, privremeno ukloni sve komentare iz njegovog bloka osim `-- @block` markera; posle izvršavanja vrati komentare. Naredbe SQL-a nisu menjane, a upit koji prikazuje celu tabelu ostaje bez `LIMIT`.
+
+---

@@ -1,10 +1,10 @@
+-- @block Priprema: Napravi contacts tabelu i probne redove
 -- Oblast 03, lekcija 05: UPDATE
 -- Pokreni u novoj memorijskoj bazi: sqlite3 :memory:
 -- Iz SQLite CLI prompta, iz root-a repozitorijuma:
 -- .read fast-api-course-my-work/sqlite_for_beginners/playground/sql/03_creating_database_tables_updating_data_deleting_records/05_sqlite_UPDATE_statement.sql
 -- UPDATE menja podatke; ne pokreći ga nad Chinook ili aplikacionom bazom.
 
--- @block Priprema: Napravi contacts tabelu i probne redove
 CREATE TABLE contacts (
     id INTEGER PRIMARY KEY,
     first_name TEXT NOT NULL,
@@ -71,7 +71,7 @@ WHERE id = 2;
 
 SELECT changes() AS rows_even_if_value_is_unchanged;
 
--- @block Ivični slučajevi: očekivane greške ili opasan upit, ne pokreći ovde.
+-- Ivični slučajevi: očekivane greške ili opasan upit, ne pokreći ovde.
 -- UPDATE contacts SET email = 'johnny.cash@example.test' WHERE id = 2;
 -- UPDATE contacts SET last_name = 'Same for every row';
 -- Prvi krši UNIQUE; drugi menja svaki red jer nema WHERE.

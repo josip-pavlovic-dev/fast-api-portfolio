@@ -1,3 +1,4 @@
+-- @block Priprema: Priključi radnu bazu pod aliasom practice
 -- Lekcija: ../../../00_intro/02_attaching_sample_database_to_sqlite.md
 -- SQL primeri za vežbe. Izvršavaj iz root-a repozitorijuma.
 --
