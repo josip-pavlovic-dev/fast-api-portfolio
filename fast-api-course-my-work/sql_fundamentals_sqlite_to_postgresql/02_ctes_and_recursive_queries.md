@@ -87,14 +87,14 @@ ORDER BY n;
 
 Kratak trag izvršavanja:
 
-| Korak | Redovi koje daje deo koji se izvršava |
-| ----: | -------------------------------------- |
-| Početni | `1` |
-| 1 | `1` daje `2` |
-| 2 | `2` daje `3` |
-| 3 | `3` daje `4` |
-| 4 | `4` daje `5` |
-| 5 | `5` ne daje novi red jer `5 < 5` nije tačno; rekurzija se završava |
+|   Korak | Redovi koje daje deo koji se izvršava                              |
+| ------: | ------------------------------------------------------------------ |
+| Početni | `1`                                                                |
+|       1 | `1` daje `2`                                                       |
+|       2 | `2` daje `3`                                                       |
+|       3 | `3` daje `4`                                                       |
+|       4 | `4` daje `5`                                                       |
+|       5 | `5` ne daje novi red jer `5 < 5` nije tačno; rekurzija se završava |
 
 Završni rezultat sadrži `1`, `2`, `3`, `4` i `5`. Uslov zaustavljanja nije ukras: bez uslova koji na kraju prestane da proizvodi redove, rekurzija može da traje predugo ili da se ne završi.
 
@@ -166,13 +166,13 @@ ORDER BY depth, employee_id;
 
 Oba upita vraćaju istih osam zaposlenih iz pripremljenih Chinook baza: 1 na nivou `0`, 2 na nivou `1` i 5 na nivou `2`.
 
-| Deo upita | Šta radi |
-| --------- | -------- |
-| Početni `SELECT` | Pronalazi koren hijerarhije i postavlja mu dubinu `0`. |
-| `JOIN employee_tree` | Koristi već pronađenog zaposlenog kao roditelja sledećih redova. |
+| Deo upita                        | Šta radi                                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Početni `SELECT`                 | Pronalazi koren hijerarhije i postavlja mu dubinu `0`.                                         |
+| `JOIN employee_tree`             | Koristi već pronađenog zaposlenog kao roditelja sledećih redova.                               |
 | `e.ReportsTo = tree.employee_id` | Povezuje strani ključ deteta sa ID-jem roditelja. Obrnut smer veze bi davao pogrešan obilazak. |
-| `tree.depth + 1` | Uvećava dubinu pri svakom koraku. |
-| Završni `ORDER BY` | Uređuje prikazani rezultat; bez njega SQL ne garantuje redosled. |
+| `tree.depth + 1`                 | Uvećava dubinu pri svakom koraku.                                                              |
+| Završni `ORDER BY`               | Uređuje prikazani rezultat; bez njega SQL ne garantuje redosled.                               |
 
 Razlika u SQL-u iznad dolazi iz šeme, ne iz načina na koji radi `WITH`: SQLite Chinook zadržava nazive poput `EmployeeId`, dok PostgreSQL šema koristi `employee_id`. Nequoted nazivi kolona u PostgreSQL-u su mala slova; ovde zato koristimo stvarne nazive iz svake baze.
 
@@ -256,9 +256,9 @@ Redosled fizičkog obilaska nije isto što i redosled konačnog rezultata. Koris
 
 Ni običan CTE ne znači nužno da baza napravi privremenu tabelu. Pravila optimizacije se razlikuju:
 
-| Sistem | Šta je dovoljno da zapamtiš |
-| ------ | --------------------------- |
-| SQLite | Bez posebne napomene optimizator bira strategiju. Od SQLite 3.35.0 postoje `AS MATERIALIZED` i `AS NOT MATERIALIZED` naznake. `NOT MATERIALIZED` ne zabranjuje apsolutno materijalizaciju; `MATERIALIZED` može da spreči neke optimizacije. |
+| Sistem     | Šta je dovoljno da zapamtiš                                                                                                                                                                                                                                                            |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| SQLite     | Bez posebne napomene optimizator bira strategiju. Od SQLite 3.35.0 postoje `AS MATERIALIZED` i `AS NOT MATERIALIZED` naznake. `NOT MATERIALIZED` ne zabranjuje apsolutno materijalizaciju; `MATERIALIZED` može da spreči neke optimizacije.                                            |
 | PostgreSQL | Običan, bezbočni CTE koji se koristi jednom može biti spojen sa glavnim upitom; CTE koji se koristi više puta se podrazumevano često materijalizuje. `MATERIALIZED` i `NOT MATERIALIZED` mogu da utiču na izbor, ali pogrešan izbor može povećati računanje ili sprečiti optimizacije. |
 
 Za sada nauči praktično pravilo: CTE pre svega poboljšava organizaciju upita; nemoj dodavati materializacione naznake zbog pretpostavke da će upit biti brži. Koristi ih tek kada imaš konkretan razlog i proveri plan izvršavanja u ciljnoj bazi.

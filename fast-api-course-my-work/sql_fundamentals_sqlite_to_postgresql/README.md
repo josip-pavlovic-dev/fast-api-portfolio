@@ -55,7 +55,9 @@ Obrađuje opseg običnog CTE-ja, više zavisnih koraka, početni (_anchor_) i re
 
 ### Etapa 3 — Skupovne operacije
 
-**Planirano:** `UNION`, `UNION ALL`, `INTERSECT` i `EXCEPT` — kako kombinuju rezultatne redove, kako se uklanjaju duplikati i zašto sistemi mogu različito da odrede tipove kombinovanih kolona. Ovo je posebno važno za razumevanje uloge `UNION ALL` u rekurzivnim CTE-jevima. Postojeća [SQLite lekcija o skupovnim operacijama](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md) ostaje praktična polazna tačka.
+**Pripremljeno:** [Skupovne operacije: `UNION`, `INTERSECT` i `EXCEPT`](./03_set_operations.md).
+
+Obrađuje kombinovanje rezultatnih redova, duplikate i multiplicitet, tipove, redosled operatora i razlike u podršci između SQLite-a i PostgreSQL-a. Chinook primeri provereni su u obe lokalne baze. Postojeća [SQLite lekcija o skupovnim operacijama](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md) ostaje praktična polazna tačka.
 
 ### Etapa 4 — Spajanje tekstualnih vrednosti
 
