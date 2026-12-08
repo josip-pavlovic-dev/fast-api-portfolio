@@ -38,7 +38,17 @@ znači isto što i:
 vrednost >= 5 AND vrednost <= 10
 ```
 
-Ova zamena daje isti rezultat kada je izraz deterministički ili kada koristi vrednost kolone istog reda. **Deterministički izraz** vraća isti rezultat za iste ulazne vrednosti; na primer, `ABS(v)` je deterministički za istu vrednost `v`. Determinističnost ne znači da SQLite izraz izračunava samo jednom.
+Ova zamena daje isti rezultat kada je izraz deterministički ili kada koristi vrednost kolone istog reda.
+
+**Deterministički izraz** je izraz koji vraća **isti rezultat za iste ulazne vrednosti.** Na primer, `ABS(v)` je deterministički za istu vrednost `v`. Jednostavno rečeno, rezultat zavisi samo od ulaznih vrednosti, a ne od spoljnog stanja ili slučajnih faktora.
+
+`ABS(5)` uvek daje **istu izlaznu vrednost 5**, bez obzira na spoljne okolnosti, dok funkcije poput `CURRENT_DATE` ili `RANDOM()` mogu davati **različite rezultate pri svakom pozivu**, čak i za iste ulazne vrednosti.
+
+Tako na primer funkcija `RANDOM()` **može vratiti različite brojeve pri svakom pozivu**, što znači da **nije deterministička funkcija.**
+
+Isto tako `CURRENT_DATE` **može davati različite rezultate u različitim danima**, što takođe čini ovu funkciju nedeterminističkom.
+
+Zbog svega navedenog, upotreba **ne determinističkih** izraza u `BETWEEN` uslovima može dovesti do **ne očekivanih rezultata**, jer rezultat zavisi od spoljnog stanja (npr. **trenutnog datuma**) ili slučajnih faktora (npr. funkcije `RANDOM()`), a ne samo od ulaznih vrednosti.
 
 ```sql
 -- v je fiksna vrednost tekućeg reda; ABS(v) daje isti rezultat za isti v.
@@ -51,12 +61,61 @@ SELECT
     (ABS(v) >= 5 AND ABS(v) <= 10) AS preko_dva_poredjenja
 FROM sample
 ORDER BY v;
--- Dva oblika daju isti rezultat za svaki red.
+-- Dva oblika (preko BETWEEN i preko dva poređenja) daju isti rezultat za svaki red.
+╭─────┬───────────────┬──────────────────────╮
+│  v  │ preko_between │ preko_dva_poredjenja │
+╞═════╪═══════════════╪══════════════════════╡
+│ -12 │             0 │                    0 │
+│  -7 │             1 │                    1 │
+│   5 │             1 │                    1 │
+│  10 │             1 │                    1 │
+╰─────┴───────────────┴──────────────────────╯
 ```
 
-Važno je razlikovati **vrednost izraza** od **broja njegovih izračunavanja**. SQLite procenjuje levi izraz u `BETWEEN` jednom. Ako ga napišeš dva puta kao odvojena poređenja, SQLite može da ga proceni pri svakom pojavljivanju. Za deterministički izraz to ne menja rezultat; za nedeterministički izraz može.
+Važno je razlikovati **vrednost izraza** od **broja njegovih izračunavanja (evaluacija).** Pod evaluacijom podrazumevamo koliko puta SQLite zapravo izračunava rezultat izraza tokom izvršavanja upita. Na primer ako izraz sadrži funkciju `RANDOM()`, svaka evaluacija može dati različitu vrednost, dok deterministički izraz poput `ABS(v)` uvek daje isti rezultat za iste ulazne vrednosti.
 
-**Nedeterministički izraz** može dati različitu vrednost pri svakom pozivu. SQLite funkcija `random()` je takav primer:
+```sql
+-- Primer koji ilustruje evaluaciju izraza u BETWEEN i odvojenim poređenjima
+WITH sample(v) AS (
+    VALUES (-12), (-7), (5), (10)
+)
+SELECT
+    v,
+    ABS(v) BETWEEN 5 AND 10 AS preko_between,
+    (ABS(v) >= 5 AND ABS(v) <= 10) AS preko_dva_poredjenja
+FROM sample;
+
+-- Rezultat pokazuje da oba oblika (preko BETWEEN i preko dva poređenja) daju isti rezultat za deterministički izraz ABS(v).
+
+╭─────┬───────────────┬──────────────────────╮
+│  v  │ preko_between │ preko_dva_poredjenja │
+╞═════╪═══════════════╪══════════════════════╡
+│ -12 │             0 │                    0 │
+│  -7 │             1 │                    1 │
+│   5 │             1 │                    1 │
+│  10 │             1 │                    1 │
+╰─────┴───────────────┴──────────────────────╯
+
+
+-- Primer koji ilustruje razliku u evaluaciji nedeterminističkog izraza RANDOM() između BETWEEN i odvojenih poređenja
+
+WITH sample(v) AS (
+    VALUES (-12), (-7), (5), (10)
+)
+SELECT
+    v,
+    RANDOM() BETWEEN 5 AND 10 AS preko_between,
+    (RANDOM() >= 5 AND RANDOM() <= 10) AS preko_dva_poredjenja
+FROM sample;
+```
+
+SQLite **procenjuje/izračunava** izraz `RANDOM()` svaki put kada ga napišeš u upitu. Samim time, rezultat može biti različit pri svakom evaluiranju funkcije `RANDOM()` .
+
+Ako napišeš dva puta `RANDOM()` kao odvojena poređenja u upitu (npr. `RANDOM() >= 5 AND RANDOM() <= 10`), `SQLite` obično odvojeno procenjuje/izračunava vrednost koju vraća funkcija `RANDOM()` u upitu `RANDOM() >= 5` i da zatim iznova proceni/izračuna potpuno novu vrednost koju vraća funkcija `RANDOM()` u upitu `RANDOM() <= 10`.
+
+Za deterministički izraz **evaluacija** ne menja rezultat ali za nedeterministički izraz može značajno uticati na konačni ishod upita, jer se vrednost izraza menja između evaluacija nedeterminističkih poziva.
+
+Primer za **nedeterministički izraz** koji može dati različitu vrednost pri svakom pozivu je SQLite funkcija `random()`, jer svaki njen poziv vraća novu slučajnu vrednost.
 
 ```sql
 -- Jedan poziv random() mora istovremeno biti >= 0 i <= -1, što je nemoguce.
@@ -96,7 +155,7 @@ SELECT
 
 Oba izraza vraćaju `1` u SQLite-u, što predstavlja tačno (`TRUE`).
 
-Reč `AND` između granica deo je sintakse operatora `BETWEEN`. Dodatne uslove navedi posle cele provere opsega; zagrade mogu učiniti grupisanje preglednijim:
+Reč `AND` između granica deo je sintakse operatora `BETWEEN`. Dodatne uslove navedi posle cele provere opsega. Velike ili male zagrade mogu učiniti grupisanje preglednijim:
 
 ```sql
 SELECT InvoiceId, Total

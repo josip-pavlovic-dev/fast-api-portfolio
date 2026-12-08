@@ -53,7 +53,7 @@ Svaka etapa sadrži pripremljene materijale i praktične primere koji omogućava
 
 **Pripremljeno u ovoj etapi:** [Kako čitati SQL upit i šta radi `WITH`](./01_query_structure_and_cte_basics.md).
 
-Obrađuje **redosled klauzula, razliku između redosleda pisanja i logičkog tumačenja, CTE definisan sa `WITH`, `VALUES` kao mali izvor redova i kratak uvod u `WITH RECURSIVE`**.
+Vežbaj prvo primere u `SQLite`-u, pa pokreni odgovarajuće `PostgreSQL` primere na kraju. Lekcija objašnjava **redosled klauzula naspram logičkog toka upita, `WHERE` i `HAVING`, grupisanje i agregate, CTE-jeve i njihove zavisnosti, `VALUES` i razlike u tipovima, materijalizaciju, PostgreSQL data-modifying CTE-jeve i početni pregled rekurzije**. Uključuje i prenosivost upita, Mermaid dijagrame, samostalnu proveru i vezu sa SQLAlchemy 2.0.
 
 Pokazuje i jednu korisnu razliku: **SQLite dozvoljava rekurzivni CTE bez ključne reči `RECURSIVE`, ali PostgreSQL zahteva tu ključnu reč**. Zato ćemo je u prenosivim primerima uvek pisati.
 
