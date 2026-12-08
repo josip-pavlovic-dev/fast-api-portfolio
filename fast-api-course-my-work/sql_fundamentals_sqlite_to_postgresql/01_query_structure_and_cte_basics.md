@@ -8,7 +8,7 @@ Za ponavljanje samog `SELECT`-a pogledaj i [SQLite lekciju iz oblasti 02](../sql
 
 ---
 
-## 1. Jedan upit može imati više imenovanih koraka
+## 1. Jedan upit može imati više imenovanih koraka (CTE-jevi)
 
 Osnovni upit može početi sa `SELECT`:
 
@@ -31,7 +31,7 @@ SELECT ...
 FROM ime_koraka;
 ```
 
-`WITH` i završni `SELECT` nisu dve odvojene naredbe. Zajedno čine jednu SQL naredbu; završni `;` obično je označava u SQL skripti ili komandnom alatu. Upit unutar zagrada je definicija pomoćnog koraka, a spoljašnji upit ga koristi kao izvor redova.
+`WITH` i završni `SELECT` nisu dve odvojene naredbe. Zajedno čine jednu SQL naredbu; završni `;` obično je označava u SQL skripti ili komandnom alatu. Upit unutar zagrada je definicija pomoćnog koraka, a spoljašnji upit ga koristi kao izvor redova. Ovakvi imenovani koraci poznati su kao **CTE-jevi** (_Common Table Expressions_).
 
 ---
 
@@ -95,26 +95,36 @@ Logički rezultat oba izraza je isti u oba sistema. Prikaz Boolean vrednosti zav
 
 `BETWEEN` uključuje obe granice. Zbog toga su apsolutne vrednosti `5`, `7` i `10` unutar opsega od 5 do 10, dok je `12` izvan njega.
 
+---
+
 ### Čitanje `WITH` dela
 
-- `WITH` najavljuje pomoćni upit, odnosno **CTE** (_Common Table Expression_).
-- `sample` je ime tog CTE-ja. Možeš ga zamisliti kao izvor redova koji je dostupan glavnom upitu.
-- `(v)` daje ime jedinoj izlaznoj koloni CTE-ja.
-- `AS (...)` sadrži upit koji definiše redove CTE-ja.
+- `WITH` najavljuje **pomoćni upit**, odnosno **CTE** (_Common Table Expression_).
+- `CTE` omogućava da se **složeni upiti razlože na manje, imenovane korake, što olakšava čitanje, razumevanje i održavanje SQL koda.** Svaki `CTE` je definisan **unutar jedne `SQL` naredbe** i postoji samo tokom njenog izvršavanja, što ga **razlikuje od trajnih tabela.**
+
+- U praksi, `CTE`-jevi se često koriste za **organizovanje složenih upita, kreiranje privremenih skupova podataka i implementaciju rekurzivnih upita bez potrebe za stvaranjem trajnih tabela.**
+
+- `sample` je **ime** tog `CTE`-ja. Možeš ga zamisliti kao **izvor redova koji je dostupan glavnom upitu.** Ovo ime je **lokalno** za tu `SQL` naredbu i **ne postoji van nje.**
+
+- `(v)` daje ime jedinoj izlaznoj koloni `CTE`-ja. Ovo ime se koristi u spoljašnjem `SELECT` delu za referenciranje te kolone.
+
+- `AS (...)` sadrži **upit koji definiše redove `CTE`-ja.**
 - `VALUES (-12), (-7), (5), (10)` pravi četiri reda sa po jednom vrednošću. Svaki par zagrada predstavlja jedan red.
 - Spoljašnji `SELECT` čita CTE preko `FROM sample`, baš kao što bi čitao tabelu.
-- `AS preko_between` i `AS preko_dva_poredjenja` daju imena kolonama rezultata; ne menjaju nazive kolona u bazi.
-- `ORDER BY v` izričito određuje redosled prikazanih redova.
+- `AS preko_between` i `AS preko_dva_poredjenja` daju **imena kolonama rezultata.** Ne menjaju nazive kolona u bazi.
+- `ORDER BY v` izričito **određuje redosled prikazanih redova.** Bez njega, redosled može biti **proizvoljan i zavisi od implementacije baze podataka.**
 
 Naziv `sample` nije Python promenljiva niti trajna tabela. Python analogija može pomoći: oba naziva olakšavaju pozivanje na međukorak. Ali CTE je definisan **unutar jedne SQL naredbe**, predstavlja skup redova, a ne Python objekat; nakon završetka naredbe njegovo ime više nije dostupno.
 
-`VALUES` je zgodan za kratke, samostalne primere i probne skupove podataka. U ovom primeru koristi se samo jedna vrsta vrednosti — celi brojevi — pa ne ulazimo još u razlike u tipizaciji između SQLite-a i PostgreSQL-a.
+`VALUES` je zgodan za **kratke, samostalne primere i probne skupove podataka**.
+
+U ovom primeru koristi se samo **jedna vrsta vrednosti** — celi brojevi (`INTEGER`) — pa ne ulazimo još u **razlike u tipizaciji između `SQLite`-a i `PostgreSQL`-a.** Naprednije primere sa različitim tipovima i konverzijama ostavljamo za kasnije etape.
 
 ---
 
 ## 4. Prvi pogled na `WITH RECURSIVE` i `UNION ALL`
 
-Rekurzivni CTE je pomoćni upit koji se poziva na sopstveni rezultat. Sledeći primer broji od 1 do 3:
+**Rekurzivni `CTE` je pomoćni upit koji se poziva na sopstveni rezultat unutar iste `SQL` naredbe sa početnim (_anchor_) i rekurzivnim delom.** Početni deo definiše osnovni skup redova, dok rekurzivni deo generiše nove redove na osnovu prethodnih. Sledeći primer broji od 1 do 3:
 
 ```sql
 WITH RECURSIVE numbers(n) AS (
@@ -155,18 +165,20 @@ Ovo je samo pregled. Početni i rekurzivni deo, uslov zaustavljanja i ciklusi de
 
 Za prenosive rekurzivne primere uvek koristi `WITH RECURSIVE`. Obrati pažnju i na tipove: upit sa celim brojevima kao iznad je jednostavan za oba sistema, ali mešanje tekstualnih i numeričkih vrednosti može zahtevati različite konverzije.
 
-SQL naredbe su odvojene od komandnih alata. Na primer, `SELECT ...;` je SQL, dok je `.tables` posebna komanda SQLite CLI-ja. U `psql`-u postoje druge meta-komande, koje nisu SQL naredbe i biće obrađene uz PostgreSQL okruženje.
+`SQL` naredbe su odvojene od komandnih alata. Na primer, `SELECT ...;` je `SQL` naredba, dok je `.tables` posebna komanda `SQLite CLI`-ja. U `psql`-u postoje **druge meta-komande**, koje nisu `SQL` naredbe i biće obrađene u `PostgreSQL` okruženje.
 
 ---
 
 ## 6. Šta zapamtiti sada
 
 - `WITH` stavlja jedan ili više imenovanih pomoćnih upita ispred glavne naredbe.
-- CTE ime važi u okviru jedne SQL naredbe; ono samo po sebi ne pravi trajnu tabelu.
+- `CTE` ime važi u okviru jedne `SQL` naredbe; ono samo po sebi ne pravi trajnu tabelu.
 - `FROM sample` čita redove koje je definisao `sample`.
-- Sintaksni redosled klauzula i konceptualni tok obrade nisu isto što ni fizički plan izvršavanja.
+- Sintaksni redosled klauzula i konceptualni tok obrade nisu isto što ni fizički plan izvršavanja `SQL` naredbe.
 - Za prenosivost napiši `WITH RECURSIVE` za rekurzivne CTE-jeve, čak i kada SQLite prihvata kraći oblik.
 - `UNION ALL` čuva ponovljene redove; njegovu ulogu u rekurziji razmatra [Etapa 2](./02_ctes_and_recursive_queries.md), a skupovne operacije detaljno obrađuje [Etapa 3](./README.md#etapa-3--skupovne-operacije).
+
+---
 
 ### Kratka samostalna provera
 
@@ -179,7 +191,9 @@ SQL naredbe su odvojene od komandnih alata. Na primer, `SELECT ...;` je SQL, dok
 
 ## Veza sa SQLAlchemy 2.0
 
-SQLAlchemy 2.0 gradi SQL upite pomoću Python izraza. `select()` predstavlja upit, a `.cte("ime")` pretvara taj upit u imenovani CTE:
+`SQLAlchemy 2.0` gradi `SQL` upite pomoću `Python` izraza, omogućavajući programerima da pišu deklarativni kod koji se prevodi u odgovarajući `SQL` za ciljnu bazu podataka.
+
+`select()` predstavlja upit, a `.cte("ime")` pretvara taj upit u imenovani CTE:
 
 ```python
 from sqlalchemy import literal, select
@@ -188,17 +202,18 @@ sample = select(literal(5).label("v")).cte("sample")
 statement = select(sample.c.v)
 ```
 
-Ovde `sample` jeste Python ime koje drži SQLAlchemy objekat, dok `sample` u generisanom SQL-u predstavlja CTE. SQLAlchemy koristi dijalekt baze pri generisanju naredbe, ali učenje samog SQL značenja ostaje važno — posebno kada se prelazi između SQLite-a i PostgreSQL-a.
+Ovde `sample` jeste `Python` ime koje drži `SQLAlchemy` objekat, dok `sample` u generisanom `SQL`-u predstavlja `CTE`. `SQLAlchemy` koristi dijalekt baze pri generisanju `SQL` naredbe, ali učenje samog `SQL` značenja ostaje važno — posebno kada se prelazi između `SQLite`-a i `PostgreSQL`-a.
 
 ---
 
 ## Zvanična dokumentacija i povezane lekcije
 
-- [SQLite: `WITH` clause](https://www.sqlite.org/lang_with.html)
-- [SQLite: `SELECT` statement](https://www.sqlite.org/lang_select.html)
-- [PostgreSQL 19: `WITH` queries](https://www.postgresql.org/docs/19/queries-with.html)
-- [PostgreSQL 19: `SELECT`](https://www.postgresql.org/docs/19/sql-select.html)
+- [SQLite: WITH clause](https://www.sqlite.org/lang_with.html)
+- [SQLite: SELECT statement](https://www.sqlite.org/lang_select.html)
+- [PostgreSQL 19: WITH queries](https://www.postgresql.org/docs/19/queries-with.html)
+- [PostgreSQL 19: SELECT](https://www.postgresql.org/docs/19/sql-select.html)
 - [Postojeća SQLite lekcija o CTE-jevima](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md)
-- [Postojeća SQLite lekcija o `UNION`, `INTERSECT` i `EXCEPT`](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)
+
+- [Postojeća SQLite lekcija o UNION, INTERSECT i EXCEPT](../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)
 
 ---
