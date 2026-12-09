@@ -38,9 +38,9 @@ znači isto što i:
 vrednost >= 5 AND vrednost <= 10
 ```
 
-Ova zamena daje isti rezultat kada je izraz deterministički ili kada koristi vrednost kolone istog reda.
+Ovakav način ponašanja znači da `BETWEEN` daje isti rezultat kada je izraz **deterministički** i zavisi samo od ulaznih vrednosti, a ne od spoljnog stanja ili slučajnih faktora.
 
-**Deterministički izraz** je izraz koji vraća **isti rezultat za iste ulazne vrednosti.** Na primer, `ABS(v)` je deterministički za istu vrednost `v`. Jednostavno rečeno, rezultat zavisi samo od ulaznih vrednosti, a ne od spoljnog stanja ili slučajnih faktora.
+**Deterministički izraz** je izraz koji vraća **isti rezultat za iste ulazne vrednosti.** Na primer, `ABS(v)` je deterministički za istu vrednost `v`. Jednostavno rečeno, **rezultat zavisi samo od ulaznih vrednosti, a ne od spoljnog stanja ili slučajnih faktora.**
 
 `ABS(5)` uvek daje **istu izlaznu vrednost 5**, bez obzira na spoljne okolnosti, dok funkcije poput `CURRENT_DATE` ili `RANDOM()` mogu davati **različite rezultate pri svakom pozivu**, čak i za iste ulazne vrednosti.
 
@@ -72,10 +72,12 @@ ORDER BY v;
 ╰─────┴───────────────┴──────────────────────╯
 ```
 
-Važno je razlikovati **vrednost izraza** od **broja njegovih izračunavanja (evaluacija).** Pod evaluacijom podrazumevamo koliko puta SQLite zapravo izračunava rezultat izraza tokom izvršavanja upita. Na primer ako izraz sadrži funkciju `RANDOM()`, svaka evaluacija može dati različitu vrednost, dok deterministički izraz poput `ABS(v)` uvek daje isti rezultat za iste ulazne vrednosti.
+Važno je razlikovati **vrednost izraza** od **broja njegovih izračunavanja (evaluacija).** Pod **evaluacijom** podrazumevamo koliko puta `SQLite` zapravo izračunava rezultat izraza tokom izvršavanja upita.
+
+Na primer ako izraz sadrži funkciju `RANDOM()`, **svaka evaluacija može dati različitu vrednost**, dok deterministički izraz poput `ABS(v)` uvek daje isti rezultat za iste ulazne vrednosti.
 
 ```sql
--- Primer koji ilustruje evaluaciju izraza u BETWEEN i odvojenim poređenjima
+-- Primer koji ilustruje evaluaciju izraza u BETWEEN i odvojenim poređenjima, deterministički izraz
 WITH sample(v) AS (
     VALUES (-12), (-7), (5), (10)
 )
@@ -103,10 +105,37 @@ WITH sample(v) AS (
     VALUES (-12), (-7), (5), (10)
 )
 SELECT
-    v,
-    RANDOM() BETWEEN 5 AND 10 AS preko_between,
-    (RANDOM() >= 5 AND RANDOM() <= 10) AS preko_dva_poredjenja
-FROM sample;
+    v as vrednost,
+    ABS(v) AS aps_vrednost,
+    RANDOM() AS random_vrednost,
+    ABS(v) BETWEEN 5 AND 10 AS aps_between,
+    (ABS(v) >= 5 AND ABS(v) <= 10) AS aps_dva_poređenja,
+    RANDOM() BETWEEN 5 AND 10 AS random_between,
+    (RANDOM() >= 5 AND RANDOM() <= 10) AS random_dva_poređenja
+FROM sample
+ORDER BY aps_vrednost, vrednost DESC, random_vrednost DESC;
+
+-- Rezultat pokazuje kako se RANDOM() evaluira svaki put kada se pozove, što može dovesti do različitih rezultata između BETWEEN i odvojenih poređenja.
+
+╭──────────┬──────────────┬──────────────────────┬─────────────┬────────────────────┬────────────────┬──────────────────────╮
+│ vrednost │ aps_vrednost │   random_vrednost    │ aps_between │ aps_dva_poređenja  │ random_between │ random_dva_poređenja │
+╞══════════╪══════════════╪══════════════════════╪═════════════╪════════════════════╪════════════════╪══════════════════════╡
+│        5 │            5 │   868658658575845329 │           1 │                  1 │              0 │                    1 │
+│       -7 │            7 │ -5846495455679907005 │           1 │                  1 │              0 │                    0 │
+│       10 │           10 │  4374884099390904344 │           1 │                  1 │              0 │                    0 │
+│      -12 │           12 │  -184964072191721340 │           0 │                  0 │              0 │                    0 │
+╰──────────┴──────────────┴──────────────────────┴─────────────┴────────────────────┴────────────────┴──────────────────────╯
+
+-- Ponovni primer evaluacije RANDOM() funkcije u upitu daje različite rezultate pri svakom izvršavanju, jer se funkcija RANDOM() procenjuje nezavisno svaki put kada se pozove. Samim time i uslovi poređenja koji uključuju RANDOM() takođe mogu davati različite rezultate pri svakom izvršavanju upita.
+
+╭──────────┬──────────────┬──────────────────────┬─────────────┬────────────────────┬────────────────┬──────────────────────╮
+│ vrednost │ aps_vrednost │   random_vrednost    │ aps_between │ aps_dva_poređenja  │ random_between │ random_dva_poređenja │
+╞══════════╪══════════════╪══════════════════════╪═════════════╪════════════════════╪════════════════╪══════════════════════╡
+│        5 │            5 │  1867329813765685861 │           1 │                  1 │              0 │                    1 │
+│       -7 │            7 │ -1437948444750279390 │           1 │                  1 │              0 │                    1 │
+│       10 │           10 │ -2485163611448131027 │           1 │                  1 │              0 │                    0 │
+│      -12 │           12 │   934652456507315432 │           0 │                  0 │              0 │                    0 │
+╰──────────┴──────────────┴──────────────────────┴─────────────┴────────────────────┴────────────────┴──────────────────────╯
 ```
 
 SQLite **procenjuje/izračunava** izraz `RANDOM()` svaki put kada ga napišeš u upitu. Samim time, rezultat može biti različit pri svakom evaluiranju funkcije `RANDOM()` .
@@ -125,21 +154,140 @@ SELECT random() BETWEEN 0 AND -1 AS jedan_poziv; -- uvek 0 (FALSE)
 SELECT random() >= 0 AND random() <= -1 AS dva_poziva; -- može vratiti 1 (TRUE)
 
 -- Ponavljanje čini razliku vidljivijom; tačan broj zavisi od slučajnih vrednosti.
-WITH RECURSIVE pokusaji(n) AS (
+WITH RECURSIVE pokušaji(n) AS (
     VALUES (1)
     UNION ALL
-    SELECT n + 1 FROM pokusaji WHERE n < 1000
+    SELECT n + 1 FROM pokušaji WHERE n < 1000
 )
 SELECT
-    SUM(random() BETWEEN 0 AND -1) AS tacni_between,
-    SUM(random() >= 0 AND random() <= -1) AS tacna_dva_poredjenja,
-    COUNT(*) AS broj_pokusaja
-FROM pokusaji;
+    SUM(random() BETWEEN 0 AND -1) AS tačni_between,
+    SUM(random() >= 0 AND random() <= -1) AS tačna_dva_poređenja,
+    COUNT(*) AS broj_pokušaja
+FROM pokušaji;
+
+╭───────────────┬──────────────────────┬───────────────╮
+│ tačni_between │ tačna_dva_poređenja  │ broj_pokušaja │
+╞═══════════════╪══════════════════════╪═══════════════╡
+│             0 │                  264 │          1000 │
+╰───────────────┴──────────────────────┴───────────────╯
+
+-- Ponavljanje eksperimenta pokazuje kako se rezultat menja pri svakom pokretanju.
+
+╭───────────────┬─────────────────────┬───────────────╮
+│ tačni_between │ tačna_dva_poređenja │ broj_pokušaja │
+╞═══════════════╪═════════════════════╪═══════════════╡
+│             0 │                 273 │          1000 │
+╰───────────────┴─────────────────────┴───────────────╯
 ```
 
-Prvi zbir je uvek `0`. Drugi obično sadrži neke tačne slučajeve, ali njegov broj menja se pri svakom pokretanju.
+Prvi zbir (`tačni_between`) je uvek `0` zbog prirode operatora `BETWEEN`. Naime, nijedna slučajna vrednost ne može biti istovremeno veća ili jednaka `0` i manja ili jednaka `-1`. RANDOM() generiše celobrojne vrednosti (`INTEGER`) u intervalu od `-9223372036854775808` do `9223372036854775807`. Samim time, nijedna vrednost ne može zadovoljiti uslov između 0 i -1 pošto je taj opseg prazan i ne postoji nijedan broj koji bi mogao biti u njemu pa SQL izraz `random() BETWEEN 0 AND -1` uvek vraća `0` (FALSE).
+
+Drugi zbir (`tačna_dva_poređenja`) obično sadrži neke tačne slučajeve, ali se broj tačnih slučajeva **menja** pri svakom pokretanju. Razlog je što se u izrazu `random() >= 0 AND random() <= -1` pozivaju dve **nezavisne slučajne vrednosti** za razliku od `random() BETWEEN 0 AND -1` kod kojeg se koristi **jedna vrednost za oba dela provere**. Dakle, prvi deo (`random() >= 0`) može biti tačan, dok drugi gotovo nikada neće biti tačan (`random() <= -1`), pa ukupni rezultat zavisi od kombinacije tih poziva pri svakom izvršavanju upita (procenjuje se istinitost različitih kombinacija `TRUE and FALSE`), što objašnjava zašto se vrednost `tačna_dva_poređenja` razlikuje između različitih pokretanja upita i **može biti različita svaki put kada se upit izvrši**, čak i kada se broj pokušaja (`broj_pokušaja`) ostane isti, jer se svaki put generišu nove slučajne vrednosti.
 
 Ako pozoveš `random()` tokom `INSERT`-a i upišeš rezultat u tabelu, slučajna vrednost se izračunava tada. Kasniji `SELECT` čita već sačuvanu vrednost kolone; sam po sebi ne poziva ponovo `random()`.
+
+```sql
+-- Kreiranje tabele i ubacivanje slučajnih vrednosti u SQLite-u
+-- Ovaj primer demonstrira kako se vrednosti generišu pomoću RANDOM() i čuvaju u tabeli,
+-- što omogućava kasnije upite bez ponovnog generisanja slučajnih brojeva preko funkcije RANDOM().
+
+-- Koristimo TEMP tabelu da ne menjamo Chinook bazu.
+-- Ako ponovo pokreneš primer u istoj CLI sesiji, prethodna sačuvana TEMP tabela se prvo uklanja.
+DROP TABLE IF EXISTS temp.random_vrednosti;
+
+CREATE TEMP TABLE random_vrednosti (
+    id INTEGER PRIMARY KEY,
+    generisana_vrednost_pri_insertu INTEGER NOT NULL
+);
+
+-- RANDOM() se poziva prilikom INSERT-a, jednom za svaki red.
+INSERT INTO random_vrednosti (generisana_vrednost_pri_insertu)
+VALUES
+    (random()),
+    (random()),
+    (random());
+
+-- Čitamo vrednosti koje su sačuvane u tabeli.
+SELECT * FROM random_vrednosti;
+
+╭────┬──────────────────────╮
+│ id │ generisana_vredno... │
+╞════╪══════════════════════╡
+│  1 │  7305576907753852218 │
+│  2 │ -4972558503674157961 │
+│  3 │  -172629790186752411 │
+╰────┴──────────────────────╯
+
+-- Čitanje na isti način, ali eksplicitno navodimo kolone koje želimo da prikažemo.
+SELECT id, generisana_vrednost_pri_insertu
+FROM random_vrednosti
+ORDER BY id;
+
+╭────┬──────────────────────╮
+│ id │ generisana_vredno... │
+╞════╪══════════════════════╡
+│  1 │  7305576907753852218 │
+│  2 │ -4972558503674157961 │
+│  3 │  -172629790186752411 │
+╰────┴──────────────────────╯
+
+-- Ponovljeno čitanje vraća iste vrednosti iz kolone `generisana_vrednost_pri_insertu`, što potvrđuje da su vrednosti sačuvane u tabeli, a ne generisane ponovo.
+
+SELECT id, generisana_vrednost_pri_insertu
+FROM random_vrednosti
+ORDER BY id;
+
+╭────┬──────────────────────╮
+│ id │ generisana_vredno... │
+╞════╪══════════════════════╡
+│  1 │  7305576907753852218 │
+│  2 │ -4972558503674157961 │
+│  3 │  -172629790186752411 │
+╰────┴──────────────────────╯
+
+-- Ovde se RANDOM() izričito poziva tokom SELECT-a i generiše novu vrednost za svaki red, nezavisno od sačuvane vrednosti.
+-- Sačuvana vrednost ostaje ista, a nova vrednost se izračunava za svaki pojedinačni red u okviru upita.
+
+SELECT
+    id,
+    generisana_vrednost_pri_insertu AS sačuvana_vrednost,
+    random() AS nova_vrednost
+FROM random_vrednosti
+ORDER BY id;
+
+╭────┬──────────────────────┬──────────────────────╮
+│ id │  sačuvana_vrednost   │    nova_vrednost     │
+╞════╪══════════════════════╪══════════════════════╡
+│  1 │  7305576907753852218 │  1356359725303787797 │
+│  2 │ -4972558503674157961 │ -6641868328319769406 │
+│  3 │  -172629790186752411 │ -4029851110049015145 │
+╰────┴──────────────────────┴──────────────────────╯
+
+-- Pokreni isti upit ponovo: sačuvana_vrednost ostaje ista, nova_vrednost se generiše ponovo za svaki red, nezavisno od prethodnih vrednosti.
+
+SELECT
+    id,
+    generisana_vrednost_pri_insertu AS sačuvana_vrednost,
+    random() AS nova_vrednost
+FROM random_vrednosti
+ORDER BY id;
+
+╭────┬──────────────────────┬──────────────────────╮
+│ id │  sačuvana_vrednost   │    nova_vrednost     │
+╞════╪══════════════════════╪══════════════════════╡
+│  1 │  7305576907753852218 │ -3769699917390213390 │
+│  2 │ -4972558503674157961 │  1588827300829580467 │
+│  3 │  -172629790186752411 │  5397982524222975699 │
+╰────┴──────────────────────┴──────────────────────╯
+
+-- TEMP tabela važi samo u ovoj vezi i nestaje kada se SQLite CLI zatvori.
+```
+
+Prva dva `SELECT` upita prikazuju **iste vrednosti**, jer čitaju sačuvane podatke. U poslednja dva upita kolona `sačuvana_vrednost` ostaje ista, dok `random()` pravi nove slučajne vrednosti (`nova_vrednost`) tokom svakog izvršavanja upita.
+
+Ovim se dokazuje da se funkcija `random()` poziva za **svaki red pojedinačno** kada se koristi u okviru `SELECT` upita, pošto se rezultat ne deli između redova pa `SELECT` vraća različite vrednosti za `nova_vrednost` čak i kada se upit ponovi.
+
+**NAPOMENA:** Moguće je da se slučajno neka `nova_vrednost` **poklopi sa prethodnom.** Važno je da se funkcija ponovo poziva, a ne da njen **svaki rezultat mora biti drugačiji.**
 
 ---
 
@@ -155,7 +303,9 @@ SELECT
 
 Oba izraza vraćaju `1` u SQLite-u, što predstavlja tačno (`TRUE`).
 
-Reč `AND` između granica deo je sintakse operatora `BETWEEN`. Dodatne uslove navedi posle cele provere opsega. Velike ili male zagrade mogu učiniti grupisanje preglednijim:
+Reč `AND` između granica **deo je sintakse operatora** `BETWEEN`, znači **ne predstavlja logički operator u ovom kontekstu i gled se kao jedna celina.** Ne mešaj ga sa logičkim `AND`. Svaki dodatni uslov koji želiš da primeniš na rezultate `BETWEEN` stavi nakon cele provere opsega. U suprotnom može doći do pogrešnog tumačenja upita i neočekivanih rezultata.
+
+Ne pokušavaj da menjaš redosled granica ili da koristiš logički `AND` unutar same provere opsega. Dodatne uslove navedi posle cele provere opsega. Velike ili male zagrade mogu učiniti grupisanje preglednijim: na taj način jasno odvajaš opseg od dodatnih logičkih uslova i izbegavaš konfuziju u interpretaciji upita. Uvek se drži sintakse `BETWEEN <donja_granica> AND <gornja_granica>` i koristi logički `AND` samo za spajanje sa drugim uslovima.
 
 ```sql
 SELECT InvoiceId, Total
