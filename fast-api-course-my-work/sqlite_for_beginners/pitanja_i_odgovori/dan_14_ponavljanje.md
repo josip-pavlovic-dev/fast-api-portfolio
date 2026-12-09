@@ -1,0 +1,296 @@
+# Dan 14 — Ponavljanje
+
+## Pitanje: Zašto se u koloni `nova_vrednost` pojavljuju tri slučajne vrednosti?
+
+Tvoja pretpostavka je blizu, ali je važno precizno odvojiti **broj redova** od **vrednosti u koloni**. U upitu koji čita `random_vrednosti`, tabela je izvor redova (`FROM random_vrednosti`). Ako izvor ima tri reda i nijedan nije uklonjen uslovom `WHERE`, rezultat upita ima tri reda.
+
+`SELECT` zatim određuje koje se vrednosti prikazuju za svaki od tih redova. U ovom izrazu:
+
+```sql
+SELECT
+    id,
+    generisana_vrednost_pri_insertu AS sačuvana_vrednost,
+    random() AS nova_vrednost
+FROM random_vrednosti
+ORDER BY id;
+```
+
+- `id` i `generisana_vrednost_pri_insertu` čitaju vrednosti već sačuvane u trenutnom redu tabele.
+
+- `random()` je poziv funkcije u izrazu za rezultat. Za svaki red koji upit vrati, SQLite izračunava tu funkciju i stavlja njen rezultat u `nova_vrednost`.
+- Zato tri izvorna reda daju tri izlazna reda, a u svakom od njih nalazi se po jedna nova vrednost iz `random()`.
+
+Dakle, nije **sadržaj** kolone `sačuvana_vrednost` ono što pokreće generisanje brojeva. Razlog je to što `FROM` daje tri reda koje upit obrađuje, a izraz `random()` je deo rezultata za svaki od tih redova. Čak i kada bi sačuvane vrednosti bile iste, i dalje bi se dobio po jedan poziv `random()` za svaki vraćeni red.
+
+---
+
+### Proveri ovo u SQLite CLI-ju
+
+Ovaj samostalan primer pravi tri ulazna reda pomoću `VALUES`, pa možeš pokrenuti bez tabele iz prethodne lekcije:
+
+```sql
+WITH izvorni_redovi(id, sacuvana_vrednost) AS (
+    VALUES
+        (1, 100),
+        (2, 200),
+        (3, 300)
+)
+SELECT
+    id,
+    sacuvana_vrednost,
+    random() AS nova_vrednost
+FROM izvorni_redovi
+ORDER BY id;
+```
+
+Rezultat ima tri reda. Brojevi u `nova_vrednost` biće drugačiji pri sledećem izvršavanju, ali će broj redova ostati tri dok ulazni skup i uslovi upita ostaju isti.
+
+Uporedi to sa upitom bez izvora redova:
+
+```sql
+SELECT random() AS jedna_vrednost;
+```
+
+U SQLite-u ovaj upit vraća jedan red, pa se u rezultatu vidi jedna vrednost. Ako izvorne redove filtriraš, broj vidljivih vrednosti se smanjuje zajedno sa brojem preostalih redova:
+
+```sql
+WITH izvorni_redovi(id, sacuvana_vrednost) AS (
+    VALUES
+        (1, 100),
+        (2, 200),
+        (3, 300)
+)
+SELECT
+    id,
+    random() AS nova_vrednost
+FROM izvorni_redovi
+WHERE id > 1
+ORDER BY id;
+```
+
+Ovde `WHERE` ostavlja dva reda (`id` 2 i 3), zato rezultat prikazuje dve nove slučajne vrednosti.
+
+**Zapamti tok:** `FROM` daje redove → `WHERE` po potrebi uklanja neke od njih → `SELECT` izračunava izlazne izraze za preostale redove. `ORDER BY id` samo uređuje te redove; ne uzrokuje dodatne pozive funkcije.
+
+Poziv `random()` ne zavisi od sačuvane vrednosti i ne garantuje jedinstvene brojeve. Moguće je da se dve generisane vrednosti slučajno poklope; bitno je da se funkcija izračunava za svaki red rezultata, a ne da svaki broj mora biti različit. Ovo je isti obrazac kao u [primeru lekcije o `BETWEEN`](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md).
+
+## Zaključak
+
+```sql
+WITH izvorni_redovi(id, sacuvana_vrednost) AS (
+    VALUES
+        (1, 100),
+        (2, 200),
+        (3, 300)
+)
+
+-- Izvorni redovi su definisani, sada se generišu nasumični brojevi za svaki red.
+SELECT
+    random() as random_broj
+FROM izvorni_redovi;
+
+╭─────────────────────╮
+│     random_broj     │
+╞═════════════════════╡
+│ 7356441200270402129 │
+│ -892699111958905758 │
+│  376010440946675297 │
+╰─────────────────────╯
+```
+
+Ako se izvor redova `FROM` promeni ili filtrira (`WHERE` uslovom, `ORDER BY` klauzulom, `LIMIT` ili drugim mehanizmima koji utiču na broj redova), **broj generisanih nasumičnih vrednosti će se prilagoditi broju preostalih redova.**
+
+Funkcija `random()` se poziva za **svaki red koji ostane** nakon primene `FROM` i eventualnog `WHERE` uslova, što znači da se **broj poziva funkcije direktno povezuje sa brojem redova koji se obrađuju.**
+
+---
+
+## Pitanje: Zašto `SELECT 'free' > 0` vraća `1`?
+
+U SQLite-u, `'free'` je vrednost klase skladištenja `TEXT`, dok je `0` vrednost klase `INTEGER`. Obe strane su literali, a ne kolone tabele, pa ovde nema afiniteta kolone koji bi pokušao da ih pretvori u isti tip.
+
+Kada poredi vrednosti različitih klasa, SQLite brojeve (`INTEGER` i `REAL`) postavlja ispred tekstualnih vrednosti (`TEXT`), a tekst ispred `BLOB` vrednosti. Zato je svaka ne-`NULL` tekstualna vrednost veća od numeričke vrednosti u ovakvom poređenju. Rezultat je `TRUE`, koji SQLite CLI prikazuje kao `1`.
+
+To **ne znači** da SQLite poredi slova `free` sa cifrom `0` po abecednom redu, niti da automatski pretvara tekst `free` u broj nula.
+
+---
+
+### Proveri klase i rezultat
+
+```sql
+SELECT
+    typeof('free') AS text_class,
+    typeof(0) AS number_class,
+    'free' > 0 AS text_greater_than_number,
+    0 > 'free' AS number_greater_than_text,
+    'free' = 0 AS values_are_equal;
+```
+
+Očekivani rezultat je `text`, `integer`, `1`, `0`, `0`. Pošto su klase različite, redosled klasa odlučuje poređenje; sadržaj tekstualne vrednosti ne pretvara se automatski u broj.
+
+---
+
+### Šta se menja ako eksplicitno pretvorimo tekst u broj?
+
+```sql
+SELECT
+    CAST('free' AS NUMERIC) AS converted_value,
+    typeof(CAST('free' AS NUMERIC)) AS converted_class,
+    CAST('free' AS NUMERIC) > 0 AS converted_comparison;
+```
+
+U SQLite-u `CAST('free' AS NUMERIC)` daje celobrojnu vrednost `0`, pa je poređenje `0 > 0` netačno i CLI prikazuje `0`.
+
+`CAST` je eksplicitna konverzija, a ne provera da li je tekst ispravan broj; zato nemoj koristiti ovaj rezultat kao validaciju numeričkog ulaza.
+
+---
+
+### Važna napomena: afinitet kolone može promeniti poređenje
+
+Kada je operand kolona tabele, njen deklarisani afinitet može uticati na konverziju drugog operanda pre poređenja. Uporedi tekstualnu kolonu sa dva literala:
+
+```sql
+DROP TABLE IF EXISTS temp.text_affinity_demo;
+
+CREATE TEMP TABLE text_affinity_demo (
+    text_value TEXT
+);
+
+INSERT INTO temp.text_affinity_demo (text_value)
+VALUES ('10');
+
+SELECT
+    text_value,
+    typeof(text_value) AS storage_class,
+    text_value > 2 AS comparison_with_text_column,
+    '10' > 2 AS comparison_between_literals
+FROM temp.text_affinity_demo;
+
+DROP TABLE temp.text_affinity_demo;
+```
+
+Za red sa vrednošću `'10'`, poređenje preko `TEXT` kolone daje `0`, a poređenje dva literala daje `1`:
+
+- `text_value > 2`: `TEXT` afinitet kolone primenjuje tekstualni afinitet na `2`. Porede se tekstovi `'10'` i `'2'`; po tekstualnom redosledu `'10'` dolazi pre `'2'`, pa rezultat nije tačan.
+
+- `'10' > 2`: nijedna strana nije kolona koja bi nametnula afinitet. SQLite poredi klasu `TEXT` sa klasom `INTEGER`, pa je tekst veći od broja i rezultat je tačan.
+
+**Zapamti:** Nemoj **nikada** pretpostaviti da `SQLite` uvek _automatski_ pretvara tekst koji izgleda kao broj u **numeričku vrednost** pri poređenju. Ishod zavisi od klasa skladištenja u `SQLite`-u (`TEXT`, `INTEGER`, `REAL`, `BLOB`), a afinitet kolone iz definicije tabele (`CREATE TABLE ...`) može uticati na konverziju.
+
+Za ovu temu pogledaj i [lekciju o SQLite tipovima podataka](../02_retriving_data_and_manipulating_data/08_sqllite_data_types.md).
+
+---
+
+## Pitanje: Da li se `BINARY` poređenje razlikuje od poređenja po Unicode kodnim tačkama?
+
+`BINARY` poredi bajtove tekstualne vrednosti u encoding-u baze i ne primenjuje pravila srpskog rečnika.
+
+U radnoj `chinook_practice.db` bazi encoding je `UTF-8`. Kod ispravnog `UTF-8` teksta, **bajtovski leksikografski redosled prati redosled Unicode kodnih tačaka**, pa ti primeri ne daju različit rezultat između `COLLATE BINARY` i poređenja numeričkih kodnih tačaka u ovom kontekstu.
+
+**Stvarnu razliku** možeš videti u posebnoj, **praznoj memorijskoj bazi** sa `UTF-16le` encoding-om.
+
+Na primer, `Ā` ima kodnu tačku **256**, a `ÿ` ima kodnu tačku **255**, ali njihovi `UTF-16LE` bajtovi su `00 01` i `FF 00`; zato `BINARY` prvo poredi bajt `00` sa `FF`, dok numeričko poređenje kodnih tačaka poredi `256` sa `255`.
+
+**NAPOMENA** Nemoj menjati **encoding postojeće Chinook baze**; potpuni provereni primer je u [odeljku o tekstualnom `BETWEEN` poređenju](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md#tekst).
+
+Za svakodnevno poređenje često je korisnije uporediti ugrađene kolacije:
+
+```sql
+SELECT
+    'B' COLLATE BINARY BETWEEN 'a' AND 'z' AS binary_between,
+    'B' COLLATE NOCASE BETWEEN 'a' AND 'z' AS nocase_between;
+```
+
+Rezultati su `0` i `1`: `BINARY` razlikuje velika i mala slova, dok `NOCASE` ignoriše razliku između ASCII `B` i `b`. Ugrađeni `NOCASE` nije puna Unicode ili lokalizovana kolacija. Detalji, uključujući `RTRIM` i položaj `COLLATE` uz `BETWEEN`, nalaze se u povezanoj lekciji.
+
+---
+
+## Pitanje: Zašto `COLLATE LTRIM` i `COLLATE TRIM` javljaju grešku?
+
+`COLLATE` bira **kolaciju**, odnosno pravilo po kome se tekst poredi. SQLite ugrađuje `BINARY`, `NOCASE` i `RTRIM`, ali ne i kolacije `LTRIM` ili `TRIM`. Zato SQLite CLI javlja `no such collation sequence` kada se napiše `COLLATE LTRIM` ili `COLLATE TRIM` (osim ako aplikacija nije registrovala prilagođenu kolaciju).
+
+`ltrim()`, `trim()` i `rtrim()` ipak postoje kao **skalarne funkcije**. One vraćaju tekst iz kog su uklonjeni znakovi; nisu kolacije i ne menjaju originalni podatak:
+
+```sql
+SELECT
+    ltrim(char(9) || 'pear', char(9)) = 'pear' AS tab_removed_from_left,
+    trim(char(10) || 'pear' || char(10), char(10)) = 'pear' AS newlines_removed;
+
+╭──────────────────────┬──────────────────╮
+│ tab_removed_from_... │ newlines_removed │
+╞══════════════════════╪══════════════════╡
+│                    1 │                1 │
+╰──────────────────────┴──────────────────╯
+```
+
+Oba izraza vraćaju `1`. Podrazumevano uklanjaju obične razmake; drugi argument navodi skup znakova koji treba ukloniti. SQLite SQL literal `'\t'` ne predstavlja tab — koristi `char(9)` za tab i `char(10)` za novi red. Kolacija `RTRIM` je drugačija: ona ignoriše završne obične razmake samo pri poređenju. Primeri su u [odeljku o tekstualnom `BETWEEN` poređenju](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md#tekst).
+
+---
+
+## Pitanje: Zašto `BETWEEN` može izostaviti vremenske oznake sa poslednjeg dana?
+
+U ovom primeru datumi i vremenske oznake su tekst, pa se porede prema svom tekstualnom redosledu. Gornja granica `'2025-01-31'` uključuje taj tačan tekst, ali je kraća od vrednosti kao što je `'2025-01-31 14:30:00'`; zato vremenske oznake tog dana dolaze posle nje.
+
+Granica `'2025-01-31 23:59:59'` uključuje vreme do te sekunde, ali može izostaviti vrednosti sa delićima sekunde, kao što je `'2025-01-31 23:59:59.500'`.
+
+```sql
+-- Primer koji ilustruje problem sa `BETWEEN` i vremenskim oznakama poslednjeg dana
+
+SELECT '2025-01-31 14:30:00' BETWEEN '2025-01-01' AND '2025-01-31' AS date_only_bound,
+       '2025-01-31 14:30:00' BETWEEN '2025-01-01 00:00:00' AND '2025-01-31 23:59:59' AS second_precision_bound,
+       '2025-01-31 14:30:00' >= '2025-01-01' AND '2025-01-31 14:30:00' < '2025-02-01' AS half_open_range;
+
+╭─────────────────┬──────────────────────┬─────────────────╮
+│ date_only_bound │ second_precision_... │ half_open_range │
+╞═════════════════╪══════════════════════╪═════════════════╡
+│               0 │                    1 │               1 │
+╰─────────────────┴──────────────────────┴─────────────────╯
+```
+
+U ovom primeru vidiš da `BETWEEN` sa datumom bez vremena (`'2025-01-31'`) izostavlja timestampove sa satima, minutima и sekundama poslednjeg dana, dok poluotvoreni opseg (`half_open_range`) pouzdano obuhvata sve vrednosti tokom januara. Ovo ilustruje zašto je preporučljivo koristiti poluotvorene opsege kada radiš sa vremenskim oznakama koje uključuju sate, minute, sekunde i delove sekunde, kako bi se izbeglo nenamerno izostavljanje krajnjih vrednosti.
+
+**PREPORUKA:** Za ceo mesec koristi poluotvoreni opseg:
+
+```sql
+CREATE TABLE IF NOT EXISTS timestamps (
+    timestamp_value TEXT
+);
+
+INSERT INTO timestamps (timestamp_value) VALUES
+('2025-01-01 00:00:00'),
+('2025-01-15 12:30:00'),
+('2025-01-31 23:59:59'),
+('2025-01-31 23:59:59.500');
+
+-- Poluotvoreni opseg za ceo januar 2025. godine
+SELECT *
+FROM timestamps
+WHERE timestamp_value >= '2025-01-01'
+  AND timestamp_value < '2025-02-01';
+
+-- Rezultat poluotvorenog opsega za ceo januar 2025. godine
+-- Napomena: Poluotvoreni opseg obuhvata sve timestampove u januaru, uključujući delove sekunde.
+╭─────────────────────────╮
+│     timestamp_value     │
+╞═════════════════════════╡
+│ 2025-01-01 00:00:00     │
+│ 2025-01-15 12:30:00     │
+│ 2025-01-31 23:59:59     │
+│ 2025-01-31 23:59:59.500 │
+╰─────────────────────────╯
+```
+
+Tako je početak januara uključen, a početak februara isključen; time se obuhvataju i sve moguće sekunde i delovi sekunde tokom januara. Pretpostavka je da su tekstualne vrednosti sačuvane u doslednom, sortirljivom formatu i vremenskoj zoni.
+
+Još primera sa rezultatima nalaze se u [lekciji o tekstualnim i vremenskim opsezima](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md#datumi-i-vremena).
+
+---
+
+## Pitanje: Koliko je važno učiti indeksiranje u SQLite-u ako mi je cilj PostgreSQL?
+
+Indeksiranje je važan, prenosiv koncept relacionih baza, a ne samo SQLite specifičnost. U SQLite-u treba praktično da razumeš šta indeks radi, kako može pomoći filtriranju, spajanju i opsezima, zašto planer ponekad ipak izabere `SCAN`, i kako indeksi povećavaju prostor i usporavaju upise. Nauči i osnove `CREATE INDEX`, `DROP INDEX`, `EXPLAIN QUERY PLAN`, kao i zašto su redosled kolona u složenom indeksu i funkcije nad kolonama bitni.
+
+Ne moraš pamtiti SQLite-ove interne strukture, detalje implementacije B-tree-a ni svaki tekstualni oblik plana. Kada pređeš na PostgreSQL, iste osnovne ideje proveri njegovim alatima i pravilima: `EXPLAIN`, `EXPLAIN (ANALYZE, BUFFERS)`, statistike planera i indekse poput B-tree, GIN, GiST i BRIN. Detalji sintakse i ponašanja nisu uvek isti.
+
+Pripremljena je posebna, kasnija lekcija [05 — Indeksi i `EXPLAIN QUERY PLAN`](../11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md), koja uključuje i poređenje sa PostgreSQL-om. Plan učenja postavlja tu oblast nakon starog dela kursa, pa trenutna napomena u BETWEEN lekciji služi kao uvod, a ne kao razlog da sada prekidaš ponavljanje.
+
+---
