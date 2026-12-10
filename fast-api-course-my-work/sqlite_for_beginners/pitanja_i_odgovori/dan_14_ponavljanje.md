@@ -294,3 +294,32 @@ Ne moraš pamtiti SQLite-ove interne strukture, detalje implementacije B-tree-a 
 Pripremljena je posebna, kasnija lekcija [05 — Indeksi i `EXPLAIN QUERY PLAN`](../11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md), koja uključuje i poređenje sa PostgreSQL-om. Plan učenja postavlja tu oblast nakon starog dela kursa, pa trenutna napomena u BETWEEN lekciji služi kao uvod, a ne kao razlog da sada prekidaš ponavljanje.
 
 ---
+
+## Pitanje: Gde se nalazi baza `chinook_postgresql_practice`?
+
+`chinook_postgresql_practice` nije SQLite-style fajl poput `chinook_practice.db` koji možeš da pronađeš u projektu ili otvoriš direktno iz file explorera. To je ime PostgreSQL baze kojom upravlja server. PostgreSQL klaster je pokrenuta instanca servera koja može da sadrži više baza; u ovom lokalnom okruženju baza Chinook postoji u klasteru PostgreSQL 19 koji sluša na portu `5433`.
+
+Putanja za povezivanje razdvaja tri stvari: `-h /var/run/postgresql` navodi lokaciju lokalnog Unix socketa, `-p 5433` bira PostgreSQL instancu/klaster, a `-d chinook_postgresql_practice` bira bazu unutar tog klastera. `psql` je klijentski program koji se povezuje sa serverom; nije ni server ni baza.
+
+```bash
+psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
+```
+
+Kada se povežeš, ove komande proveravaju konekciju i objekte u bazi:
+
+```sql
+\conninfo
+\dt
+SELECT current_database(), current_setting('port');
+```
+
+U ovom okruženju postojanje baze provereno je i preko kataloga PostgreSQL servera:
+
+```bash
+psql -h /var/run/postgresql -p 5433 -d postgres \
+  -c "SELECT datname FROM pg_database WHERE datname = 'chinook_postgresql_practice';"
+```
+
+Upit je vratio `chinook_postgresql_practice`, pa baza zaista postoji na serveru. Folderi u repozitorijumu imaju druge uloge: `fast-api-course-my-work/postgresql_for_beginners/chinook/` sadrži README, ERD, `schema.sql` i `import_data.py` za opis i pripremu baze; `sqlalchemy_postgresql_chinook/db/` sadrži Python kod za konekciju i sesije; `sqlalchemy_postgresql_chinook/playground/` sadrži izvršne primere. Detalji za Chinook bazu su u [README-ju PostgreSQL Chinook foldera](../../postgresql_for_beginners/chinook/README.md), a konekcija SQLAlchemy-ja u [database.py](../../postgresql_for_beginners/sqlalchemy_postgresql_chinook/db/database.py).
+
+Fizičke fajlove PostgreSQL čuva i organizuje u svom direktorijumu podataka, a ne kao jedan `.db` fajl u repozitorijumu. Administrator ili nalog sa dozvolom `pg_read_all_settings` može da proveri putanju do direktorijuma celog klastera komandom `SHOW data_directory;`. U ovoj proveri server nije dozvolio trenutnom nalogu da pročita tu postavku. Za vežbanje ti fizička putanja nije potrebna; nemoj ručno menjati niti brisati PostgreSQL-ove interne fajlove.
