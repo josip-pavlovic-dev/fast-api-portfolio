@@ -9,24 +9,26 @@ SQL poređenje sa `NULL` ne daje obično `TRUE` ili `FALSE`; rezultat je
 `UNKNOWN`. Zato se nedostajuće vrednosti proveravaju pomoću `IS NULL`:
 
 ```sql
-SELECT track_id, name
-FROM tracks
-WHERE album_id IS NULL
-ORDER BY track_id
+SELECT customer_id, first_name, last_name
+FROM customers
+WHERE company IS NULL
+ORDER BY customer_id
 LIMIT 10;
 ```
 
 Za redove koji imaju vrednost koristi `IS NOT NULL`:
 
 ```sql
-SELECT track_id, name, album_id
-FROM tracks
-WHERE album_id IS NOT NULL
-ORDER BY track_id
+SELECT customer_id, first_name, last_name, company
+FROM customers
+WHERE company IS NOT NULL
+ORDER BY customer_id
 LIMIT 10;
 ```
 
-Nemoj pisati `album_id = NULL` ili `album_id <> NULL`; ta poređenja daju
+U Chinook podacima `customers.company` sadrži i `NULL` i poznate vrednosti, pa
+oba upita vraćaju redove. Nemoj pisati `company = NULL` ili `company <> NULL`;
+ta poređenja daju
 `UNKNOWN`, pa `WHERE` ne zadržava nijedan takav red.
 
 ## Tri-vrednosna logika
@@ -49,8 +51,8 @@ samo redovi čiji uslov je `TRUE`.
 ```sql
 SELECT
     count(*) AS svi_redovi,
-    count(album_id) AS redovi_sa_albumom
-FROM tracks;
+    count(company) AS redovi_sa_upisanom_kompanijom
+FROM customers;
 ```
 
 Većina agregatnih funkcija ignoriše `NULL` ulaze; `COUNT(*)` je naročiti slučaj
@@ -72,11 +74,19 @@ Razlike se mogu pojaviti u tipizaciji, funkcijama i podrazumevanom sortiranju
 Za `NULL` koristi `.is_(None)` i `.is_not(None)`:
 
 ```python
-statement = select(Track).where(Track.album_id.is_(None))
-tracks_without_album = session.scalars(statement).all()
+statement = (
+    select(Customer.customer_id, Customer.first_name, Customer.last_name)
+    .where(Customer.company.is_(None))
+    .order_by(Customer.customer_id)
+    .limit(10)
+)
+customers_without_company = session.execute(statement).all()
+
+known_company_statement = select(Customer).where(Customer.company.is_not(None))
 ```
 
 SQLAlchemy prepoznaje poređenje sa `None` i emituje `IS NULL`; nemoj koristiti
-`Track.album_id == None` u novom kodu kada je dostupan eksplicitan `.is_(None)`.
+`Customer.company == None` u novom kodu kada je dostupan eksplicitan
+`.is_(None)`.
 Pokreni upareni primer
 [`07_null_values.py`](../sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/07_null_values.py).

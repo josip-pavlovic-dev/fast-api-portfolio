@@ -46,7 +46,7 @@ znači nula ili više znakova, a `_` tačno jedan znak:
 ```sql
 SELECT album_id, title
 FROM albums
-WHERE title LIKE 'B%'
+WHERE title LIKE 'b%'
 ORDER BY title, album_id;
 ```
 
@@ -60,6 +60,9 @@ WHERE title ILIKE 'b%'
 ORDER BY title, album_id;
 ```
 
+Naslovi koji počinju slovom `B` u lokalnoj Chinook bazi zapisani su velikim
+slovom, pa `LIKE 'b%'` ne vraća te redove, dok ih `ILIKE 'b%'` pronalazi.
+Tačno ponašanje tekstualnog poređenja zavisi i od kolacije baze.
 `ILIKE` nije prenosiva SQL sintaksa. Ako upit treba da radi u više sistema,
 uporedi ponašanje njihove kolacije ili normalizuj tekst uz funkcije koje postoje
 u ciljnim sistemima.

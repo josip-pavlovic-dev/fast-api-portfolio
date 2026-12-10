@@ -22,6 +22,8 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
+- [PostgreSQL SQL vežbe](./sql/README.md) — izvršive `SELECT` skripte uparene sa trenutno pripremljenim lekcijama oblasti 02 i 04.
+
 - [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/README.md) — PostgreSQL par oblasti 02 iz SQLite kursa; obuhvata `SELECT`, `INSERT`, `UPDATE` i `DELETE` operacije nad tabelama.
 
 - [04 — PostgreSQL operatori](./04_postgresql_operators/README.md) — teorijski par operatora iz SQLite oblasti 04; lekcije se dodaju postepeno, počevši od `BETWEEN`, zatim `IN` i `NOT IN`.

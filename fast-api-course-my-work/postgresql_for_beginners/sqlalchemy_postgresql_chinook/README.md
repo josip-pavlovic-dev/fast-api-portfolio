@@ -20,16 +20,21 @@ sqlalchemy_postgresql_chinook/
 │   ├── database.py
 │   └── session.py
 ├── playground/
-│   └── 02_retriving_data_and_manipulating_data/
-│       ├── 01_select.py
-│       ├── 02_all_columns.py
-│       ├── 03_selected_columns.py
-│       ├── 04_order_by.py
-│       ├── 05_distinct.py
-│       ├── 06_where.py
-│       ├── 07_null_values.py
-│       ├── 08_data_types.py
-│       └── 09_aliases.py
+│   ├── 02_retriving_data_and_manipulating_data/
+│   │   ├── 01_select.py
+│   │   ├── 02_all_columns.py
+│   │   ├── 03_selected_columns.py
+│   │   ├── 04_order_by.py
+│   │   ├── 05_distinct.py
+│   │   ├── 06_where.py
+│   │   ├── 07_null_values.py
+│   │   ├── 08_data_types.py
+│   │   └── 09_aliases.py
+│   └── 04_postgresql_operators/
+│       ├── 01_between.py
+│       ├── 02_in.py
+│       ├── 03_like.py
+│       └── 04_glob_alternatives.py
 └── tests/
     └── test_models.py
 ```
@@ -42,6 +47,8 @@ sqlalchemy_postgresql_chinook/
 - `db/session.py` pruža generator `get_db()` bez zavisnosti od FastAPI-ja.
 - `playground/02_retriving_data_and_manipulating_data/` sadrži po jedan
   izvršiv primer za svaku od devet SQL lekcija.
+- `playground/04_postgresql_operators/` sadrži SQLAlchemy vežbe za četiri
+  trenutno pripremljene lekcije PostgreSQL operatora.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -56,6 +63,15 @@ sqlalchemy_postgresql_chinook/
 | `NULL`          | [07_null_values.py](./playground/02_retriving_data_and_manipulating_data/07_null_values.py)           |
 | Tipovi          | [08_data_types.py](./playground/02_retriving_data_and_manipulating_data/08_data_types.py)             |
 | Aliasi          | [09_aliases.py](./playground/02_retriving_data_and_manipulating_data/09_aliases.py)                   |
+
+## Oblast 04 — PostgreSQL operatori
+
+| Lekcija | Primer |
+| --- | --- |
+| `BETWEEN` | [01_between.py](./playground/04_postgresql_operators/01_between.py) |
+| `IN` / `NOT IN` | [02_in.py](./playground/04_postgresql_operators/02_in.py) |
+| `LIKE` / `ILIKE` | [03_like.py](./playground/04_postgresql_operators/03_like.py) |
+| Alternative za `GLOB` | [04_glob_alternatives.py](./playground/04_postgresql_operators/04_glob_alternatives.py) |
 
 ## Šta se menja u odnosu na SQLite?
 
@@ -101,13 +117,14 @@ read-only transakcije, što odgovara ovoj oblasti koja samo čita podatke.
 
 ## Provera tipova sa MyPy
 
-Repozitorijumski [`mypy.ini`](../../../../mypy.ini) podešava MyPy da pronađe
+Repozitorijumski [`mypy.ini`](../../../mypy.ini) podešava MyPy da pronađe
 lokalne pakete za SQLite i PostgreSQL, kao i zavisnosti instalirane u `.venv`.
-Iz korena repozitorijuma možeš proveriti devet primera iz ove oblasti ovako:
+Iz korena repozitorijuma možeš proveriti primere iz oblasti 02 i 04 ovako:
 
 ```bash
 mypy --show-error-codes \
-  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/04_postgresql_operators/*.py
 ```
 
 Ova MyPy putanja je odvojena od runtime `PYTHONPATH`-a i Pylance postavke
