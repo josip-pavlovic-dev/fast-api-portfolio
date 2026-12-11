@@ -18,15 +18,17 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 ## Oblasti
 
-- [00 — Uvod u PostgreSQL](./00_intro/README.md) — uvodni par SQLite oblasti 00; prva lekcija o PostgreSQL serveru i klijentu je pripremljena za proveru, a ostale lekcije se dodaju postepeno.
+- [00 — Uvod u PostgreSQL](./00_intro/README.md) — četiri uvodne lekcije o serveru, klasteru, bazama, konekciji i `ATTACH`/`\connect` razlici; uključuje SQL i CLI provere za čitanje.
+
+- [01 — Osnovne `psql` komande](./01_some_basic_sql_commands/README.md) — PostgreSQL par SQLite oblasti 01; lekcije o `psql` alatu, meta-komandama i dump/restore alatima pripremaju se pojedinačno.
 
 - [Brightwater Home baza za PostgreSQL](./brightwater/README.md) — PostgreSQL par Brightwater-a koji se koristi u ažuriranom delu SQLite kursa od oblasti 07 nadalje; sadrži šemu, uvoz podataka, ERD i vodič kroz veze i redosled kreiranja tabela.
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — izvršive skripte za oblasti 02 i 04, kao i svih sedam vežbi iz oblasti 03.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblast 00, izvršive skripte za oblasti 02 i 04, kao i svih sedam vežbi iz oblasti 03.
 
-- [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti; trenutno sadrži read-only vežbu za uvodnu lekciju.
+- [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti; obuhvataju uvodne provere i prvu lekciju oblasti 01.
 
 - [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/README.md) — PostgreSQL par oblasti 02 iz SQLite kursa; obuhvata `SELECT`, `INSERT`, `UPDATE` i `DELETE` operacije nad tabelama.
 

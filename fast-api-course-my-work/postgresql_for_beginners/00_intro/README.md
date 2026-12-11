@@ -18,6 +18,17 @@ Ova oblast uvodi PostgreSQL kao relacioni sistem koji radi sa zasebnim serverski
 
 Ostale lekcije će se pripremati pojedinačno, nakon provere prethodne. Ne postoje prazni fajlovi za planirane lekcije.
 
+## SQL vežbe
+
+Čisti SQL primeri za ovu oblast nalaze se u folderu [sql/00_intro/](../sql/00_intro/). Pokreni fajlove 01–03 nad bazom `sql_learning` na portu `5433`; za fajl 04 prvo se poveži sa bazom `chinook_postgresql_practice` na istom portu. Skripte su samo za čitanje. `psql` meta-komande, uključujući `\connect`, pripadaju [CLI vežbama](../playground/cli/README.md), ne SQL fajlovima.
+
+| Lekcija                      | SQL fajl                                                                                                                         | Baza                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Šta je PostgreSQL            | [01_what_is_postgresql.sql](../sql/00_intro/01_what_is_postgresql.sql)                                                           | `sql_learning`                |
+| Klaster, baze, šeme i role   | [02_postgresql_cluster_database_schema_roles.sql](../sql/00_intro/02_postgresql_cluster_database_schema_roles.sql)               | `sql_learning`                |
+| Povezivanje pomoću `psql`    | [03_connecting_to_postgresql_with_psql.sql](../sql/00_intro/03_connecting_to_postgresql_with_psql.sql)                           | `sql_learning`                |
+| `\connect` i SQLite `ATTACH` | [04_postgresql_switching_databases_vs_sqlite_attach.sql](../sql/00_intro/04_postgresql_switching_databases_vs_sqlite_attach.sql) | `chinook_postgresql_practice` |
+
 ## CLI vežbe
 
 CLI primeri nalaze se u [PostgreSQL CLI folderu](../playground/cli/README.md) i pokreću se kroz `psql`. Vežbe 01–03 proveravaju klijenta, hijerarhiju baze i detalje konekcije; vežba 04 demonstrira prelazak između `sql_learning` i Chinook baze pomoću `\connect` i izvršava samo `SELECT`. Sve koriste PostgreSQL 19 klaster na portu `5433` i ne menjaju podatke ni šemu.

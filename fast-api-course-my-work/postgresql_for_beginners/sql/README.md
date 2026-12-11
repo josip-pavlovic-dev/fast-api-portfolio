@@ -8,9 +8,12 @@ skripte oblasti 02 i 04 koriste bazu `chinook_postgresql_practice` na portu
 
 | Oblast                                                                                                                    | Skripte                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [00 — Uvod u PostgreSQL](./00_intro/)                                                                                     | Četiri read-only skripte za server, bazu, šeme, role i konekciju.           |
 | [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/)                                       | Devet skripti, po jedna za svaku PostgreSQL lekciju.                       |
 | [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/) | Sedam izvršivih skripti sa `TEMP TABLE`.                                   |
 | [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`. |
+
+SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Komande `psql` koje počinju znakom `\` nalaze se odvojeno u [CLI folderu](../playground/cli/README.md), jer nisu SQL i ne mogu se izvršiti u SQLTools upitniku.
 
 Skripte iz oblasti 04 imaju uparene
 [SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).

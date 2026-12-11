@@ -1,0 +1,20 @@
+-- Lekcija: ../../01_some_basic_sql_commands/01_what_is_psql_tool.md
+-- Pokreni kroz psql, ne direktno u Bash-u ili SQLTools-u.
+-- Iz korena repozitorijuma povezi se na sql_learning, PostgreSQL 19, port 5433:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+-- U psql promptu učitaj ovaj fajl:
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/05_what_is_psql_tool.txt
+-- Sadržaj je samo za čitanje; nema DDL ili DML naredbi.
+
+\echo '1. Aktivna psql konekcija'
+\conninfo
+
+\echo '2. Pomoc za SQL naredbu SELECT'
+\h SELECT
+
+\echo '3. Baza i rola koje vidi PostgreSQL server'
+SELECT current_database() AS database_name,
+       current_user AS database_role;
+
+\echo '4. Verzija PostgreSQL servera'
+SELECT version() AS server_version;

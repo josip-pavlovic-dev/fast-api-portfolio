@@ -12,6 +12,7 @@ Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../0
 | [02_postgresql_cluster_database_schema_roles.txt](./02_postgresql_cluster_database_schema_roles.txt) | Druga lekcija: pregled baza, šema, rola i tabela u klasteru      | `sql_learning`, port `5433`; samo provere za čitanje |
 | [03_psql_connection_check.txt](./03_psql_connection_check.txt)                                       | Treća lekcija: provera endpoint-a, porta i Unix socket konekcije | `sql_learning`, port `5433`; samo provere za čitanje |
 | [04_switch_databases_with_psql.txt](./04_switch_databases_with_psql.txt)                             | Četvrta lekcija: prelazak između baza pomoću `\connect`          | `sql_learning` i Chinook; samo `SELECT`              |
+| [05_what_is_psql_tool.txt](./05_what_is_psql_tool.txt)                                               | Oblast 01, lekcija 01: psql meta-komande i SQL provere           | `sql_learning`, port `5433`; samo provere za čitanje |
 
 Ostale vežbe će se dodavati pojedinačno uz odgovarajuće lekcije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi; na primer, `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI.
 
@@ -31,6 +32,7 @@ U `psql` promptu pokreni vežbu:
 \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/02_postgresql_cluster_database_schema_roles.txt
 \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/03_psql_connection_check.txt
 \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/04_switch_databases_with_psql.txt
+\i fast-api-course-my-work/postgresql_for_beginners/playground/cli/05_what_is_psql_tool.txt
 ```
 
 Možeš je pokrenuti i direktno iz terminala:
@@ -40,6 +42,7 @@ psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fas
 psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/02_postgresql_cluster_database_schema_roles.txt
 psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/03_psql_connection_check.txt
 psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/04_switch_databases_with_psql.txt
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/05_what_is_psql_tool.txt
 ```
 
 Vežbe izvršavaju samo pregledne `psql` meta-komande (`\conninfo`, `\l`, `\dn`, `\du`) i SQL upite za čitanje; ne menjaju šemu ni podatke. U lekciji 02 je `\dt` naveden kao opcioni test, jer `psql` može prikazati poruku `Did not find any tables.` kada nema poklapanja. Ne menjaj port i bazu u komandi bez provere da ciljaš odgovarajuću lokalnu instancu. U ovom okruženju port `5433` je PostgreSQL 19, dok je port `5432` odvojena PostgreSQL 16 instanca.
