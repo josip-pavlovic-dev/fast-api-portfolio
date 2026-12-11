@@ -37,7 +37,9 @@ sqlalchemy_postgresql_chinook/
 │   │   ├── 03_like.py
 │   │   └── 04_glob_alternatives.py
 │   └── 05_table_joins/
-│       └── 01_left_join.py
+│       ├── 01_left_join.py
+│       ├── 02_inner_join.py
+│       └── 03_cross_join.py
 └── tests/
     └── test_models.py
 ```
@@ -52,8 +54,9 @@ sqlalchemy_postgresql_chinook/
   izvršiv primer za svaku od devet SQL lekcija.
 - `playground/04_postgresql_operators/` sadrži SQLAlchemy vežbe za četiri
   trenutno pripremljene lekcije PostgreSQL operatora.
-- `playground/05_table_joins/` sadrži SQLAlchemy izraz za `LEFT JOIN`,
-  brojanje poklapanja i poređenje filtera u `ON` i `WHERE`.
+- `playground/05_table_joins/` sadrži SQLAlchemy izraze za `LEFT JOIN` i
+  `INNER JOIN` i Dekartov proizvod, brojanje poklapanja, kardinalnost i
+  poređenje filtera u `ON` i `WHERE`.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -71,22 +74,25 @@ sqlalchemy_postgresql_chinook/
 
 ## Oblast 04 — PostgreSQL operatori
 
-| Lekcija | Primer |
-| --- | --- |
-| `BETWEEN` | [01_between.py](./playground/04_postgresql_operators/01_between.py) |
-| `IN` / `NOT IN` | [02_in.py](./playground/04_postgresql_operators/02_in.py) |
-| `LIKE` / `ILIKE` | [03_like.py](./playground/04_postgresql_operators/03_like.py) |
+| Lekcija               | Primer                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `BETWEEN`             | [01_between.py](./playground/04_postgresql_operators/01_between.py)                     |
+| `IN` / `NOT IN`       | [02_in.py](./playground/04_postgresql_operators/02_in.py)                               |
+| `LIKE` / `ILIKE`      | [03_like.py](./playground/04_postgresql_operators/03_like.py)                           |
 | Alternative za `GLOB` | [04_glob_alternatives.py](./playground/04_postgresql_operators/04_glob_alternatives.py) |
 
 ## Oblast 05 — PostgreSQL spajanje tabela
 
-| Lekcija | Primer |
-| --- | --- |
-| `LEFT JOIN` | [01_left_join.py](./playground/05_table_joins/01_left_join.py) |
+| Lekcija      | Primer                                                           |
+| ------------ | ---------------------------------------------------------------- |
+| `LEFT JOIN`  | [01_left_join.py](./playground/05_table_joins/01_left_join.py)   |
+| `INNER JOIN` | [02_inner_join.py](./playground/05_table_joins/02_inner_join.py) |
+| `CROSS JOIN` | [03_cross_join.py](./playground/05_table_joins/03_cross_join.py) |
 
-Primer je read-only i koristi `SessionLocal`. Pokazuje eksplicitni
-`.outerjoin()` uslov, nalaženje izvođača bez albuma i razliku između
-ograničavanja poklapanja u `ON` i filtriranja redova u `WHERE`.
+Primeri su read-only i koriste `SessionLocal`. `LEFT JOIN` pokazuje
+nepoklopljene redove i razliku filtera u `ON` i `WHERE`; `INNER JOIN`
+prikazuje samo poklopljene redove, brojanje parova, kardinalnost i ponovljene
+nazive albuma; `CROSS JOIN` pravi Dekartov proizvod albuma i tipova medija.
 
 ## Šta se menja u odnosu na SQLite?
 
