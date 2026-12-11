@@ -1,20 +1,20 @@
 # PostgreSQL SQL vežbe
 
 Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršive
-skripte oblasti 02, 04, 05 i prve četiri lekcije oblasti 06 koriste bazu
+skripte oblasti 02, 04, 05 i prvih osam lekcija oblasti 06 koriste bazu
 `chinook_postgresql_practice` na portu `5433` i ne menjaju podatke niti šemu.
 Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
 
 ## Struktura
 
-| Oblast                                                                                                                    | Skripte                                                                                                      |
-| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| [00 — Uvod u PostgreSQL](./00_intro/)                                                                                     | Četiri read-only skripte za server, bazu, šeme, role i konekciju.                                            |
-| [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/)                                       | Devet skripti, po jedna za svaku PostgreSQL lekciju.                                                         |
-| [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/) | Sedam izvršivih skripti sa `TEMP TABLE`.                                                                     |
-| [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`.                                   |
-| [05 — PostgreSQL spajanje tabela](./05_table_joins/)                                                                      | Read-only `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` vežbe za Chinook.                            |
-| [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/)                                                | Read-only uvod, `AVG()`, `COUNT()` i `SUM()` primeri za tipove, `NULL`, preciznost, grupisanje i `JOIN`-ove. |
+| Oblast                                                                                                                    | Skripte                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [00 — Uvod u PostgreSQL](./00_intro/)                                                                                     | Četiri read-only skripte za server, bazu, šeme, role i konekciju.                                                                                 |
+| [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/)                                       | Devet skripti, po jedna za svaku PostgreSQL lekciju.                                                                                              |
+| [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/) | Sedam izvršivih skripti sa `TEMP TABLE`.                                                                                                          |
+| [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`.                                                                        |
+| [05 — PostgreSQL spajanje tabela](./05_table_joins/)                                                                      | Read-only `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` vežbe za Chinook.                                                                 |
+| [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/)                                                | Read-only uvod, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()` i `GROUP BY` primeri za agregate, grupe, `NULL` i tekstualne liste. |
 
 SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
@@ -22,10 +22,11 @@ Skripte iz oblasti 04 imaju uparene
 [SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).
 Lekcije `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` iz oblasti 05 imaju i
 [SQLAlchemy 2.0 read-only primere](../sqlalchemy_postgresql_chinook/README.md).
-Uvodna lekcija, `AVG()`, `COUNT()` i `SUM()` iz oblasti 06 imaju SQLAlchemy
-primere agregata, grupisanja, PostgreSQL numeričkih tipova i brojanja ili
-sabiranja posle `JOIN`-a; naredne ORM primere dodavaćemo samo tamo gde su
-korisni za poređenje.
+Uvodna lekcija, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()` i
+`GROUP BY` iz oblasti 06 imaju SQLAlchemy primere agregata, grupisanja,
+PostgreSQL tipova, pronalaženja redova koji odgovaraju ekstremnoj vrednosti,
+uređenih tekstualnih lista, grupnih ključeva, `NULL` i praznih ulaza; naredne
+ORM primere dodavaćemo samo tamo gde su korisni za poređenje.
 Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu
 ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema
 [uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md),

@@ -3,7 +3,7 @@
 Ovaj paket povezuje SQL lekcije iz
 [PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md),
 [oblasti 04](../04_postgresql_operators/README.md),
-[oblasti 05](../05_table_joins/README.md) i prve četiri lekcije
+[oblasti 05](../05_table_joins/README.md) i prvih osam lekcija
 [oblasti 06](../06_postgresql_aggregate_functions/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
 [SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
 ali mapira PostgreSQL bazu
@@ -46,7 +46,11 @@ sqlalchemy_postgresql_chinook/
 │       ├── 01_aggregate_functions.py
 │       ├── 02_avg_function.py
 │       ├── 03_count_function.py
-│       └── 04_sum_function.py
+│       ├── 04_sum_function.py
+│       ├── 05_max_function.py
+│       ├── 06_min_function.py
+│       ├── 07_string_agg_function.py
+│       └── 08_group_by_clause.py
 └── tests/
     └── test_models.py
 ```
@@ -69,7 +73,12 @@ sqlalchemy_postgresql_chinook/
   tipovima, deljenjem, grupnim prosekom i `FILTER` klauzulom. Primer `COUNT()`
   obuhvata brojanje grupa, različitih vrednosti i redova posle `LEFT JOIN`-a;
   `SUM()` obrađuje novčane iznose, trajanja, rezultatne tipove i dupliranje
-  roditeljskih vrednosti posle `JOIN`-a.
+  roditeljskih vrednosti posle `JOIN`-a; `MAX()` nalazi ekstreme, vraća redove
+  koji ih dele i poredi tekst pod različitim kolacijama; `MIN()` pronalazi
+  najkraće numere i obrađuje redove izjednačene po minimumu; `STRING_AGG()`
+  pravi grupisane, uređene liste i obrađuje `NULL`, `DISTINCT` i `FILTER`;
+  `GROUP BY` računa agregate po albumu, kombinaciji države i grada i mesecu,
+  uz primere za `NULL`, prazan ulaz, `LEFT JOIN` i grupisanje po primarnom ključu.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -111,13 +120,23 @@ sqlalchemy_postgresql_chinook/
 | `AVG()`                      | [02_avg_function.py](./playground/06_postgresql_aggregate_functions/02_avg_function.py)               |
 | `COUNT()`                    | [03_count_function.py](./playground/06_postgresql_aggregate_functions/03_count_function.py)           |
 | `SUM()`                      | [04_sum_function.py](./playground/06_postgresql_aggregate_functions/04_sum_function.py)               |
+| `MAX()`                      | [05_max_function.py](./playground/06_postgresql_aggregate_functions/05_max_function.py)               |
+| `MIN()`                      | [06_min_function.py](./playground/06_postgresql_aggregate_functions/06_min_function.py)               |
+| `STRING_AGG()`               | [07_string_agg_function.py](./playground/06_postgresql_aggregate_functions/07_string_agg_function.py) |
+| `GROUP BY`                    | [08_group_by_clause.py](./playground/06_postgresql_aggregate_functions/08_group_by_clause.py)         |
 
 Uvodni primer prikazuje zbirne vrednosti za račune i grupisane rezultate po
 državi. `AVG()` primer obuhvata prosek trajanja, grupisanje po albumu,
 celobrojno deljenje i razliku između proseka svih i različitih iznosa.
 `COUNT()` primer poredi broj redova, vrednosti i različitih kombinacija, kao
 i brojanje albuma posle `LEFT JOIN`-a. `SUM()` poredi zbir računa i stavki,
-zbir po albumu i posledice spajanja više stavki sa istim računom.
+zbir po albumu i posledice spajanja više stavki sa istim računom. `MAX()`
+vraća globalne i grupne maksimume, sve redove koji ih dele i najveće iznose
+računa uz uslovni `FILTER`. `MIN()` vraća najkraća trajanja, sve numere koje
+dele minimum i najraniji datum računa. `STRING_AGG()` spaja uređene nazive
+numera, prikazuje uslovne liste i demonstrira `DISTINCT` sa separatorom.
+`GROUP BY` primeri grupišu numere po albumu, račune po lokaciji i mesecu i
+izvođače po broju albuma i numera, uz proveru `NULL`, praznih ulaza i `JOIN`-a.
 
 Primeri su read-only i koriste `SessionLocal`. `LEFT JOIN` pokazuje
 nepoklopljene redove i razliku filtera u `ON` i `WHERE`; `INNER JOIN`
