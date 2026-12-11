@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07 PostgreSQL kursa](../07_postgresql_course_updates_intro/README.md) sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater/playground/07_course_updates_intro`](../../sqlite_for_beginners/sqlalchemy_brightwater/playground/07_course_updates_intro/), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md) i prve dve lekcije [oblasti 08](../08_querying_data_UPDATED/README.md) PostgreSQL kursa sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -14,13 +14,16 @@ sqlalchemy_postgresql_brightwater/
 │   ├── database.py
 │   └── session.py
 ├── playground/
-│   └── 07_course_updates_intro/
-│       ├── 01_postgresql_brightwater_course_orientation.py
-│       ├── 02_what_a_database_system_is_and_where_it_is_used.py
-│       ├── 03_setting_up_a_postgresql_learning_environment.py
-│       ├── 04_connecting_to_brightwater_postgresql_database.py
-│       ├── 05_postgresql_brightwater_schema_tour.py
-│       └── 06_create_and_delete_postgresql_database.py
+│   ├── 07_course_updates_intro/
+│   │   ├── 01_postgresql_brightwater_course_orientation.py
+│   │   ├── 02_what_a_database_system_is_and_where_it_is_used.py
+│   │   ├── 03_setting_up_a_postgresql_learning_environment.py
+│   │   ├── 04_connecting_to_brightwater_postgresql_database.py
+│   │   ├── 05_postgresql_brightwater_schema_tour.py
+│   │   └── 06_create_and_delete_postgresql_database.py
+│   └── 08_querying_data_UPDATED/
+│       ├── 01_select_columns_expressions_and_aliases.py
+│       └── 02_filtering_with_where_and_or_and_brackets.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -60,3 +63,12 @@ PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
 | [06 — Kreiranje i uklanjanje baze](../07_postgresql_course_updates_intro/06_create_and_delete_postgresql_database.md)                     | [06_create_and_delete_postgresql_database.py](./playground/07_course_updates_intro/06_create_and_delete_postgresql_database.py) — read-only provera trenutne baze i privilegija; ne izvršava `CREATE DATABASE` niti `DROP DATABASE`. |
 
 PostgreSQL kreiranje i uklanjanje baze su klaster-administrativne operacije, ne ORM operacije. Za njih koristi isključivo ručno opisan, odobren lifecycle postupak iz lekcije 06 i namensku probnu bazu; ovaj Python primer služi samo kao bezbedan preflight.
+
+## Oblast 08 — Upiti nad podacima
+
+| PostgreSQL lekcija                                                                                                                              | SQLAlchemy primer                                                                                                                                                                                                                           |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — `SELECT`: kolone, izrazi i aliasi](../08_querying_data_UPDATED/01_postgresql_select_columns_expressions_and_aliases.md)                   | [01_select_columns_expressions_and_aliases.py](./playground/08_querying_data_UPDATED/01_select_columns_expressions_and_aliases.py) — read-only projekcija, `Numeric` izrazi, `label()`, filtriranje i `Decimal` literal za zaokruženu cenu. |
+| [02 — Filtriranje pomoću `WHERE`, `AND`, `OR` i zagrada](../08_querying_data_UPDATED/02_postgresql_filtering_with_where_and_or_and_brackets.md) | [02_filtering_with_where_and_or_and_brackets.py](./playground/08_querying_data_UPDATED/02_filtering_with_where_and_or_and_brackets.py) — grupisanje statusa i lokacije, `NULL` uslovi, `or_()` i bitwise operatori.                         |
+
+Python izraz `Product.unit_price - Product.unit_cost` gradi SQL izraz; ne računa vrednost nad Python objektima. `.label()` odgovara SQL aliasu, a `func.round()` poziva PostgreSQL funkciju. Pošto su cene i troškovi `numeric`, za decimalne Python konstante koristi `Decimal`, ne `float`. U lekciji 02 više uslova prosleđenih u `.where()` povezuje se sa `AND`; za `OR` koristi `or_()` ili pažljivo grupisane `|` izraze. SQL `NULL` proverava se pomoću `.is_(None)` i `.is_not(None)`.
