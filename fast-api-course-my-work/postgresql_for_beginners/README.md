@@ -26,7 +26,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater konekciju i pregled šeme; izvršive skripte za oblasti 02, 04, 05, svih devet lekcija oblasti 06 i svih sedam vežbi iz oblasti 03.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater podešavanje, konekciju, pregled šeme i database lifecycle preflight; izvršive skripte za oblasti 02, 04, 05, svih devet lekcija oblasti 06 i svih sedam vežbi iz oblasti 03.
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
@@ -40,7 +40,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/README.md) — svih devet lekcija, od uvoda i agregatnih funkcija do `GROUP BY` i `HAVING`, pripremljeno je za proveru u paru sa SQLite oblašću 06.
 
-- [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/README.md) — opšta osnova o bazama, priprema PostgreSQL okruženja, pregled Brightwater šeme i bezbedno upravljanje izolovanom probnom bazom.
+- [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/README.md) — opšta osnova o bazama, priprema PostgreSQL okruženja, pregled Brightwater šeme i bezbedno upravljanje izolovanom probnom bazom; uključuje SQLAlchemy vežbe.
 
 - [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/README.md) — plan primene PostgreSQL upita na Brightwater, uključujući funkcije, datume i projekat izveštavanja.
 
@@ -57,6 +57,8 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 README-ovi oblasti 05–13 predstavljaju mapu kursa, ne već napisane lekcije. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
+
+- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za svih šest lekcija oblasti 07.
 
 Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 

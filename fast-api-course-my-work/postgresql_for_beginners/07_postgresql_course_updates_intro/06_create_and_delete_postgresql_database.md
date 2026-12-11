@@ -69,7 +69,7 @@ FROM pg_roles
 WHERE rolname = current_user;
 ```
 
-Ako su `rolcreatedb` i `rolsuper` obe `false`, ta rola ne može da kreira novu bazu. U trenutno proveravanoj kursnoj konekciji obe vrednosti su `false`, zato u ovom okruženju ne izvršavamo `createdb`, `CREATE DATABASE`, `dropdb` niti `DROP DATABASE`. Nemoj menjati privilegije ili prelaziti na superuser radi ove uvodne vežbe; praktičan ciklus izvršava se samo u posebnom okruženju i sa rolom koju je administrator izričito ovlastio.
+Ako su `rolcreatedb` i `rolsuper` obe `false`, ta rola ne može da kreira novu bazu i treba da staneš. U trenutno proveravanoj kursnoj konekciji `rolcreatedb` je `true`, a `rolsuper` `false`; zato je lifecycle ciklus mogao da se proveri bez superuser-a, ali isključivo nad jedinstvenom probnom bazom. Privilegije se mogu promeniti, pa ih proveri ponovo pre svake administrativne vežbe.
 
 ## 4. Napravi novo, jedinstveno ime za probnu bazu
 
@@ -217,7 +217,7 @@ PostgreSQL prihvata `DROP DATABASE` samo van transakcije i ne dopušta da ga izv
 
 SQLAlchemy `Engine` se povezuje sa već postojećom PostgreSQL bazom; `Base.metadata.create_all(engine)` može kreirati tabele opisane metapodacima, ali ne kreira novu PostgreSQL bazu. Slično tome, `Base.metadata.drop_all(engine)` uklanja mapirane tabele, a ne celu bazu. Kreiranje i uklanjanje baze su administrativne operacije koje se obavljaju preko PostgreSQL alata ili kontrolisanog administrativnog SQL-a, a ne kao uobičajeni ORM upis.
 
-ORM aplikacija ne bi trebalo da uklanja bazu tokom normalnog rada. Za tabele i promene šeme koriste se migracije; za rezervne kopije i restore zasebni PostgreSQL alati i procedure. U ovoj lekciji nema SQLAlchemy primera koji menja bazu.
+ORM aplikacija ne bi trebalo da uklanja bazu tokom normalnog rada. Za tabele i promene šeme koriste se migracije; za rezervne kopije i restore zasebni PostgreSQL alati i procedure. [SQLAlchemy primer za ovu lekciju](../sqlalchemy_postgresql_brightwater/playground/07_course_updates_intro/06_create_and_delete_postgresql_database.py) radi samo read-only proveru konekcije i privilegija; ne izvršava `CREATE DATABASE` ni `DROP DATABASE`.
 
 ## 10. Vežbe za samostalnu proveru
 

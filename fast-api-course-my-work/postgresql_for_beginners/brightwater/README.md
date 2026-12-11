@@ -11,6 +11,9 @@ Za strukturu veza, smisao nullable kolona i redosled kreiranja tabela pogledaj
 [vodič za Brightwater šemu](./brightwater_schema_relationships_and_table_creation_order.md).
 Ovde se nalazi i [uređivi PostgreSQL ER dijagram](./ERD.drawio).
 
+Za SQLAlchemy 2.0 modele i read-only vežbe nad ovom PostgreSQL kopijom pogledaj
+[sqlalchemy_postgresql_brightwater](../sqlalchemy_postgresql_brightwater/README.md).
+
 ## PostgreSQL šema
 
 `schema.sql` zadržava imena tabela i kolona iz Brightwater baze, koja su već u

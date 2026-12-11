@@ -119,4 +119,4 @@ Ova lekcija je praktičan uvod u okruženje za Brightwater. Detaljno objašnjenj
 
 ## 8. Veza sa SQLAlchemy 2.0
 
-SQLAlchemy 2.0 povezuje Python aplikaciju sa PostgreSQL-om preko `Engine`, PostgreSQL dijalekta i DBAPI drajvera; ti delovi su klijentske komponente, a ne server niti baza. Konekcioni URL određuje endpoint, port, bazu i rolu, pa aplikacija mora koristiti isto ispravno odredište koje smo proverili pomoću `psql`. Ova uvodna oblast nema zaseban PostgreSQL Brightwater ORM paket; SQLAlchemy praktične upite uvodićemo uz kasnije Brightwater lekcije, bez menjanja postojećih kursnih ili aplikacionih fajlova.
+SQLAlchemy 2.0 povezuje Python aplikaciju sa PostgreSQL-om preko `Engine`, PostgreSQL dijalekta i DBAPI drajvera; ti delovi su klijentske komponente, a ne server niti baza. Konekcioni URL određuje endpoint, port, bazu i rolu, pa aplikacija mora koristiti isto ispravno odredište koje smo proverili pomoću `psql`. U [SQLAlchemy Brightwater paketu](../sqlalchemy_postgresql_brightwater/README.md) primer `03_setting_up_a_postgresql_learning_environment.py` čita iste podatke o bazi, roli, portu i verziji preko read-only SQLAlchemy konekcije.

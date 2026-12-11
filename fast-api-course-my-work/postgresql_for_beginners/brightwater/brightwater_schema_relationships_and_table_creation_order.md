@@ -538,5 +538,6 @@ zamenjuje strani ključ u PostgreSQL-u. Za Brightwater model obrati pažnju na:
 
 `relationship()` može učitati povezani objekat, ali stvarna kardinalnost,
 nullable pravilo i `ON DELETE` ponašanje određuju model i ograničenja u bazi.
-Pre nego što praviš Brightwater ORM paket, prvo proveri ove relacije u čistom
-SQL-u i ER dijagramu.
+Postojeće mapiranje je u
+[PostgreSQL Brightwater SQLAlchemy paketu](../sqlalchemy_postgresql_brightwater/README.md);
+pre nego što ga menjaš, proveri ove relacije u čistom SQL-u i ER dijagramu.

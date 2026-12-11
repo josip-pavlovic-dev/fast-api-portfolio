@@ -11,16 +11,20 @@ Ova oblast je most ka Brightwater delu PostgreSQL kursa. PostgreSQL uvodne teme 
 |   3 | [Priprema PostgreSQL okruženja za učenje](./03_setting_up_a_postgresql_learning_environment.md)               | [Podešavanje SQLite-a](../../sqlite_for_beginners/07_course_updates_intro/03_set_up_sqlite.md)                                 | Provera klijenta, kursnog servera i Brightwater baze; read-only upiti provereni.         |
 |   4 | [Povezivanje sa Brightwater PostgreSQL bazom](./04_connecting_to_brightwater_postgresql_database.md)          | [Otvaranje Brightwater baze](../../sqlite_for_beginners/07_course_updates_intro/04_open_the_brightwater_database.md)           | Pripremljena za proveru                                                                  |
 |   5 | [Pregled Brightwater šeme u `psql`-u i VS Code-u](./05_postgresql_brightwater_schema_tour.md)                 | [Pregled DB Browser-a](../../sqlite_for_beginners/07_course_updates_intro/05_tour_of_DB_browser_for_SQlite.md)                 | Teorija i obe read-only vežbe proverene                                                  |
-|   6 | [Kreiranje i uklanjanje izolovane PostgreSQL baze](./06_create_and_delete_postgresql_database.md)             | [Kreiranje i brisanje baze](../../sqlite_for_beginners/07_course_updates_intro/06_create_and_delete_database.md)               | Ručni `createdb`/`dropdb` postupak samo za odobrenu, jedinstvenu probnu bazu.            |
+|   6 | [Kreiranje i uklanjanje izolovane PostgreSQL baze](./06_create_and_delete_postgresql_database.md)             | [Kreiranje i brisanje baze](../../sqlite_for_beginners/07_course_updates_intro/06_create_and_delete_database.md)               | Ručni `createdb`/`dropdb` postupak proveren nad jedinstvenom probnom bazom.              |
 
 ## Fokus oblasti
 
 - PostgreSQL baza `brightwater_postgresql_practice` je već pripremljena na portu `5433`; koristi je za povezivanje i pregled, a ne za ponovno izvršavanje šeme ili uvoznika.
 - `psql` meta-komande i rad sa lokalnim klijentom ostaju u CLI materijalima; obični SQL upiti pripadaju SQL skriptama.
 - Kreiranje i uklanjanje baze u PostgreSQL-u deluje na nivou klastera. Praktične primere ograniči na izričito izdvojenu probnu bazu; nikada ne usmeravaj `DROP DATABASE` ka Brightwater, Chinook ili bazi aplikacije.
-- ORM vežbe nisu potrebne za ovu orijentacionu oblast; SQLAlchemy 2.0 uvod ostaje u odgovarajućim oblastima za upite i izmenu podataka.
+- SQLAlchemy vežbe za svih šest lekcija oblasti 07 nalaze se u [PostgreSQL Brightwater paketu](../sqlalchemy_postgresql_brightwater/README.md). Primeri koriste read-only konekciju; lifecycle primer za lekciju 06 samo proverava privilegije i ne kreira niti briše bazu.
 
-PostgreSQL Brightwater šema, tipovi, veza i pravila za postojeću radnu kopiju opisani su u [README-u baze](../brightwater/README.md). Lekcija 02 daje opštu teorijsku osnovu bez oslanjanja na jedan DBMS, a lekcija 03 koristi već pripremljeno kursno okruženje; pojedinačne CLI/SQL vežbe dodavaće se samo kada ih lekcija zahteva.
+PostgreSQL Brightwater šema, tipovi, veza i pravila za postojeću radnu kopiju opisani su u [README-u baze](../brightwater/README.md). Lekcija 02 daje opštu teorijsku osnovu bez oslanjanja na jedan DBMS, a lekcija 03 koristi već pripremljeno kursno okruženje.
+
+## Vežbe za lekciju 03
+
+[SQL provera PostgreSQL okruženja](../sql/07_postgresql_course_updates_intro/03_set_up_postgresql.sql) prikazuje aktivnu bazu, šemu, rolu, port i verziju servera, pa zatim čita prodavnice iz Brightwater baze. Poveži se na `brightwater_postgresql_practice` na portu `5433`; svi blokovi su read-only.
 
 ## Vežbe za lekciju 04
 
@@ -32,4 +36,8 @@ Za pregled šeme koristi [psql CLI obilazak](../playground/cli/08_brightwater_sc
 
 ## Uputstvo za lekciju 06
 
-Lekcija [Kreiranje i uklanjanje izolovane PostgreSQL baze](./06_create_and_delete_postgresql_database.md) sadrži ručne Bash primere za `createdb` i `dropdb`; ne postoji automatska `.sql` ili `psql` skripta za ovu destruktivnu operaciju. Za stvarno izvršavanje potrebni su posebno odobren sandbox i rola sa odgovarajućim privilegijama. Trenutna kursna rola nema `CREATEDB`, zato kreiranje i brisanje nisu izvršavani nad kursnim klasterom.
+Lekcija [Kreiranje i uklanjanje izolovane PostgreSQL baze](./06_create_and_delete_postgresql_database.md) sadrži ručne Bash primere za `createdb` i `dropdb`. [SQL provera pred vežbu](../sql/07_postgresql_course_updates_intro/06_create_and_delete_database.sql) samo čita privilegije i spisak postojećih baza; ne izvršava `CREATE DATABASE` niti `DROP DATABASE`. Lifecycle je proveren nad jedinstvenom probnom bazom na portu `5433`; kursna rola ima `CREATEDB`, ali nije superuser. Postojeće baze nisu menjane.
+
+## SQLAlchemy vežbe za oblast 07
+
+[SQLAlchemy 2.0 paket za PostgreSQL Brightwater](../sqlalchemy_postgresql_brightwater/README.md) sadrži Core, ORM i Inspector primere uparenе sa svim lekcijama ove oblasti. Primeri su read-only i koriste `brightwater_postgresql_practice` na portu `5433`; stvarno kreiranje ili uklanjanje baze ostaje zasebna, ručno potvrđena CLI vežba.
