@@ -26,7 +26,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblast 00, izvršive skripte za oblasti 02, 04, 05 i prve dve lekcije oblasti 06, kao i svih sedam vežbi iz oblasti 03.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblast 00, izvršive skripte za oblasti 02, 04, 05 i prve četiri lekcije oblasti 06, kao i svih sedam vežbi iz oblasti 03.
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
@@ -38,7 +38,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [05 — PostgreSQL spajanje tabela](./05_table_joins/README.md) — plan lekcija za `LEFT`, `INNER`, `CROSS` i `SELF JOIN`, u paru sa SQLite oblašću 05.
 
-- [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/README.md) — uvod i lekcija `AVG()` pripremljeni su za proveru; preostale teme obrađuju `COUNT()`, `SUM()`, `MIN()`, `MAX()`, `STRING_AGG()`, `GROUP BY` i `HAVING`, u paru sa SQLite oblašću 06.
+- [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/README.md) — uvod, `AVG()`, `COUNT()` i `SUM()` pripremljeni su za proveru; preostale teme obrađuju `MAX()`, `MIN()`, `STRING_AGG()`, `GROUP BY` i `HAVING`, u paru sa SQLite oblašću 06.
 
 - [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/README.md) — plan prelaska na Brightwater i povezivanja ažuriranih SQLite materijala sa postojećim PostgreSQL uvodom.
 

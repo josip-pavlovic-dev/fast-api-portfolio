@@ -3,7 +3,7 @@
 Ovaj paket povezuje SQL lekcije iz
 [PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md),
 [oblasti 04](../04_postgresql_operators/README.md),
-[oblasti 05](../05_table_joins/README.md) i prve dve lekcije
+[oblasti 05](../05_table_joins/README.md) i prve četiri lekcije
 [oblasti 06](../06_postgresql_aggregate_functions/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
 [SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
 ali mapira PostgreSQL bazu
@@ -44,7 +44,9 @@ sqlalchemy_postgresql_chinook/
 │   │   └── 04_self_join.py
 │   └── 06_postgresql_aggregate_functions/
 │       ├── 01_aggregate_functions.py
-│       └── 02_avg_function.py
+│       ├── 02_avg_function.py
+│       ├── 03_count_function.py
+│       └── 04_sum_function.py
 └── tests/
     └── test_models.py
 ```
@@ -64,7 +66,10 @@ sqlalchemy_postgresql_chinook/
   poklapanja, kardinalnost i poređenje filtera u `ON` i `WHERE`.
 - `playground/06_postgresql_aggregate_functions/` sadrži uvodni primer za
   agregate nad celom tabelom i grupisanje, kao i primer `AVG()` sa rezultatnim
-  tipovima, deljenjem, grupnim prosekom i `FILTER` klauzulom.
+  tipovima, deljenjem, grupnim prosekom i `FILTER` klauzulom. Primer `COUNT()`
+  obuhvata brojanje grupa, različitih vrednosti i redova posle `LEFT JOIN`-a;
+  `SUM()` obrađuje novčane iznose, trajanja, rezultatne tipove i dupliranje
+  roditeljskih vrednosti posle `JOIN`-a.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -104,10 +109,15 @@ sqlalchemy_postgresql_chinook/
 | ---------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Agregati i grupisanje (uvod) | [01_aggregate_functions.py](./playground/06_postgresql_aggregate_functions/01_aggregate_functions.py) |
 | `AVG()`                      | [02_avg_function.py](./playground/06_postgresql_aggregate_functions/02_avg_function.py)               |
+| `COUNT()`                    | [03_count_function.py](./playground/06_postgresql_aggregate_functions/03_count_function.py)           |
+| `SUM()`                      | [04_sum_function.py](./playground/06_postgresql_aggregate_functions/04_sum_function.py)               |
 
 Uvodni primer prikazuje zbirne vrednosti za račune i grupisane rezultate po
 državi. `AVG()` primer obuhvata prosek trajanja, grupisanje po albumu,
 celobrojno deljenje i razliku između proseka svih i različitih iznosa.
+`COUNT()` primer poredi broj redova, vrednosti i različitih kombinacija, kao
+i brojanje albuma posle `LEFT JOIN`-a. `SUM()` poredi zbir računa i stavki,
+zbir po albumu i posledice spajanja više stavki sa istim računom.
 
 Primeri su read-only i koriste `SessionLocal`. `LEFT JOIN` pokazuje
 nepoklopljene redove i razliku filtera u `ON` i `WHERE`; `INNER JOIN`
