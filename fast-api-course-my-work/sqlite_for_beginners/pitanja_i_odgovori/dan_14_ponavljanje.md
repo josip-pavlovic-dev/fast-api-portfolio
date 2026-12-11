@@ -18,6 +18,7 @@ ORDER BY id;
 - `id` i `generisana_vrednost_pri_insertu` čitaju vrednosti već sačuvane u trenutnom redu tabele.
 
 - `random()` je poziv funkcije u izrazu za rezultat. Za svaki red koji upit vrati, SQLite izračunava tu funkciju i stavlja njen rezultat u `nova_vrednost`.
+
 - Zato tri izvorna reda daju tri izlazna reda, a u svakom od njih nalazi se po jedna nova vrednost iz `random()`.
 
 Dakle, nije **sadržaj** kolone `sačuvana_vrednost` ono što pokreće generisanje brojeva. Razlog je to što `FROM` daje tri reda koje upit obrađuje, a izraz `random()` je deo rezultata za svaki od tih redova. Čak i kada bi sačuvane vrednosti bile iste, i dalje bi se dobio po jedan poziv `random()` za svaki vraćeni red.
@@ -41,6 +42,14 @@ SELECT
     random() AS nova_vrednost
 FROM izvorni_redovi
 ORDER BY id;
+
+╭────┬───────────────────┬──────────────────────╮
+│ id │ sacuvana_vrednost │    nova_vrednost     │
+╞════╪═══════════════════╪══════════════════════╡
+│  1 │               100 │  3455419400322556073 │
+│  2 │               200 │ -3367399061354849669 │
+│  3 │               300 │  3554819441628536269 │
+╰────┴───────────────────┴──────────────────────╯
 ```
 
 Rezultat ima tri reda. Brojevi u `nova_vrednost` biće drugačiji pri sledećem izvršavanju, ali će broj redova ostati tri dok ulazni skup i uslovi upita ostaju isti.
@@ -49,9 +58,15 @@ Uporedi to sa upitom bez izvora redova:
 
 ```sql
 SELECT random() AS jedna_vrednost;
+
+╭──────────────────────╮
+│    jedna_vrednost    │
+╞══════════════════════╡
+│ -1327821081427875426 │
+╰──────────────────────╯
 ```
 
-U SQLite-u ovaj upit vraća jedan red, pa se u rezultatu vidi jedna vrednost. Ako izvorne redove filtriraš, broj vidljivih vrednosti se smanjuje zajedno sa brojem preostalih redova:
+U `SQLite`-u ovaj upit **vraća jedan red**, pa se u rezultatu vidi jedna vrednost. Ako izvorne redove **filtriraš**, broj vidljivih vrednosti se smanjuje zajedno sa brojem preostalih redova:
 
 ```sql
 WITH izvorni_redovi(id, sacuvana_vrednost) AS (
@@ -66,15 +81,33 @@ SELECT
 FROM izvorni_redovi
 WHERE id > 1
 ORDER BY id;
+
+╭────┬─────────────────────╮
+│ id │    nova_vrednost    │
+╞════╪═════════════════════╡
+│  2 │ 6795658553426647152 │
+│  3 │ 4032851900017360977 │
+╰────┴─────────────────────╯
 ```
 
 Ovde `WHERE` ostavlja dva reda (`id` 2 i 3), zato rezultat prikazuje dve nove slučajne vrednosti.
 
-**Zapamti tok:** `FROM` daje redove → `WHERE` po potrebi uklanja neke od njih → `SELECT` izračunava izlazne izraze za preostale redove. `ORDER BY id` samo uređuje te redove; ne uzrokuje dodatne pozive funkcije.
+**Zapamti tok:**
 
-Poziv `random()` ne zavisi od sačuvane vrednosti i ne garantuje jedinstvene brojeve. Moguće je da se dve generisane vrednosti slučajno poklope; bitno je da se funkcija izračunava za svaki red rezultata, a ne da svaki broj mora biti različit. Ovo je isti obrazac kao u [primeru lekcije o `BETWEEN`](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md).
+1. `FROM` daje redove koji će biti obrađeni u upitu.
+2. `WHERE` po potrebi uklanja neke od redova dobijenih iz `FROM` klauzule.
+3. `SELECT` izračunava izlazne izraze za preostale redove nakon primene `WHERE` uslova.
+4. `ORDER BY id` samo uređuje te redove; ne uzrokuje dodatne pozive funkcije za generisanje novih vrednosti.
 
-## Zaključak
+Poziv `random()` ne zavisi od sačuvane vrednosti i ne garantuje jedinstvene brojeve. Moguće je da se dve generisane vrednosti slučajno poklope.
+
+**Bitno je da se funkcija izračunava za svaki red rezultata, a ne da svaki broj mora biti različit.**
+
+Ovo je isti obrazac kao u [primeru lekcije o `BETWEEN`](../04_some_sqlite_operators/01_sqlite_BETWEEN_operator.md).
+
+---
+
+### Zaključak
 
 ```sql
 WITH izvorni_redovi(id, sacuvana_vrednost) AS (
@@ -106,11 +139,136 @@ Funkcija `random()` se poziva za **svaki red koji ostane** nakon primene `FROM` 
 
 ## Pitanje: Zašto `SELECT 'free' > 0` vraća `1`?
 
-U SQLite-u, `'free'` je vrednost klase skladištenja `TEXT`, dok je `0` vrednost klase `INTEGER`. Obe strane su literali, a ne kolone tabele, pa ovde nema afiniteta kolone koji bi pokušao da ih pretvori u isti tip.
+U `SQLite`-u, `'free'` je vrednost klase skladištenja `TEXT`, dok je `0` vrednost klase `INTEGER`. Obe strane su literali, a ne kolone tabele, pa ovde nema afiniteta kolone koji bi pokušao da ih pretvori u isti tip.
 
-Kada poredi vrednosti različitih klasa, SQLite brojeve (`INTEGER` i `REAL`) postavlja ispred tekstualnih vrednosti (`TEXT`), a tekst ispred `BLOB` vrednosti. Zato je svaka ne-`NULL` tekstualna vrednost veća od numeričke vrednosti u ovakvom poređenju. Rezultat je `TRUE`, koji SQLite CLI prikazuje kao `1`.
+**VAŽNO:** U redosledu klasa za sortiranje, `NULL` je pre svih ostalih vrednosti, numeričke vrednosti (`INTEGER` i `REAL`) dolaze pre `TEXT` vrednosti, a `TEXT` pre `BLOB` vrednosti. Zato je svaka ne-`NULL` tekstualna vrednost **uvek veća od** numeričke vrednosti, a svaki `BLOB` veći od tekstualne vrednosti u direktnom poređenju bez afiniteta kolone. `INTEGER` i `REAL` čine numeričku grupu i međusobno se porede po numeričkoj vrednosti, a ne tako što je jedna klasa uvek veća od druge.
+
+Važno je razlikovati redosled klasa pri sortiranju od poređenja sa `NULL`: `ORDER BY` može da postavi `NULL` pre brojeva, ali izrazi kao `NULL < 0`, `NULL = 0` i `NULL > 0` vraćaju `NULL`, a ne `1` ili `0`. Poređenje `NULL` vrednosti objašnjeno je u posebnom odeljku ispod.
+
+Poređenja sa `NULL` obrađena su odvojeno u posebnom odeljku ispod. Kod ostalih direktnih poređenja SQLite ne pokušava da protumači tekst ili bajtove kao broj: `INTEGER` i `REAL` porede se numerički, dok se vrednosti iz različitih grupa porede prema redosledu klasa. Kod vrednosti iste tekstualne klase rezultat zavisi od teksta i kolacije, a kod dva `BLOB`-a od bajtova.
 
 To **ne znači** da SQLite poredi slova `free` sa cifrom `0` po abecednom redu, niti da automatski pretvara tekst `free` u broj nula.
+
+---
+
+### Poređenje svih parova klasa
+
+Sledeći primer koristi literale, a ne kolone, pa na njih ne utiče afinitet kolone. U upitu je prikazan svaki par klasa jednom; za obrnuti smer zameni mesta operandima — rezultat `<` i `>` će se obrnuti, a rezultat `=` ostaje isti.
+
+```sql
+SELECT 'NULL / NULL' AS pair,
+       typeof(NULL) AS left_class,
+       typeof(NULL) AS right_class,
+       NULL < NULL AS less_than,
+       NULL = NULL AS equal_to,
+       NULL > NULL AS greater_than
+UNION ALL
+SELECT 'NULL / INTEGER', typeof(NULL), typeof(0), NULL < 0, NULL = 0, NULL > 0
+UNION ALL
+SELECT 'NULL / REAL', typeof(NULL), typeof(0.5), NULL < 0.5, NULL = 0.5, NULL > 0.5
+UNION ALL
+SELECT 'NULL / TEXT', typeof(NULL), typeof('0'), NULL < '0', NULL = '0', NULL > '0'
+UNION ALL
+SELECT 'NULL / BLOB', typeof(NULL), typeof(x'00'), NULL < x'00', NULL = x'00', NULL > x'00'
+UNION ALL
+SELECT 'INTEGER / REAL (1 vs 1.0)', typeof(1), typeof(1.0), 1 < 1.0, 1 = 1.0, 1 > 1.0
+UNION ALL
+SELECT 'INTEGER / REAL (2 vs 1.5)', typeof(2), typeof(1.5), 2 < 1.5, 2 = 1.5, 2 > 1.5
+UNION ALL
+SELECT 'INTEGER / TEXT', typeof(0), typeof('0'), 0 < '0', 0 = '0', 0 > '0'
+UNION ALL
+SELECT 'INTEGER / BLOB', typeof(0), typeof(x'00'), 0 < x'00', 0 = x'00', 0 > x'00'
+UNION ALL
+SELECT 'REAL / TEXT', typeof(0.5), typeof('0'), 0.5 < '0', 0.5 = '0', 0.5 > '0'
+UNION ALL
+SELECT 'REAL / BLOB', typeof(0.5), typeof(x'00'), 0.5 < x'00', 0.5 = x'00', 0.5 > x'00'
+UNION ALL
+SELECT 'TEXT / BLOB', typeof('0'), typeof(x'00'), '0' < x'00', '0' = x'00', '0' > x'00';
+```
+
+Svi izrazi u redovima `NULL / ...` vraćaju `NULL`, jer SQLite ne može da odredi da li je poređenje sa nepoznatom vrednošću tačno ili netačno. U ostalim redovima mešovitih klasa, prikazane vrednosti daju `1` za `<`, `0` za `=` i `0` za `>`; izuzetak je par `INTEGER / REAL (1 vs 1.0)`, koji daje `0`, `1`, `0`, jer su te dve numeričke vrednosti jednake. Par `2` i `1.5` pokazuje da `INTEGER` nije automatski manji od `REAL`: porede se stvarne numeričke vrednosti.
+
+---
+
+### Poređenja sa `NULL`
+
+SQL logika za `NULL` je trovrednosna: poređenje `NULL` vrednosti ne daje `TRUE` ili `FALSE`, već `NULL` (nepoznato). To važi za `=`, `<>`, `<`, `<=`, `>` i `>=`, bilo da je `NULL` sa leve ili desne strane.
+
+```sql
+SELECT
+    NULL = NULL AS null_equals_null,
+    NULL <> NULL AS null_not_equals_null,
+    NULL < 0 AS null_less_than_integer,
+    0 < NULL AS integer_less_than_null,
+    NULL = 'text' AS null_equals_text,
+    x'00' > NULL AS blob_greater_than_null,
+    typeof(NULL = 0) AS comparison_result_class;
+```
+
+Prvih šest kolona vraća `NULL`, a `comparison_result_class` vraća tekst `null`, jer je i sam rezultat poređenja vrednost klase `NULL`. Zbog toga se za proveru da li je vrednost nedostajuća ne piše `column = NULL`, već `column IS NULL`; za obrnutu proveru koristi se `column IS NOT NULL`.
+
+Operatori `IS` i `IS NOT` daju određen rezultat i kada je operand `NULL`. U SQLite-u su korisni za poređenje koje tretira `NULL` kao uporedivu vrednost:
+
+```sql
+SELECT
+    NULL IS NULL AS two_nulls_match,
+    NULL IS NOT NULL AS null_is_not_null,
+    0 IS NULL AS integer_is_null,
+    NULL IS 0 AS null_matches_zero,
+    1 IS 1.0 AS equal_numeric_values_match;
+```
+
+Rezultati su `1`, `0`, `0`, `0`, `1`. `IS` ne pretvara `NULL` u nulu; poslednji izraz je tačan zato što se numeričke vrednosti `1` i `1.0` smatraju jednakim.
+
+`NULL` utiče i na `IN`/`NOT IN`: ako nema poklapanja, ali lista sadrži `NULL`, SQLite ne može da utvrdi da li vrednost pripada skupu.
+
+```sql
+SELECT
+    1 IN (1, NULL) AS match_found,
+    2 IN (1, NULL) AS no_match_with_null,
+    2 NOT IN (1, NULL) AS not_in_with_null;
+```
+
+Rezultati su `1`, `NULL`, `NULL`. U `WHERE` uslovu redovi za koje izraz daje `NULL` ne prolaze filter, isto kao redovi za koje izraz daje `FALSE`.
+
+Isto pravilo važi i za direktan `WHERE` uslov: sledeći upit vraća `0`, jer nijedan red ne zadovoljava uslov koji daje `NULL`.
+
+```sql
+SELECT COUNT(*) AS rows_kept
+FROM (SELECT 1 AS value WHERE NULL = NULL);
+```
+
+Redosled `NULL` vrednosti u `ORDER BY` može se proveriti odvojeno od operatora poređenja. Podrazumevano SQLite sortira `NULL` ispred brojeva, zatim tekst i na kraju `BLOB` vrednosti:
+
+```sql
+SELECT value, typeof(value) AS storage_class
+FROM (
+    SELECT NULL AS value
+    UNION ALL SELECT 0
+    UNION ALL SELECT 0.5
+    UNION ALL SELECT '0'
+    UNION ALL SELECT x'00'
+)
+ORDER BY value;
+```
+
+Ovaj upit vraća redove redom: `NULL`, `INTEGER`, `REAL`, `TEXT`, `BLOB`. Za `ORDER BY` možeš izričito promeniti mesto `NULL` vrednosti pomoću `NULLS FIRST` ili `NULLS LAST`, ali to ne menja rezultat izraza kao što su `NULL = 0`.
+
+---
+
+### Rubni slučajevi za tekst i `BLOB`
+
+Kada su obe vrednosti tekst, podrazumevana `BINARY` kolacija poredi tekstualne vrednosti leksikografski, pa tekst koji izgleda kao broj ne mora imati isti redosled kao taj broj. Dva `BLOB`-a porede se po bajtovima; ako je jedan niz bajtova prefiks drugog, kraći niz je manji. Tekst i `BLOB` sa istim bajtovima ipak nisu jednaki, jer pripadaju različitim klasama.
+
+```sql
+SELECT
+    '10' COLLATE BINARY < '2' COLLATE BINARY AS text_compares_lexically,
+    x'01' < x'0100' AS shorter_blob_prefix_is_smaller,
+    x'31' = '1' AS blob_and_text_are_equal,
+    x'31' > '1' AS blob_sorts_after_text;
+```
+
+Rezultati su `1`, `1`, `0`, `1`. `x'31'` je `BLOB` od jednog bajta, dok je `'1'` tekstualna vrednost; isti sadržaj bajtova ne uklanja razliku u klasi skladištenja.
 
 ---
 
@@ -140,7 +298,7 @@ SELECT
 
 U SQLite-u `CAST('free' AS NUMERIC)` daje celobrojnu vrednost `0`, pa je poređenje `0 > 0` netačno i CLI prikazuje `0`.
 
-`CAST` je eksplicitna konverzija, a ne provera da li je tekst ispravan broj; zato nemoj koristiti ovaj rezultat kao validaciju numeričkog ulaza.
+`CAST` je eksplicitna konverzija, a ne provera da li je tekst ispravan broj; zato nemoj koristiti ovaj rezultat kao pouzdanu validaciju numeričkog ulaza.
 
 ---
 

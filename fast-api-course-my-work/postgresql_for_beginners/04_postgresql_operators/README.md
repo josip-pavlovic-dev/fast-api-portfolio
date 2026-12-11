@@ -16,7 +16,7 @@ primere. Redosled prati SQLite oblast i lekcije se pripremaju jednu po jednu:
 | `GLOB`             | PostgreSQL nema SQLite-ov operator `GLOB`; poredićemo obrasce sa `LIKE`, `SIMILAR TO` i POSIX regularnim izrazima. To nisu uvek međusobno zamenljive sintakse. |
 | `LIMIT` i `OFFSET` | PostgreSQL ih podržava; stabilno straničenje zahteva dobro izabran `ORDER BY`. Obradićemo i standardnu sintaksu `FETCH FIRST`.                                 |
 
-Ovo je teorijski i praktični par oblasti 04, a ne PostgreSQL obrada oblasti 03 za kreiranje i promenu podataka. Tu oblast za sada preskačemo, u skladu sa planom učenja.
+Ovo je teorijski i praktični par oblasti 04. PostgreSQL oblast 03 za kreiranje tabela, izmenu podataka i brisanje zapisa priprema se zasebno u [svom folderu](../03_creating_database_tables_updating_data_deleting_records/README.md).
 
 ---
 

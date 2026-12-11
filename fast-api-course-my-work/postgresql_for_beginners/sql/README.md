@@ -1,20 +1,24 @@
 # PostgreSQL SQL vežbe
 
-Ovaj folder sadrži izvršive `SELECT` skripte povezane sa trenutno obrađenim
-lekcijama PostgreSQL kursa. Upiti koriste bazu `chinook_postgresql_practice`
-na portu `5433`; ne menjaju podatke niti šemu.
+Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršive
+skripte oblasti 02 i 04 koriste bazu `chinook_postgresql_practice` na portu
+`5433` i ne menjaju podatke niti šemu. Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
 
 ## Struktura
 
-| Oblast                                                                              | Skripte                                                                    |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/) | Devet skripti, po jedna za svaku PostgreSQL lekciju.                       |
-| [04 — PostgreSQL operatori](./04_postgresql_operators/)                             | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`. |
+| Oblast                                                                                                                    | Skripte                                                                    |
+| ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/)                                       | Devet skripti, po jedna za svaku PostgreSQL lekciju.                       |
+| [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/) | Sedam izvršivih skripti sa `TEMP TABLE`.                                   |
+| [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`. |
 
 Skripte iz oblasti 04 imaju uparene
 [SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).
-Oblast 03 za sada nije deo plana, a lekcija o `LIMIT`/`OFFSET` još nije
-pripremljena, pa za te teme nema skripti u ovom folderu.
+Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu
+ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema
+[uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md),
+a ne u `chinook_postgresql_practice` ili bazi aplikacije. Lekcija o
+`LIMIT`/`OFFSET` još nije pripremljena.
 
 ## Povezivanje i pokretanje
 
@@ -30,8 +34,8 @@ U `psql` možeš učitati pojedinačnu datoteku, na primer:
 \i fast-api-course-my-work/postgresql_for_beginners/sql/02_retriving_data_and_manipulating_data/01_postgresql_select_statement.sql
 ```
 
-Skripte koriste `-- @block` oznake za razdvajanje vežbi. U SQLTools-u izaberi
-SQL naredbu i koristi **Run Selected Query**. CodeLens **Run on active
+Izvršive skripte koriste `-- @block` oznake za razdvajanje vežbi. U SQLTools-u
+izaberi SQL naredbu i koristi **Run Selected Query**. CodeLens **Run on active
 connection** može izvršiti ceo označeni blok bez obzira na selekciju; ako želiš
 da pokreneš samo SQL naredbu tim načinom, privremeno ukloni objašnjavajuće
 komentare, a sačuvaj `-- @block` oznaku.
