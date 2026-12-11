@@ -8,9 +8,9 @@ Ova oblast primenjuje PostgreSQL na Brightwater poslovne upite i prati ažuriran
 | --: | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |   1 | [`SELECT`: kolone, izrazi i aliasi](./01_postgresql_select_columns_expressions_and_aliases.md)                   | [SQLite lekcija 01](../../sqlite_for_beginners/08_querying_data_UPDATED/01_SELECT_columns_expressions_and_aliases.md); teorija, SQL i SQLAlchemy primer su pripremljeni.   |
 |   2 | [Filtriranje pomoću `WHERE`, `AND`, `OR` i zagrada](./02_postgresql_filtering_with_where_and_or_and_brackets.md) | [SQLite lekcija 02](../../sqlite_for_beginners/08_querying_data_UPDATED/02_filtering_with_WHERE_AND_OR_and_brackets.md); teorija, SQL i SQLAlchemy primer su pripremljeni. |
-|   3 | `IN`, `BETWEEN` i tekstualni obrasci                                                                             | [SQLite lekcija 03](../../sqlite_for_beginners/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.md)                                                                    |
-|   4 | `NULL` kao nedostajuća vrednost                                                                                  | [SQLite lekcija 04](../../sqlite_for_beginners/08_querying_data_UPDATED/04_NULL_the_missing_value.md)                                                                      |
-|   5 | `ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`                                                                       | [SQLite lekcija 05](../../sqlite_for_beginners/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.md)                                                          |
+|   3 | [`IN`, `BETWEEN`, `LIKE` i SQLite `GLOB` u PostgreSQL-u](./03_postgresql_in_between_like_and_glob.md)            | [SQLite lekcija 03](../../sqlite_for_beginners/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                 |
+|   4 | [`NULL` kao nedostajuća vrednost u PostgreSQL-u](./04_postgresql_null_the_missing_value.md)                      | [SQLite lekcija 04](../../sqlite_for_beginners/08_querying_data_UPDATED/04_NULL_the_missing_value.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                   |
+|   5 | [`ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`](./05_postgresql_order_by_limit_offset_and_distinct.md)              | [SQLite lekcija 05](../../sqlite_for_beginners/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.md); teorija, SQL i SQLAlchemy primer su pripremljeni.       |
 |   6 | Uslovna logika pomoću `CASE`                                                                                     | [SQLite lekcija 06](../../sqlite_for_beginners/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md)                                                               |
 |   7 | Tekstualne i numeričke funkcije                                                                                  | [SQLite lekcija 07](../../sqlite_for_beginners/08_querying_data_UPDATED/07_text_and_number_functions.md)                                                                   |
 |   8 | Datumi i vreme                                                                                                   | [SQLite lekcija 08](../../sqlite_for_beginners/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md)                                                                   |
@@ -25,7 +25,7 @@ Ova oblast primenjuje PostgreSQL na Brightwater poslovne upite i prati ažuriran
 
 ## Vežbe i baza
 
-Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte prvih lekcija sadrže samo read-only upite.
+Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte prvih pet lekcija sadrže samo read-only upite.
 
 ## Lekcija 01 — `SELECT`, kolone, izrazi i aliasi
 
@@ -36,3 +36,15 @@ Nije potreban poseban CLI fajl: lekcija ne koristi PostgreSQL meta-komande ni ad
 ## Lekcija 02 — `WHERE`, `AND`, `OR` i zagrade
 
 Pročitaj [teoriju](./02_postgresql_filtering_with_where_and_or_and_brackets.md), pa pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/02_postgresql_filtering_with_where_and_or_and_brackets.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/02_filtering_with_where_and_or_and_brackets.py). Primeri proveravaju vraćene porudžbine, grupisanje uslova za Austin, ponašanje `NULL` u `store_id` i telefonske porudžbine. Svi su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 03 — `IN`, `BETWEEN`, `LIKE` i SQLite `GLOB`
+
+Pročitaj [teoriju](./03_postgresql_in_between_like_and_glob.md), a zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/03_postgresql_in_between_like_and_glob.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/03_in_between_like_and_glob.py). Primeri proveravaju pripadnost državama, uključive datumske granice, `LIKE` naspram `ILIKE` i PostgreSQL zamene za SQLite `GLOB`. Svi upiti su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 04 — `NULL` kao nedostajuća vrednost
+
+Pročitaj [teoriju](./04_postgresql_null_the_missing_value.md), zatim uporedi [SQL vežbu](../sql/08_querying_data_UPDATED/04_postgresql_null_the_missing_value.sql) sa [SQLAlchemy primerom](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/04_null_the_missing_value.py). Primeri proveravaju `IS NULL`, `COUNT`, `COALESCE`, `NULLIF`, null-bezbedno poređenje, agregate i `LEFT JOIN`. SQL i Python primeri su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 05 — `ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`
+
+Pročitaj [teoriju](./05_postgresql_order_by_limit_offset_and_distinct.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/05_postgresql_order_by_limit_offset_and_distinct.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/05_order_by_limit_offset_and_distinct.py). Primeri prikazuju stabilno sortiranje proizvoda, OFFSET i keyset strane, položaj `NULL`, `DISTINCT` i PostgreSQL `DISTINCT ON`. Sve naredbe su read-only; poseban CLI fajl nije potreban.

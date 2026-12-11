@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md) i prve dve lekcije [oblasti 08](../08_querying_data_UPDATED/README.md) PostgreSQL kursa sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md) i prvih pet lekcija [oblasti 08](../08_querying_data_UPDATED/README.md) PostgreSQL kursa sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -23,7 +23,10 @@ sqlalchemy_postgresql_brightwater/
 │   │   └── 06_create_and_delete_postgresql_database.py
 │   └── 08_querying_data_UPDATED/
 │       ├── 01_select_columns_expressions_and_aliases.py
-│       └── 02_filtering_with_where_and_or_and_brackets.py
+│       ├── 02_filtering_with_where_and_or_and_brackets.py
+│       ├── 03_in_between_like_and_glob.py
+│       ├── 04_null_the_missing_value.py
+│       └── 05_order_by_limit_offset_and_distinct.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -70,5 +73,8 @@ PostgreSQL kreiranje i uklanjanje baze su klaster-administrativne operacije, ne 
 | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [01 — `SELECT`: kolone, izrazi i aliasi](../08_querying_data_UPDATED/01_postgresql_select_columns_expressions_and_aliases.md)                   | [01_select_columns_expressions_and_aliases.py](./playground/08_querying_data_UPDATED/01_select_columns_expressions_and_aliases.py) — read-only projekcija, `Numeric` izrazi, `label()`, filtriranje i `Decimal` literal za zaokruženu cenu. |
 | [02 — Filtriranje pomoću `WHERE`, `AND`, `OR` i zagrada](../08_querying_data_UPDATED/02_postgresql_filtering_with_where_and_or_and_brackets.md) | [02_filtering_with_where_and_or_and_brackets.py](./playground/08_querying_data_UPDATED/02_filtering_with_where_and_or_and_brackets.py) — grupisanje statusa i lokacije, `NULL` uslovi, `or_()` i bitwise operatori.                         |
+| [03 — `IN`, `BETWEEN`, `LIKE` i SQLite `GLOB` u PostgreSQL-u](../08_querying_data_UPDATED/03_postgresql_in_between_like_and_glob.md)            | [03_in_between_like_and_glob.py](./playground/08_querying_data_UPDATED/03_in_between_like_and_glob.py) — članstvo, datumski opsezi, `LIKE`/`ILIKE`, `SIMILAR TO` i escape džoker znakova.                                                   |
+| [04 — `NULL` kao nedostajuća vrednost u PostgreSQL-u](../08_querying_data_UPDATED/04_postgresql_null_the_missing_value.md)                      | [04_null_the_missing_value.py](./playground/08_querying_data_UPDATED/04_null_the_missing_value.py) — `.is_(None)`, `.is_not(None)`, `COUNT`, `COALESCE`, null-bezbedna poređenja i agregati.                                                |
+| [05 — `ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`](../08_querying_data_UPDATED/05_postgresql_order_by_limit_offset_and_distinct.md)              | [05_order_by_limit_offset_and_distinct.py](./playground/08_querying_data_UPDATED/05_order_by_limit_offset_and_distinct.py) — stabilno sortiranje, strane, `.distinct()` i PostgreSQL `DISTINCT ON`.                                         |
 
-Python izraz `Product.unit_price - Product.unit_cost` gradi SQL izraz; ne računa vrednost nad Python objektima. `.label()` odgovara SQL aliasu, a `func.round()` poziva PostgreSQL funkciju. Pošto su cene i troškovi `numeric`, za decimalne Python konstante koristi `Decimal`, ne `float`. U lekciji 02 više uslova prosleđenih u `.where()` povezuje se sa `AND`; za `OR` koristi `or_()` ili pažljivo grupisane `|` izraze. SQL `NULL` proverava se pomoću `.is_(None)` i `.is_not(None)`.
+Python izraz `Product.unit_price - Product.unit_cost` gradi SQL izraz; ne računa vrednost nad Python objektima. `.label()` odgovara SQL aliasu, a `func.round()` poziva PostgreSQL funkciju. Pošto su cene i troškovi `numeric`, za decimalne Python konstante koristi `Decimal`, ne `float`. U lekciji 02 više uslova prosleđenih u `.where()` povezuju se sa `AND`; za `OR` koristi `or_()` ili pažljivo grupisane `|` izraze. SQL `NULL` proverava se pomoću `.is_(None)` i `.is_not(None)`. U lekciji 03 `.in_()`, `.not_in()` i `.between()` grade članstvo i opsege, `.like()` i `.ilike()` grade tekstualne obrasce, a PostgreSQL `SIMILAR TO` može se izraziti pomoću `bool_op()`. U lekciji 04 `func.coalesce()` i `func.nullif()` obrađuju nedostajuće vrednosti, dok SQLAlchemy `.is_distinct_from()` i `.is_not_distinct_from()` grade null-bezbedna poređenja. U lekciji 05 `.order_by()`, `.limit()`, `.offset()` i `.distinct()` grade sortiranje, straničenje i uklanjanje duplikata; `.distinct(Product.category_id)` je PostgreSQL specifičan način za `DISTINCT ON`.

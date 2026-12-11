@@ -7,8 +7,8 @@ Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
 Skripte oblasti 07 su read-only: lekcije 03–05 koriste
 `brightwater_postgresql_practice` na portu `5433`, a lekcija 06 proverava
 privilegije i postojeće baze iz maintenance baze `postgres`. Nijedna od njih
-ne kreira niti briše bazu. Prve dve skripte oblasti 08 su read-only Brightwater
-vežbe za `SELECT`, izraze, aliase i kombinovanje `WHERE` uslova.
+ne kreira niti briše bazu. Prvih pet skripti oblasti 08 su read-only Brightwater
+vežbe za `SELECT`, filtriranje, operatore, obradu `NULL`, sortiranje i straničenje.
 
 ## Struktura
 
@@ -21,7 +21,7 @@ vežbe za `SELECT`, izraze, aliase i kombinovanje `WHERE` uslova.
 | [05 — PostgreSQL spajanje tabela](./05_table_joins/)                                                                      | Read-only `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` vežbe za Chinook.                                       |
 | [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/)                                                | Read-only uvod, agregatne funkcije, `GROUP BY` i `HAVING` primeri za grupe, filtriranje, `NULL`, `JOIN` i prazne ulaze. |
 | [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/)                                         | Četiri read-only skripte: podešavanje, konekcija, pregled šeme i provera uslova za database lifecycle.                  |
-| [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/)                                                 | Dve read-only Brightwater vežbe: `SELECT` izrazi/aliasi i `WHERE` sa `AND`, `OR`, zagradama i `NULL`.                   |
+| [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/)                                                 | Pet read-only Brightwater vežbi: `SELECT`, filtriranje, operatori, `NULL`, sortiranje, straničenje i `DISTINCT`.        |
 
 SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
@@ -38,8 +38,8 @@ samo tamo gde su korisni za poređenje.
 Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu
 ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema
 [uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md),
-a ne u `chinook_postgresql_practice` ili bazi aplikacije. Lekcija o
-`LIMIT`/`OFFSET` još nije pripremljena.
+a ne u `chinook_postgresql_practice` ili bazi aplikacije. Vežba za `LIMIT` i
+`OFFSET` nalazi se u oblasti 08.
 
 ## Plan za preostale oblasti
 

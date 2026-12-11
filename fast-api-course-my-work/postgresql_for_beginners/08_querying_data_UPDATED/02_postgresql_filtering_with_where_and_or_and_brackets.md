@@ -8,6 +8,8 @@ Ova lekcija je PostgreSQL par SQLite [lekcije o `WHERE`, `AND`, `OR` i zagradama
 
 Prethodna lekcija: [`SELECT`, kolone, izrazi i aliasi](./01_postgresql_select_columns_expressions_and_aliases.md).
 
+Sledeća lekcija: [`IN`, `BETWEEN`, `LIKE` i SQLite `GLOB` u PostgreSQL-u](./03_postgresql_in_between_like_and_glob.md).
+
 ## 1. Bezbedno okruženje i `WHERE`
 
 Primeri ciljaju `brightwater_postgresql_practice` u PostgreSQL 19 klasteru na portu `5433`. Pre pokretanja potvrdi odredište pomoću `\conninfo` ili upita `SELECT current_database(), current_setting('port');`. SQL fajl sadrži samo `SELECT` upite; nijedan primer ne menja redove ili šemu.
@@ -165,13 +167,13 @@ Ovaj upit vraća **3005** redova: 1475 sa drugom prodavnicom i 1530 sa `store_id
 
 SQL logički uslovi mogu imati tri vrednosti: `TRUE`, `FALSE` i `UNKNOWN`. Osnovni slučajevi koji su najvažniji pri filtriranju su:
 
-| Uslov | Rezultat |
-| --- | --- |
-| `TRUE AND UNKNOWN` | `UNKNOWN` |
-| `FALSE AND UNKNOWN` | `FALSE` |
-| `TRUE OR UNKNOWN` | `TRUE` |
-| `FALSE OR UNKNOWN` | `UNKNOWN` |
-| `NOT UNKNOWN` | `UNKNOWN` |
+| Uslov               | Rezultat  |
+| ------------------- | --------- |
+| `TRUE AND UNKNOWN`  | `UNKNOWN` |
+| `FALSE AND UNKNOWN` | `FALSE`   |
+| `TRUE OR UNKNOWN`   | `TRUE`    |
+| `FALSE OR UNKNOWN`  | `UNKNOWN` |
+| `NOT UNKNOWN`       | `UNKNOWN` |
 
 `UNKNOWN` obično nastaje kada porediš `NULL` sa običnom vrednošću. Zato ni `NOT (store_id = 1)` ne uključuje redove bez prodavnice: negacija `UNKNOWN` ostaje `UNKNOWN`, a `WHERE` taj red odbacuje. `store_id <> 1` i `NOT (store_id = 1)` oba izostavljaju `NULL`; za drugačiju nameru dodaj `OR store_id IS NULL`.
 
@@ -187,7 +189,7 @@ WHERE channel = 'Phone'
 ORDER BY order_id;
 ```
 
-U početnoj kopiji rezultat sadrži **18** porudžbina: 15 otkazanih i 3 vraćene. Ako izostaviš zagrade, `AND` će se grupisati samo uz jedan od statusa i mogu proći i vraćene porudžbine drugih kanala. Za isto poređenje nad jednom kolonom sledeća lekcija obrađuje `IN`; ovde su zagrade ostavljene da bi grupisanje `AND`/`OR` bilo vidljivo.
+U početnoj kopiji rezultat sadrži **18** porudžbina: 15 otkazanih i 3 vraćene. Ako izostaviš zagrade, `AND` će se grupisati samo uz jedan od statusa i mogu proći i vraćene porudžbine drugih kanala. Za isto poređenje nad jednom kolonom sledeća lekcija obrađuje [`IN`](./03_postgresql_in_between_like_and_glob.md); ovde su zagrade ostavljene da bi grupisanje `AND`/`OR` bilo vidljivo.
 
 ## 7. Sažetak i vežbe
 
