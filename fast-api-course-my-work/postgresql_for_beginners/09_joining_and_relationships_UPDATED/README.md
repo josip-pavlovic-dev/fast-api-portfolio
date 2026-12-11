@@ -4,18 +4,18 @@ Ova oblast koristi Brightwater za složenije analize i prati ažuriranu SQLite o
 
 ## Plan lekcija
 
-| # | Planirana PostgreSQL tema | SQLite izvor |
-| -: | --- | --- |
-| 1 | Tabele, ključevi i relacije | [SQLite lekcija 01](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.md) |
-| 2 | `INNER JOIN` | [SQLite lekcija 02](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/02_INNER_JOIN.md) |
-| 3 | `LEFT`, `RIGHT` i `FULL OUTER JOIN` | [SQLite lekcija 03](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.md) |
-| 4 | `SELF JOIN` i `CROSS JOIN` | [SQLite lekcija 04](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.md) |
-| 5 | Agregatne funkcije `COUNT`, `SUM`, `AVG`, `MIN` i `MAX` | [SQLite lekcija 05](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.md) |
-| 6 | `GROUP BY`, `HAVING` i `STRING_AGG()` | [SQLite lekcija 06](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.md) |
-| 7 | Podupiti | [SQLite lekcija 07](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/07_subqueries.md) |
-| 8 | CTE-jevi, uključujući rekurzivne CTE-jeve | [SQLite lekcija 08](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md) |
-| 9 | `UNION`, `INTERSECT` i `EXCEPT` | [SQLite lekcija 09](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md) |
-| 10 | Projekat 2: analiza prodaje za rukovodioca maloprodaje | [SQLite projekat 2](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md) |
+|   # | Planirana PostgreSQL tema                                                       | SQLite izvor                                                                                                                                                                            |
+| --: | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|   1 | [Tabele, ključevi i relacije](./01_postgresql_tables_keys_and_relationships.md) | [SQLite lekcija 01](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.md); PostgreSQL teorija, SQL i SQLAlchemy primer su pripremljeni.  |
+|   2 | [`INNER JOIN`](./02_postgresql_inner_join.md)                                   | [SQLite lekcija 02](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/02_INNER_JOIN.md); PostgreSQL teorija, SQL i SQLAlchemy primer su pripremljeni.                     |
+|   3 | `LEFT`, `RIGHT` i `FULL OUTER JOIN`                                             | [SQLite lekcija 03](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/03_LEFT_RIGHT_and_FULL_OUTER_JOIN.md); PostgreSQL teorija, SQL i SQLAlchemy primer su pripremljeni. |
+|   4 | `SELF JOIN` i `CROSS JOIN`                                                      | [SQLite lekcija 04](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.md); PostgreSQL teorija, SQL i SQLAlchemy primer su pripremljeni.     |
+|   5 | Agregatne funkcije `COUNT`, `SUM`, `AVG`, `MIN` i `MAX`                         | [SQLite lekcija 05](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/05_aggregate_functions_COUNT_SUM_AVG_MIN_and_MAX.md)                                                |
+|   6 | `GROUP BY`, `HAVING` i `STRING_AGG()`                                           | [SQLite lekcija 06](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/06_GROUP_BY_HAVING_and_group_concat.md)                                                             |
+|   7 | Podupiti                                                                        | [SQLite lekcija 07](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/07_subqueries.md)                                                                                   |
+|   8 | CTE-jevi, uključujući rekurzivne CTE-jeve                                       | [SQLite lekcija 08](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_CTEs.md)                                            |
+|   9 | `UNION`, `INTERSECT` i `EXCEPT`                                                 | [SQLite lekcija 09](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/09_UNION_INTERSECT_AND_EXCEPT.md)                                                                   |
+|  10 | Projekat 2: analiza prodaje za rukovodioca maloprodaje                          | [SQLite projekat 2](../../sqlite_for_beginners/09_joining_and_relationships_UPDATED/10_PROJECT_2_sales_analysis_for_the_head_of_retail.md)                                              |
 
 ## Fokus oblasti
 
@@ -27,4 +27,20 @@ Ova oblast koristi Brightwater za složenije analize i prati ažuriranu SQLite o
 
 ## Vežbe i baza
 
-SQL skripte će se nalaziti u `../sql/09_joining_and_relationships_UPDATED/` i koristiće `brightwater_postgresql_practice` na portu `5433` za čitanje. SQLAlchemy 2.0 primeri treba da razlikuju SQL spojeve, ORM `relationship()` mapiranja i strategije učitavanja povezanih objekata; uključi ih tamo gde razjašnjavaju taj odnos, ne kao zamenu za SQL.
+SQL skripte se nalaze u `../sql/09_joining_and_relationships_UPDATED/` i koriste `brightwater_postgresql_practice` na portu `5433` za čitanje. Prva lekcija pregleda šemu, ključeve i postojeće redove; ne menja bazu. SQLAlchemy 2.0 primeri razlikuju SQL spojeve, ORM `relationship()` mapiranja i strategije učitavanja povezanih objekata; uključi ih tamo gde razjašnjavaju taj odnos, ne kao zamenu za SQL.
+
+## Lekcija 01 — Tabele, ključevi i relacije
+
+Pročitaj [teoriju](./01_postgresql_tables_keys_and_relationships.md), pokreni read-only [SQL skriptu](../sql/09_joining_and_relationships_UPDATED/01_postgresql_tables_keys_and_relationships.sql) i zatim [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py). Vežba koristi PostgreSQL `information_schema` i `pg_catalog` za pregled PK/FK ograničenja i prati porudžbinu 10500 do kupca i stavki. Poseban CLI fajl nije potreban; `psql` komande `\d+` su samo opcionalna prečica za pregled šeme.
+
+## Lekcija 02 — `INNER JOIN`
+
+Pročitaj [teoriju](./02_postgresql_inner_join.md), pokreni read-only [SQL vežbu](../sql/09_joining_and_relationships_UPDATED/02_postgresql_inner_join.sql) i zatim [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/09_joining_and_relationships_UPDATED/02_inner_join.py). Primeri spajaju porudžbine sa kupcima, stavke sa proizvodima i proizvode sa kategorijama; uključuju broj redova, nullable ključeve i razrešavanje dvosmislenog `unit_price`. Zaseban CLI `.txt` fajl nije potreban jer se koristi samo običan SQL, koji se pokreće preko **Run Selected Query** ili `psql`.
+
+## Lekcija 03 — `LEFT`, `RIGHT` i `FULL OUTER JOIN`
+
+Pročitaj [teoriju](./03_postgresql_left_right_and_full_outer_join.md), pokreni read-only [SQL vežbu](../sql/09_joining_and_relationships_UPDATED/03_postgresql_left_right_and_full_outer_join.sql) i zatim [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/09_joining_and_relationships_UPDATED/03_left_right_and_full_outer_join.py). Primeri čuvaju proizvode bez stavki, sve kupce uz oktobarske porudžbine, sve porudžbine bez kupca i nepoklopljene redove proizvoda/dobavljača; objašnjavaju zašto se datumski uslov za spoljašnji spoj stavlja u `ON`, a ne u `WHERE`. PostgreSQL `order_date` je tipa `date`, pa se oktobar bira poluotvorenim datumskim opsegom. Zaseban CLI `.txt` fajl nije potreban jer se koriste samo SQL upiti i standardni `psql`.
+
+## Lekcija 04 — `SELF JOIN` i `CROSS JOIN`
+
+Pročitaj [teoriju](./04_postgresql_self_joins_and_cross_joins.md), pokreni read-only [SQL vežbu](../sql/09_joining_and_relationships_UPDATED/04_postgresql_self_joins_and_cross_joins.sql) i zatim [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py). Samospojevi povezuju zaposlene sa rukovodiocima i kategorije sa roditeljima, dok `CROSS JOIN` pravi mrežu prodavnica i jedinstvenih kanala; završni upit čuva kombinacije bez porudžbina i poredi `COUNT(o.order_id)` sa `COUNT(*)`. Poseban CLI `.txt` fajl nije potreban jer se koriste obični SQL upiti, bez novih `psql` meta-komandi.
