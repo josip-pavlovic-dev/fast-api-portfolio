@@ -14,18 +14,18 @@ Ova oblast primenjuje PostgreSQL na Brightwater poslovne upite i prati ažuriran
 |   6 | [Uslovna logika pomoću `CASE`](./06_postgresql_case_if_then_logic_in_a_query.md)                                 | [SQLite lekcija 06](../../sqlite_for_beginners/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md); teorija, SQL i SQLAlchemy primer su pripremljeni.            |
 |   7 | [Tekstualne i numeričke funkcije](./07_postgresql_text_and_number_functions.md)                                  | [SQLite lekcija 07](../../sqlite_for_beginners/08_querying_data_UPDATED/07_text_and_number_functions.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                |
 |   8 | [Datumi i vreme](./08_postgresql_dates_and_times.md)                                                             | [SQLite lekcija 08](../../sqlite_for_beginners/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                |
-|   9 | Projekat 1: izveštaj prodavnice                                                                                  | [SQLite projekat 1](../../sqlite_for_beginners/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.md)                                                          |
+|   9 | [Projekat 1](./09_postgresql_project_1_the_october_store_report.md)                                              | [SQLite izvor](../../sqlite_for_beginners/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.md); PostgreSQL teorija, SQL i ORM primeri su spremni.            |
 
 ## Fokus oblasti
 
 - Stare lekcije koristite kao preduslov, ne kao razlog da ponovo ispisujete iste osnove. U Brightwater upitima naglasi stvarne PostgreSQL tipove, datume, funkcije i pravila sortiranja.
 - SQLite `GLOB` nema isti PostgreSQL operator; uporedi ga sa odgovarajućim PostgreSQL obrascima (`LIKE`, `ILIKE`, `SIMILAR TO` ili regularnim izrazima) samo kada je razlika bitna za zadatak.
 - Razdvoji `date`, `timestamp` i `timestamptz`, vremenske zone i aritmetiku nad intervalima; nemoj prenositi SQLite tekstualne datume kao da imaju isti tip.
-- Projekat treba da proveri stabilno sortiranje i granice stranice, ne samo da upit vrati očekivani broj redova.
+- Projekat proverava stabilno sortiranje, granice datuma i saglasnost detaljnog i zbirnog izveštaja, a ne samo očekivani broj redova.
 
 ## Vežbe i baza
 
-Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte prvih osam lekcija sadrže samo read-only upite.
+Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte svih osam lekcija i završnog projekta sadrže samo read-only upite.
 
 ## Lekcija 01 — `SELECT`, kolone, izrazi i aliasi
 
@@ -60,3 +60,7 @@ Pročitaj [teoriju](./07_postgresql_text_and_number_functions.md), zatim pokreni
 ## Lekcija 08 — Datumi i vreme
 
 Pročitaj [teoriju](./08_postgresql_dates_and_times.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/08_postgresql_dates_and_times.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/08_dates_and_times.py). Primeri koriste PostgreSQL `date`, poluotvoreni mesečni opseg, `EXTRACT`, `DATE_TRUNC`, `TO_CHAR`, aritmetiku datuma, `INTERVAL` i `AT TIME ZONE`; proveravaju i trajanje do slanja i prelazak na letnje računanje vremena. Sve naredbe su read-only; poseban CLI fajl nije potreban.
+
+## Projekat 1 — Oktobarski izveštaj prodavnice
+
+Pročitaj [projektni vodič](./09_postgresql_project_1_the_october_store_report.md), pokreni [read-only SQL izveštaje](../sql/08_querying_data_UPDATED/09_postgresql_project_1_the_october_store_report.sql) i uporedi ih sa [SQLAlchemy primerom](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/09_project_1_the_october_store_report.py). Projekat obrađuje Austin u oktobru 2026, problematične statuse u svim prodavnicama i Denver u septembru; vodič objašnjava i alternativno tumačenje „drugih prodavnica“. Poseban CLI primer nije potreban.

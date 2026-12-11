@@ -3,7 +3,6 @@ from __future__ import annotations
 from decimal import Decimal
 
 from sqlalchemy import case, func, select
-
 from sqlalchemy_postgresql_brightwater.db.database import SessionLocal
 from sqlalchemy_postgresql_brightwater.models import Customer, Product
 

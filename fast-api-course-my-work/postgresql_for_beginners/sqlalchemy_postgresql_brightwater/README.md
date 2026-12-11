@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md) i prvih osam lekcija [oblasti 08](../08_querying_data_UPDATED/README.md) PostgreSQL kursa sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md) PostgreSQL kursa sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -29,7 +29,8 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 05_order_by_limit_offset_and_distinct.py
 │       ├── 06_case_if_then_logic_in_a_query.py
 │       ├── 07_text_and_number_functions.py
-│       └── 08_dates_and_times.py
+│       ├── 08_dates_and_times.py
+│       └── 09_project_1_the_october_store_report.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -82,6 +83,7 @@ PostgreSQL kreiranje i uklanjanje baze su klaster-administrativne operacije, ne 
 | [06 — `CASE`: uslovna logika](../08_querying_data_UPDATED/06_postgresql_case_if_then_logic_in_a_query.md)                                       | [06_case_if_then_logic_in_a_query.py](./playground/08_querying_data_UPDATED/06_case_if_then_logic_in_a_query.py) — pretraživani i jednostavan `case()`, obrada `NULL`, tipizovani pragovi i uslovno brojanje pomoću `FILTER`.               |
 | [07 — Tekstualne i numeričke funkcije](../08_querying_data_UPDATED/07_postgresql_text_and_number_functions.md)                                  | [07_text_and_number_functions.py](./playground/08_querying_data_UPDATED/07_text_and_number_functions.py) — tekstualne funkcije preko `func`, `case()` za email domen i precizna `Decimal` aritmetika sa `nullif()` i `round()`.             |
 | [08 — Datumi i vreme](../08_querying_data_UPDATED/08_postgresql_dates_and_times.md)                                                             | [08_dates_and_times.py](./playground/08_querying_data_UPDATED/08_dates_and_times.py) — Python `date` granice, `extract()` za dane u sedmici, PostgreSQL razlika `date - date` i prosek slanja.                                              |
+| [09 — Projekat 1: oktobarski izveštaj](../08_querying_data_UPDATED/09_postgresql_project_1_the_october_store_report.md)                         | [09_project_1_the_october_store_report.py](./playground/08_querying_data_UPDATED/09_project_1_the_october_store_report.py) — detaljni i zbirni izveštaji, `CASE`, tipizovani datumski opsezi i dva tumačenja opsega prodavnica.             |
 
 **Python izraz** `Product.unit_price - Product.unit_cost` gradi `SQL` izraz. Ne računa vrednost nad Python objektima. Ovo je važno jer `SQLAlchemy` **izrazi predstavljaju `SQL konstrukte` koji se prevode u `SQL upite`, a izvršavanje se dešava u bazi**, ne u Pythonu.
 

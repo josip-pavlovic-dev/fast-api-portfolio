@@ -4,7 +4,6 @@ from datetime import date
 from decimal import Decimal
 
 from sqlalchemy import case, func, select
-
 from sqlalchemy_postgresql_brightwater.db.database import SessionLocal
 from sqlalchemy_postgresql_brightwater.models import Order, Product, Store
 

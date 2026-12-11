@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import date
 
 from sqlalchemy import extract, func, select
-
 from sqlalchemy_postgresql_brightwater.db.database import SessionLocal
 from sqlalchemy_postgresql_brightwater.models import Order
 
