@@ -26,7 +26,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblast 00, izvršive skripte za oblasti 02, 04, 05 i svih devet lekcija oblasti 06, kao i svih sedam vežbi iz oblasti 03.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater konekciju i pregled šeme; izvršive skripte za oblasti 02, 04, 05, svih devet lekcija oblasti 06 i svih sedam vežbi iz oblasti 03.
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
@@ -40,7 +40,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/README.md) — svih devet lekcija, od uvoda i agregatnih funkcija do `GROUP BY` i `HAVING`, pripremljeno je za proveru u paru sa SQLite oblašću 06.
 
-- [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/README.md) — plan prelaska na Brightwater i povezivanja ažuriranih SQLite materijala sa postojećim PostgreSQL uvodom.
+- [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/README.md) — opšta osnova o bazama, priprema PostgreSQL okruženja, pregled Brightwater šeme i bezbedno upravljanje izolovanom probnom bazom.
 
 - [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/README.md) — plan primene PostgreSQL upita na Brightwater, uključujući funkcije, datume i projekat izveštavanja.
 

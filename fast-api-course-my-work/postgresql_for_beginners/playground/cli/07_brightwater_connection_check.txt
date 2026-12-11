@@ -1,0 +1,9 @@
+-- Oblast 07, lekcija 04: proveri aktivnu Brightwater konekciju.
+-- Pokreni iz korena repozitorijuma u Bash-u:
+--   psql -X -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice
+-- Zatim u psql promptu učitaj ovaj fajl:
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/07_brightwater_connection_check.txt
+-- Skripta sadrži samo psql meta-komande; ne menja šemu ili podatke.
+
+\echo 'Proveri da li si povezan sa Brightwater bazom na PostgreSQL 19 portu 5433:'
+\conninfo

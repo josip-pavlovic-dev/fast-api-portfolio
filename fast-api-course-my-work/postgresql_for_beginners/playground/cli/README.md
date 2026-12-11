@@ -14,9 +14,11 @@ Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../0
 | [04_switch_databases_with_psql.txt](./04_switch_databases_with_psql.txt)                             | Četvrta lekcija: prelazak između baza pomoću `\connect`          | `sql_learning` i Chinook; samo `SELECT`              |
 | [05_what_is_psql_tool.txt](./05_what_is_psql_tool.txt)                                               | Oblast 01, lekcija 01: psql meta-komande i SQL provere           | `sql_learning`, port `5433`; samo provere za čitanje |
 | [06_common_psql_meta_commands.txt](./06_common_psql_meta_commands.txt)                               | Oblast 01, lekcija 02: pregled objekata i formati izlaza         | Chinook, port `5433`; read-only, CSV ide na STDOUT   |
+| [07_brightwater_connection_check.txt](./07_brightwater_connection_check.txt)                         | Oblast 07, lekcija 04: provera aktivne Brightwater konekcije     | Brightwater, port `5433`; samo `\conninfo`           |
+| [08_brightwater_schema_tour.txt](./08_brightwater_schema_tour.txt)                                   | Oblast 07, lekcija 05: pregled Brightwater tabela i strukture    | Brightwater, port `5433`; samo meta-komande          |
 | [Lekcija 03: dump i restore](../../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md)     | Oblast 01, lekcija 03: `pg_dump`/`pg_restore`                    | Chinook izvor za čitanje; restore samo u novu bazu   |
 
-Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`. To su zasebni PostgreSQL klijentski alati, a ne `psql` meta-komande, pa se primeri izvršavaju u terminalu tačno po koracima u lekciji; ne učitavaju se sa `\i` i ne pokreću se kroz SQLTools. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi: `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI.
+Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`, a lekcija 06 oblasti 07 objašnjava ručni `createdb`/`dropdb` ciklus nad izolovanom bazom. To su zasebni PostgreSQL klijentski alati, a ne `psql` meta-komande; izvršavaju se u terminalu tačno po koracima u teorijskoj lekciji, ne učitavaju se sa `\i` i ne pokreću se kroz SQLTools. `dropdb` se koristi samo nad novom probnom bazom čije ime si proverio; nikada ne nad Brightwater, Chinook ili bazom aplikacije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi: `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI.
 
 ## Pokretanje
 
@@ -45,7 +47,25 @@ Vežba 06 radi nad `chinook_postgresql_practice`. U `psql`-u koji je povezan na 
 \connect sql_learning
 ```
 
-Možeš je pokrenuti i direktno iz terminala:
+Vežba 07 se povezuje direktno sa već pripremljenom Brightwater bazom; pokreni je iz korena repozitorijuma da bi se izričito izabrao pravi klaster i baza:
+
+```bash
+psql -X -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice \
+  -v ON_ERROR_STOP=1 \
+  -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/07_brightwater_connection_check.txt \
+  -f fast-api-course-my-work/postgresql_for_beginners/sql/07_postgresql_course_updates_intro/04_connecting_to_brightwater_database.sql
+```
+
+Vežba 08 pregledava Brightwater šemu. Pokreni je uz prateće SQL upite na istoj eksplicitno izabranoj bazi:
+
+```bash
+psql -X -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice \
+  -v ON_ERROR_STOP=1 \
+  -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/08_brightwater_schema_tour.txt \
+  -f fast-api-course-my-work/postgresql_for_beginners/sql/07_postgresql_course_updates_intro/05_brightwater_schema_tour.sql
+```
+
+Vežbe 01–06 možeš pokrenuti i direktno iz terminala:
 
 ```bash
 psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/01_postgresql_client_and_server.txt
@@ -56,7 +76,7 @@ psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fas
 psql -X -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/06_common_psql_meta_commands.txt
 ```
 
-Vežbe 01–06 izvršavaju samo pregledne `psql` meta-komande (`\conninfo`, `\l`, `\dn`, `\du`, `\dt`, `\d`) i SQL upite za čitanje; ne menjaju šemu ni podatke. Vežba 06 šalje CSV rezultat na `STDOUT`, ne upisuje lokalni fajl. U lekciji 02 je `\dt` naveden kao opcioni test, jer `psql` može prikazati poruku o nepoklapanju kada nema odgovarajućih tabela. Lekcija 03 pravi dump na lokalnom računaru i kreira zasebnu ciljnu bazu za restore; pažljivo proveri ime cilja i nikada ne koristi postojeću kursnu ili aplikacionu bazu. Ne menjaj port i bazu u komandi bez provere da ciljaš odgovarajuću lokalnu instancu. U ovom okruženju port `5433` je PostgreSQL 19, dok je port `5432` odvojena PostgreSQL 16 instanca.
+Vežbe 01–06 izvršavaju samo pregledne `psql` meta-komande (`\conninfo`, `\l`, `\dn`, `\du`, `\dt`, `\d`) i SQL upite za čitanje; ne menjaju šemu ni podatke. Vežba 06 šalje CSV rezultat na `STDOUT`, ne upisuje lokalni fajl. Vežba 07 prikazuje endpoint pomoću `\conninfo`, a povezana SQL provera čita samo kontekst konekcije. Vežba 08 koristi samo `\dt`, `\d` i `\d+` za pregled Brightwater šeme; njen prateći SQL fajl čita metapodatke i redove proizvoda. U lekciji 02 je `\dt` naveden kao opcioni test, jer `psql` može prikazati poruku o nepoklapanju kada nema odgovarajućih tabela. Lekcija 03 pravi dump na lokalnom računaru i kreira zasebnu ciljnu bazu za restore; pažljivo proveri ime cilja i nikada ne koristi postojeću kursnu ili aplikacionu bazu. Ne menjaj port i bazu u komandi bez provere da ciljaš odgovarajuću lokalnu instancu. U ovom okruženju port `5433` je PostgreSQL 19, dok je port `5432` odvojena PostgreSQL 16 instanca.
 
 ## Razlika između `psql` komandi i SQL-a
 

@@ -1,0 +1,21 @@
+-- Oblast 07, lekcija 05: pregled Brightwater tabela i strukture.
+-- Povezi se na brightwater_postgresql_practice preko porta 5433.
+-- Iz korena repozitorijuma mozes ucitati fajl ovako:
+--   psql -X -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/08_brightwater_schema_tour.txt
+-- Ovaj fajl sadrzi samo psql meta-komande; ne menja podatke ni semu.
+
+\echo 'Tabele u public semi:'
+\dt public.*
+
+\echo 'Struktura orders:'
+\d public.orders
+
+\echo 'Slozeni kljuc i veze order_items:'
+\d public.order_items
+
+\echo 'Tipovi i ogranicenja products:'
+\d public.products
+
+\echo 'Prosireni pregled products:'
+\d+ public.products

@@ -4,6 +4,9 @@ Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršiv
 skripte oblasti 02, 04, 05 i svih devet lekcija oblasti 06 koriste bazu
 `chinook_postgresql_practice` na portu `5433` i ne menjaju podatke niti šemu.
 Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
+Skripte za proveru konekcije i pregled šeme u oblasti 07 koriste
+`brightwater_postgresql_practice` na portu `5433` i izvršavaju samo read-only
+upite nad kontekstom sesije, metapodacima i primerom podataka.
 
 ## Struktura
 
@@ -15,6 +18,7 @@ Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
 | [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`.                                              |
 | [05 — PostgreSQL spajanje tabela](./05_table_joins/)                                                                      | Read-only `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` vežbe za Chinook.                                       |
 | [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/)                                                | Read-only uvod, agregatne funkcije, `GROUP BY` i `HAVING` primeri za grupe, filtriranje, `NULL`, `JOIN` i prazne ulaze. |
+| [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/)                                          | Read-only provera konekcije i pregled šeme Brightwater baze.                                                             |
 
 SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
