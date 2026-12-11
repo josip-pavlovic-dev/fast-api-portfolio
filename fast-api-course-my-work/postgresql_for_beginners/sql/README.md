@@ -1,27 +1,35 @@
 # PostgreSQL SQL vežbe
 
 Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršive
-skripte oblasti 02 i 04 koriste bazu `chinook_postgresql_practice` na portu
-`5433` i ne menjaju podatke niti šemu. Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
+skripte oblasti 02, 04 i 05 koriste bazu `chinook_postgresql_practice` na portu
+`5433` i ne menjaju podatke niti šemu. Skripte svih sedam lekcija u oblasti 03
+koriste isključivo privremene tabele.
 
 ## Struktura
 
 | Oblast                                                                                                                    | Skripte                                                                    |
 | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| [00 — Uvod u PostgreSQL](./00_intro/)                                                                                     | Četiri read-only skripte za server, bazu, šeme, role i konekciju.           |
+| [00 — Uvod u PostgreSQL](./00_intro/)                                                                                     | Četiri read-only skripte za server, bazu, šeme, role i konekciju.          |
 | [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/)                                       | Devet skripti, po jedna za svaku PostgreSQL lekciju.                       |
 | [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/) | Sedam izvršivih skripti sa `TEMP TABLE`.                                   |
 | [04 — PostgreSQL operatori](./04_postgresql_operators/)                                                                   | `BETWEEN`, `IN`, `LIKE`/`ILIKE` i PostgreSQL alternative za SQLite `GLOB`. |
+| [05 — PostgreSQL spajanje tabela](./05_table_joins/)                                                                      | Read-only `LEFT JOIN` vežba za Chinook.                                    |
 
-SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Komande `psql` koje počinju znakom `\` nalaze se odvojeno u [CLI folderu](../playground/cli/README.md), jer nisu SQL i ne mogu se izvršiti u SQLTools upitniku.
+SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
 Skripte iz oblasti 04 imaju uparene
 [SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).
+Lekcija `LEFT JOIN` iz oblasti 05 ima i
+[SQLAlchemy 2.0 read-only primer](../sqlalchemy_postgresql_chinook/README.md).
 Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu
 ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema
 [uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md),
 a ne u `chinook_postgresql_practice` ili bazi aplikacije. Lekcija o
 `LIMIT`/`OFFSET` još nije pripremljena.
+
+## Plan za preostale oblasti
+
+Mape PostgreSQL oblasti 05–13 nalaze se u [glavnom README-u kursa](../README.md). SQL podfolderi i skripte za te oblasti kreiraće se uz odgovarajuće lekcije, bez praznih placeholder fajlova. Oblast 01 ostaje CLI-orijentisana; u oblasti 07 i 12 koristiće se CLI tamo gde su komande vezane za konekciju, bazu ili administraciju, dok će čisti SQL primeri biti odvojeni u ovaj folder.
 
 ## Povezivanje i pokretanje
 

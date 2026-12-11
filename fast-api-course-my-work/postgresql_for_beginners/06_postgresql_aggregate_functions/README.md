@@ -1,0 +1,29 @@
+# Oblast 06 — PostgreSQL agregatne funkcije
+
+Ova oblast prati SQLite oblast 06 i obrađuje izračunavanje vrednosti nad skupom redova, grupisanje i filtriranje grupa. Vežbe nad Chinook bazom ostaju read-only; teorija će naglasiti razlike u tipovima rezultata, numeričkoj preciznosti i agregiranju teksta.
+
+## Plan lekcija
+
+| # | Planirana lekcija | SQLite oslonac | Status |
+| -: | --- | --- | --- |
+| 1 | Uvod u PostgreSQL agregatne funkcije | [Uvod u SQLite agregatne funkcije](../../sqlite_for_beginners/06_sqlite_aggregate_functions/01_introduction_to_sqlite_aggregate_functions.md) | Planirana |
+| 2 | `AVG()` | [SQLite `AVG()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/02_sqlite_AVG_function.md) | Planirana |
+| 3 | `COUNT()` | [SQLite `COUNT()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/03_sqlite_COUNT_function.md) | Planirana |
+| 4 | `SUM()` | [SQLite `SUM()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/04_sqlite_SUM_function.md) | Planirana |
+| 5 | `MAX()` | [SQLite `MAX()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/05_sqlite_MAX_function.md) | Planirana |
+| 6 | `MIN()` | [SQLite `MIN()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/06_sqlite_MIN_function.md) | Planirana |
+| 7 | `STRING_AGG()` | [SQLite `GROUP_CONCAT()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/07_sqlite_GROUP_CONCAT_function.md) | Planirana |
+| 8 | `GROUP BY` | [SQLite `GROUP BY`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/08_sqlite_GROUP_BY_clause.md) | Planirana |
+| 9 | `HAVING` | [SQLite `HAVING`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/09_sqlite_HAVING_clause.md) | Planirana |
+
+## Fokus oblasti
+
+- Razlikuj `COUNT(*)`, `COUNT(izraz)` i `COUNT(DISTINCT izraz)` i objasni kako `NULL` utiče na svaki oblik.
+- Proveri šta agregat vraća za prazan skup i za grupu čije vrednosti su sve `NULL`; ne pretpostavljaj da je rezultat uvek nula.
+- Razlikuj `WHERE`, koje filtrira ulazne redove, od `HAVING`, koje filtrira već formirane grupe.
+- Uporedi PostgreSQL `STRING_AGG()` sa SQLite `GROUP_CONCAT()`, uključujući separator, redosled elemenata i ponašanje sa `NULL`.
+- Prati tipove i preciznost rezultata `AVG()` i `SUM()`; posebno obrati pažnju na `numeric` naspram tipova sa pokretnim zarezom i na agregate posle `JOIN`-a.
+
+## Vežbe i baza
+
+SQL vežbe će se dodavati u `../sql/06_postgresql_aggregate_functions/` uz odgovarajuće lekcije. Za primere čitanja koristi `chinook_postgresql_practice` na portu `5433` bez menjanja podataka. SQLAlchemy 2.0 izrazi za agregate i grupisanje biće uključeni tamo gde olakšavaju poređenje ORM upita sa SQL-om, a ne kao duplirana verzija svake skripte.

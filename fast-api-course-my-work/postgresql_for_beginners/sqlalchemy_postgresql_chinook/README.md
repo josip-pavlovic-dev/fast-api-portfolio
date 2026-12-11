@@ -1,8 +1,9 @@
 # SQLAlchemy 2.0 sa PostgreSQL Chinook bazom
 
 Ovaj paket povezuje SQL lekcije iz
-[PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md)
-sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
+[PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md),
+[oblasti 04](../04_postgresql_operators/README.md) i
+[oblasti 05](../05_table_joins/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
 [SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
 ali mapira PostgreSQL bazu
 [`chinook_postgresql_practice`](../chinook/README.md). Ne sadrži FastAPI rute,
@@ -30,11 +31,13 @@ sqlalchemy_postgresql_chinook/
 │   │   ├── 07_null_values.py
 │   │   ├── 08_data_types.py
 │   │   └── 09_aliases.py
-│   └── 04_postgresql_operators/
-│       ├── 01_between.py
-│       ├── 02_in.py
-│       ├── 03_like.py
-│       └── 04_glob_alternatives.py
+│   ├── 04_postgresql_operators/
+│   │   ├── 01_between.py
+│   │   ├── 02_in.py
+│   │   ├── 03_like.py
+│   │   └── 04_glob_alternatives.py
+│   └── 05_table_joins/
+│       └── 01_left_join.py
 └── tests/
     └── test_models.py
 ```
@@ -49,6 +52,8 @@ sqlalchemy_postgresql_chinook/
   izvršiv primer za svaku od devet SQL lekcija.
 - `playground/04_postgresql_operators/` sadrži SQLAlchemy vežbe za četiri
   trenutno pripremljene lekcije PostgreSQL operatora.
+- `playground/05_table_joins/` sadrži SQLAlchemy izraz za `LEFT JOIN`,
+  brojanje poklapanja i poređenje filtera u `ON` i `WHERE`.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -72,6 +77,16 @@ sqlalchemy_postgresql_chinook/
 | `IN` / `NOT IN` | [02_in.py](./playground/04_postgresql_operators/02_in.py) |
 | `LIKE` / `ILIKE` | [03_like.py](./playground/04_postgresql_operators/03_like.py) |
 | Alternative za `GLOB` | [04_glob_alternatives.py](./playground/04_postgresql_operators/04_glob_alternatives.py) |
+
+## Oblast 05 — PostgreSQL spajanje tabela
+
+| Lekcija | Primer |
+| --- | --- |
+| `LEFT JOIN` | [01_left_join.py](./playground/05_table_joins/01_left_join.py) |
+
+Primer je read-only i koristi `SessionLocal`. Pokazuje eksplicitni
+`.outerjoin()` uslov, nalaženje izvođača bez albuma i razliku između
+ograničavanja poklapanja u `ON` i filtriranja redova u `WHERE`.
 
 ## Šta se menja u odnosu na SQLite?
 
@@ -119,12 +134,13 @@ read-only transakcije, što odgovara ovoj oblasti koja samo čita podatke.
 
 Repozitorijumski [`mypy.ini`](../../../mypy.ini) podešava MyPy da pronađe
 lokalne pakete za SQLite i PostgreSQL, kao i zavisnosti instalirane u `.venv`.
-Iz korena repozitorijuma možeš proveriti primere iz oblasti 02 i 04 ovako:
+Iz korena repozitorijuma možeš proveriti primere iz oblasti 02, 04 i 05 ovako:
 
 ```bash
 mypy --show-error-codes \
   fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py \
-  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/04_postgresql_operators/*.py
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/04_postgresql_operators/*.py \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/05_table_joins/*.py
 ```
 
 Ova MyPy putanja je odvojena od runtime `PYTHONPATH`-a i Pylance postavke

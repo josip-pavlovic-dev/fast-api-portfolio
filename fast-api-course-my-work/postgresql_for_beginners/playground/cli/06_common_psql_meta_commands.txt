@@ -1,0 +1,45 @@
+-- Lekcija: ../../01_some_basic_sql_commands/02_commonly_used_psql_meta_commands.md
+-- Pokreni kroz psql, ne direktno u Bash-u ili SQLTools-u.
+-- Polazna konekcija je PostgreSQL 19 na portu 5433, baza sql_learning:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+-- U psql promptu poveži se sa bazom Chinook i učitaj fajl:
+--   \connect chinook_postgresql_practice
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/06_common_psql_meta_commands.txt
+-- Alternativno se poveži direktno sa chinook_postgresql_practice i pokreni:
+--   psql -X -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/06_common_psql_meta_commands.txt
+-- Upiti i meta-komande su read-only; CSV primer ide na STDOUT i ne pravi fajl.
+
+\echo '1. Baze u povezanom PostgreSQL klasteru'
+\l
+
+\echo '2. Šeme u trenutno izabranoj bazi'
+\dn
+
+\echo '3. Tabele u public semu'
+\dt public.*
+
+\echo '4. Opis Chinook relacije artists'
+\d public.artists
+\d+ public.artists
+
+\echo '5. Podesavanje prikaza NULL vrednosti'
+\pset null '(NULL)'
+SELECT NULL::text AS nullable_value,
+       ''::text AS empty_string;
+\pset null ''
+
+\echo '6. Prosireni prikaz rezultata'
+\x on
+SELECT current_database() AS database_name,
+       current_user AS database_role,
+       NULL::text AS nullable_value;
+\x off
+
+\echo '7. Grubo merenje trajanja SELECT upita'
+\timing on
+SELECT COUNT(*) AS artist_count
+FROM public.artists;
+\timing off
+
+\echo '8. CSV preview na standardni izlaz; ne pravi lokalni fajl'
+\copy (SELECT artist_id, name FROM public.artists ORDER BY artist_id LIMIT 5) TO STDOUT WITH (FORMAT csv, HEADER true)
