@@ -11,9 +11,9 @@ Ova oblast primenjuje PostgreSQL na Brightwater poslovne upite i prati ažuriran
 |   3 | [`IN`, `BETWEEN`, `LIKE` i SQLite `GLOB` u PostgreSQL-u](./03_postgresql_in_between_like_and_glob.md)            | [SQLite lekcija 03](../../sqlite_for_beginners/08_querying_data_UPDATED/03_IN_BETWEEN_LIKE_and_GLOB.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                 |
 |   4 | [`NULL` kao nedostajuća vrednost u PostgreSQL-u](./04_postgresql_null_the_missing_value.md)                      | [SQLite lekcija 04](../../sqlite_for_beginners/08_querying_data_UPDATED/04_NULL_the_missing_value.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                   |
 |   5 | [`ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`](./05_postgresql_order_by_limit_offset_and_distinct.md)              | [SQLite lekcija 05](../../sqlite_for_beginners/08_querying_data_UPDATED/05_ORDER_BY_LIMIT_OFFSET_and_DISTINCT.md); teorija, SQL i SQLAlchemy primer su pripremljeni.       |
-|   6 | Uslovna logika pomoću `CASE`                                                                                     | [SQLite lekcija 06](../../sqlite_for_beginners/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md)                                                               |
-|   7 | Tekstualne i numeričke funkcije                                                                                  | [SQLite lekcija 07](../../sqlite_for_beginners/08_querying_data_UPDATED/07_text_and_number_functions.md)                                                                   |
-|   8 | Datumi i vreme                                                                                                   | [SQLite lekcija 08](../../sqlite_for_beginners/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md)                                                                   |
+|   6 | [Uslovna logika pomoću `CASE`](./06_postgresql_case_if_then_logic_in_a_query.md)                                 | [SQLite lekcija 06](../../sqlite_for_beginners/08_querying_data_UPDATED/06_CASE_if_then_logic_in_a_query.md); teorija, SQL i SQLAlchemy primer su pripremljeni.            |
+|   7 | [Tekstualne i numeričke funkcije](./07_postgresql_text_and_number_functions.md)                                  | [SQLite lekcija 07](../../sqlite_for_beginners/08_querying_data_UPDATED/07_text_and_number_functions.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                |
+|   8 | [Datumi i vreme](./08_postgresql_dates_and_times.md)                                                             | [SQLite lekcija 08](../../sqlite_for_beginners/08_querying_data_UPDATED/08_dates_and_times_in_SQlite.md); teorija, SQL i SQLAlchemy primer su pripremljeni.                |
 |   9 | Projekat 1: izveštaj prodavnice                                                                                  | [SQLite projekat 1](../../sqlite_for_beginners/08_querying_data_UPDATED/09_PROJECT_1_the_october_store_report.md)                                                          |
 
 ## Fokus oblasti
@@ -25,7 +25,7 @@ Ova oblast primenjuje PostgreSQL na Brightwater poslovne upite i prati ažuriran
 
 ## Vežbe i baza
 
-Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte prvih pet lekcija sadrže samo read-only upite.
+Brightwater je primarna baza za upite ove oblasti. SQL skripte se grupišu u `../sql/08_querying_data_UPDATED/` i izvršavaju nad `brightwater_postgresql_practice` na portu `5433`; skripte prvih osam lekcija sadrže samo read-only upite.
 
 ## Lekcija 01 — `SELECT`, kolone, izrazi i aliasi
 
@@ -48,3 +48,15 @@ Pročitaj [teoriju](./04_postgresql_null_the_missing_value.md), zatim uporedi [S
 ## Lekcija 05 — `ORDER BY`, `LIMIT`, `OFFSET` i `DISTINCT`
 
 Pročitaj [teoriju](./05_postgresql_order_by_limit_offset_and_distinct.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/05_postgresql_order_by_limit_offset_and_distinct.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/05_order_by_limit_offset_and_distinct.py). Primeri prikazuju stabilno sortiranje proizvoda, OFFSET i keyset strane, položaj `NULL`, `DISTINCT` i PostgreSQL `DISTINCT ON`. Sve naredbe su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 06 — `CASE`: uslovna logika
+
+Pročitaj [teoriju](./06_postgresql_case_if_then_logic_in_a_query.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/06_postgresql_case_if_then_logic_in_a_query.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/06_case_if_then_logic_in_a_query.py). Primeri klasifikuju proizvode i prodavnice, mapiraju statuse porudžbina, proveravaju `NULL` i porede `COUNT(CASE ...)` sa PostgreSQL `FILTER`. Sve naredbe su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 07 — Tekstualne i numeričke funkcije
+
+Pročitaj [teoriju](./07_postgresql_text_and_number_functions.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/07_postgresql_text_and_number_functions.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/07_text_and_number_functions.py). Primeri upoređuju `STRPOS`/`SUBSTRING` sa SQLite `INSTR`/`SUBSTR`, obrađuju Unicode i `NULL`, čiste tekstualni prikaz telefona i računaju odnose nad `NUMERIC` cenama uz `NULLIF` i `ROUND`. Sve naredbe su read-only; poseban CLI fajl nije potreban.
+
+## Lekcija 08 — Datumi i vreme
+
+Pročitaj [teoriju](./08_postgresql_dates_and_times.md), zatim pokreni [SQL vežbu](../sql/08_querying_data_UPDATED/08_postgresql_dates_and_times.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/08_querying_data_UPDATED/08_dates_and_times.py). Primeri koriste PostgreSQL `date`, poluotvoreni mesečni opseg, `EXTRACT`, `DATE_TRUNC`, `TO_CHAR`, aritmetiku datuma, `INTERVAL` i `AT TIME ZONE`; proveravaju i trajanje do slanja i prelazak na letnje računanje vremena. Sve naredbe su read-only; poseban CLI fajl nije potreban.
