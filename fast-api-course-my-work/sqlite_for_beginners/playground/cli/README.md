@@ -2,6 +2,8 @@
 
 Ovaj folder sadrži skripte za **SQLite komandni alat** `sqlite3`. One prate teoriju i dopunjuju [SQL playground](../README.md): pored SQL upita sadrže i CLI dot-komande poput `.tables`, `.schema` i `.read`. Nastavak `.txt` ne znači da je fajl namenjen Bash-u ili Python-u.
 
+Za pregled SQLite komandi i obrazaca kroz ceo kurs pogledaj [junior](../../00_intro/sqlite_cheatsheet_junior.md) i [senior cheatsheet](../../00_intro/sqlite_cheatsheet_senior.md). CLI dot-komande se pokreću kroz `sqlite3`, dok se SQL upiti izvršavaju nad izabranom konekcijom.
+
 ## Pregled vežbi
 
 | Fajl                                                                                       | Tema i veza sa lekcijom                                                                                                                                          | Gde se pokreće                      |

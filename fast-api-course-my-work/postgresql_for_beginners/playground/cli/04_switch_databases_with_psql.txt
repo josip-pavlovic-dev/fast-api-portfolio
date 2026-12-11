@@ -1,0 +1,30 @@
+-- Lekcija: ../../00_intro/04_postgresql_switching_databases_vs_sqlite_attach.md
+-- Pokreni kroz psql, ne direktno u Bash-u ili SQLTools-u.
+-- Iz korena repozitorijuma povezi se na sql_learning preko PostgreSQL 19 porta 5433:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+-- U psql promptu ucitaj ovaj fajl:
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/04_switch_databases_with_psql.txt
+-- Primer koristi samo SELECT nad PostgreSQL Chinook bazom.
+-- Ne menja podatke ni semu u bilo kojoj bazi.
+
+\echo '1. Pocetna baza sql_learning'
+\conninfo
+SELECT current_database() AS database_name;
+
+\echo '2. Promeni aktivnu bazu na Chinook'
+\connect chinook_postgresql_practice
+\conninfo
+SELECT current_database() AS database_name;
+
+\echo '3. Procitaj nekoliko izvođača iz postojece Chinook baze'
+SELECT artist_id, name
+FROM public.artists
+ORDER BY artist_id
+LIMIT 5;
+
+\echo '4. Vrati se na bazu za samostalne vezbe'
+\connect sql_learning
+\conninfo
+SELECT current_database() AS database_name;
+
+-- \connect menja bazu psql konekcije; ne prikljucuje dve baze kao SQLite ATTACH.

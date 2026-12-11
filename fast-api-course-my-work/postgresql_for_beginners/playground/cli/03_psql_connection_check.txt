@@ -1,0 +1,23 @@
+-- Lekcija: ../../00_intro/03_connecting_to_postgresql_with_psql.md
+-- Pokreni kroz psql, ne direktno u Bash-u ili SQLTools-u.
+-- Iz korena repozitorijuma povezi se na sql_learning preko lokalnog socket-a:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+-- U psql promptu ucitaj ovaj fajl:
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/03_psql_connection_check.txt
+-- Moze se pokrenuti i direktno iz terminala sa psql -f; vidi CLI README.
+-- Sve naredbe su za citanje i ne menjaju bazu.
+
+\echo '1. Endpoint i baza koje koristi psql'
+\conninfo
+
+\echo '2. Izabrana baza, rola i server port'
+SELECT current_database() AS database_name,
+       current_user AS database_role,
+       current_setting('port') AS configured_server_port;
+
+\echo '3. TCP endpoint funkcije'
+SELECT inet_server_addr() AS tcp_server_address,
+       inet_server_port() AS tcp_server_port;
+
+-- Kod Unix socket konekcije, TCP adresa i port su NULL.
+-- current_setting('port') i \conninfo i dalje prikazuju port 5433.

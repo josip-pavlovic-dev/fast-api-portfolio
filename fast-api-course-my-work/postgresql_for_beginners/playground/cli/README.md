@@ -1,0 +1,49 @@
+# PostgreSQL CLI — vežbe i beleške
+
+Ovaj folder sadrži primere namenjene PostgreSQL klijentu `psql`. Fajlovi mogu da kombinuju `psql` meta-komande, koje počinju znakom `\`, i SQL naredbe; zato ih pokreći kroz `psql`, a ne kao Bash skripte ili SQLTools upite. Čiste SQL vežbe ostaju u [PostgreSQL `sql` folderu](../../sql/README.md).
+
+Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../00_intro/postgresql_cheatsheet_junior.md) i [senior cheatsheet](../../00_intro/postgresql_cheatsheet_senior.md). PostgreSQL meta-komande pripadaju `psql` klijentu i nisu SQL.
+
+## Pregled vežbi
+
+| Fajl                                                                                                 | Tema                                                             | Baza i bezbednost                                    |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
+| [01_postgresql_client_and_server.txt](./01_postgresql_client_and_server.txt)                         | Prva lekcija: psql klijent, konekcija i verzija servera          | `sql_learning`, port `5433`; samo provere za čitanje |
+| [02_postgresql_cluster_database_schema_roles.txt](./02_postgresql_cluster_database_schema_roles.txt) | Druga lekcija: pregled baza, šema, rola i tabela u klasteru      | `sql_learning`, port `5433`; samo provere za čitanje |
+| [03_psql_connection_check.txt](./03_psql_connection_check.txt)                                       | Treća lekcija: provera endpoint-a, porta i Unix socket konekcije | `sql_learning`, port `5433`; samo provere za čitanje |
+| [04_switch_databases_with_psql.txt](./04_switch_databases_with_psql.txt)                             | Četvrta lekcija: prelazak između baza pomoću `\connect`          | `sql_learning` i Chinook; samo `SELECT`              |
+
+Ostale vežbe će se dodavati pojedinačno uz odgovarajuće lekcije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi; na primer, `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI.
+
+## Pokretanje
+
+Sve putanje u primeru pretpostavljaju da je trenutni direktorijum koren repozitorijuma. Najpre u terminalu proveri verziju `psql` klijenta i poveži se sa bazom `sql_learning` na PostgreSQL 19 portu `5433`:
+
+```bash
+psql --version
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+```
+
+U `psql` promptu pokreni vežbu:
+
+```text
+\i fast-api-course-my-work/postgresql_for_beginners/playground/cli/01_postgresql_client_and_server.txt
+\i fast-api-course-my-work/postgresql_for_beginners/playground/cli/02_postgresql_cluster_database_schema_roles.txt
+\i fast-api-course-my-work/postgresql_for_beginners/playground/cli/03_psql_connection_check.txt
+\i fast-api-course-my-work/postgresql_for_beginners/playground/cli/04_switch_databases_with_psql.txt
+```
+
+Možeš je pokrenuti i direktno iz terminala:
+
+```bash
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/01_postgresql_client_and_server.txt
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/02_postgresql_cluster_database_schema_roles.txt
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/03_psql_connection_check.txt
+psql -X -h /var/run/postgresql -p 5433 -d sql_learning -v ON_ERROR_STOP=1 -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/04_switch_databases_with_psql.txt
+```
+
+Vežbe izvršavaju samo pregledne `psql` meta-komande (`\conninfo`, `\l`, `\dn`, `\du`) i SQL upite za čitanje; ne menjaju šemu ni podatke. U lekciji 02 je `\dt` naveden kao opcioni test, jer `psql` može prikazati poruku `Did not find any tables.` kada nema poklapanja. Ne menjaj port i bazu u komandi bez provere da ciljaš odgovarajuću lokalnu instancu. U ovom okruženju port `5433` je PostgreSQL 19, dok je port `5432` odvojena PostgreSQL 16 instanca.
+
+## Razlika između `psql` komandi i SQL-a
+
+`psql` meta-komande kao `\conninfo` izvršava sam klijentski program i ne završavaju se tačka-zarezom. SQL naredbe kao `SELECT version();` i `SHOW server_version;` šalju se PostgreSQL serveru i završavaju se tačka-zarezom. Komanda `psql --version` pokreće se u terminalu, ne unutar `psql` prompta.

@@ -1,0 +1,46 @@
+-- Lekcija: ../../00_intro/02_postgresql_cluster_database_schema_roles.md
+-- Pokreni kroz psql, ne direktno u Bash-u ili SQLTools-u.
+-- Iz korena repozitorijuma poveži se na sql_learning u PostgreSQL 19:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/02_postgresql_cluster_database_schema_roles.txt
+-- Sve komande su za pregled; ne menjaju baze, šeme, tabele ni role.
+
+\echo '1. Aktivna konekcija i izabrani PostgreSQL klaster'
+\conninfo
+
+\echo '2. Baze vidljive u trenutno izabranom klasteru'
+\l
+
+\echo '3. Šeme u trenutno izabranoj bazi'
+\dn
+
+\echo '4. Role definisane u trenutno izabranom klasteru'
+\du
+
+\echo '5. Trajne tabele u korisničkim šemama'
+SELECT table_schema, table_name
+FROM information_schema.tables
+WHERE table_type = 'BASE TABLE'
+  AND table_schema NOT IN ('pg_catalog', 'information_schema')
+ORDER BY table_schema, table_name;
+
+-- Opcioni test u psql promptu: \dt
+-- Kada nijedna tabela ne odgovara, psql može prikazati poruku bez SQL rezultata.
+
+\echo '6. Aktivna baza, šema i rola'
+SELECT current_database() AS database_name,
+       current_schema() AS current_schema,
+       current_user AS current_role;
+
+\echo '7. Redosled pretrage šema'
+SHOW search_path;
+
+\echo '8. Šeme vidljive u ovoj bazi'
+SELECT schema_name
+FROM information_schema.schemata
+ORDER BY schema_name;
+
+\echo '9. Atribut za prijavljivanje aktivne role'
+SELECT rolname, rolcanlogin
+FROM pg_roles
+WHERE rolname = current_user;

@@ -1,0 +1,27 @@
+-- Lekcija: ../../00_intro/01_what_is_postgresql.md
+-- Ovaj fajl je namenjen psql CLI-ju; sadrži psql meta-komande i SQL provere.
+-- Ne pokreći ga direktno u Bash-u ili SQLTools-u.
+--
+-- Iz terminala, iz korena repozitorijuma, proveri verziju klijenta:
+--   psql --version
+--
+-- Zatim se poveži na lokalni PostgreSQL 19 server:
+--   psql -X -h /var/run/postgresql -p 5433 -d sql_learning
+--
+-- U psql promptu učitaj ovaj fajl:
+--   \i fast-api-course-my-work/postgresql_for_beginners/playground/cli/01_postgresql_client_and_server.txt
+--
+-- Sve naredbe ispod su samo za čitanje; ne menjaju bazu.
+
+\echo '1. Aktivna konekcija koju koristi psql'
+\conninfo
+
+\echo '2. Baza i rola iz perspektive PostgreSQL servera'
+SELECT current_database() AS database_name,
+       current_user AS database_role;
+
+\echo '3. Verzija PostgreSQL servera'
+SELECT version() AS server_version;
+
+\echo '4. Verzija servera dostupna kao podešavanje'
+SHOW server_version;

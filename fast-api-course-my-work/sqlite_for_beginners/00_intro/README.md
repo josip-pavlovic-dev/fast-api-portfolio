@@ -2,6 +2,11 @@
 
 Uvodne lekcije objašnjavaju šta su **SQLite i relaciona baza podataka**, kako da koristiš **Chinook primer** i kako su organizovani osnovni pojmovi baza podataka.
 
+## Cheatsheets za ceo kurs
+
+- [SQLite Cheatsheet — Junior](./sqlite_cheatsheet_junior.md) — sažet pregled komandi, SQL osnova i najčešćih postupaka.
+- [SQLite Cheatsheet — Senior](./sqlite_cheatsheet_senior.md) — napredni pregled semantike, rubnih slučajeva, konkurentnosti, performansi, održavanja i migracija.
+
 ## Lekcije
 
 1. [Šta je SQLite](./01_what_is_sqlite.md)
