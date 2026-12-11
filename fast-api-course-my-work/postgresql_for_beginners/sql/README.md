@@ -1,18 +1,7 @@
 # PostgreSQL SQL vežbe
 
-Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršive
-skripte oblasti 02, 04, 05 i svih devet lekcija oblasti 06 koriste bazu
-`chinook_postgresql_practice` na portu `5433` i ne menjaju podatke niti šemu.
-Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele.
-Skripte oblasti 07 su read-only: lekcije 03–05 koriste
-`brightwater_postgresql_practice` na portu `5433`, a lekcija 06 proverava
-privilegije i postojeće baze iz maintenance baze `postgres`. Nijedna od njih
-ne kreira niti briše bazu. Devet skripti oblasti 08 su read-only Brightwater
-vežbe za `SELECT`, filtriranje, operatore, obradu `NULL`, sortiranje, straničenje,
-`CASE`, tekstualne i numeričke funkcije, datume i vreme, kao i završni projekat
-sa oktobarskim izveštajem prodavnice. Prve četiri read-only Brightwater vežbe
-oblasti 09 obrađuju pregled ključeva i relacija, unutrašnje/spoljne spojeve,
-`SELF JOIN` i `CROSS JOIN`.
+Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršive skripte oblasti 02, 04, 05 i svih devet lekcija oblasti 06 koriste bazu `chinook_postgresql_practice` na portu `5433` i ne menjaju podatke niti šemu. Skripte svih sedam lekcija u oblasti 03 koriste isključivo privremene tabele. Skripte oblasti 07 su read-only: lekcije 03–05 koriste
+`brightwater_postgresql_practice` na portu `5433`, a lekcija 06 proverava privilegije i postojeće baze iz maintenance baze `postgres`. Nijedna od njih ne kreira niti briše bazu. Devet skripti oblasti 08 su read-only Brightwater vežbe za `SELECT`, filtriranje, operatore, obradu `NULL`, sortiranje, straničenje, `CASE`, tekstualne i numeričke funkcije, datume i vreme, kao i završni projekat sa oktobarskim izveštajem prodavnice. Prvih šest read-only Brightwater vežbi oblasti 09 obrađuju pregled ključeva i relacija, unutrašnje/spoljne spojeve, `SELF JOIN`, `CROSS JOIN`, agregatne funkcije, `GROUP BY`, `HAVING` i `STRING_AGG()`.
 
 ## Struktura
 
@@ -26,34 +15,14 @@ oblasti 09 obrađuju pregled ključeva i relacija, unutrašnje/spoljne spojeve,
 | [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/)                                                | Read-only uvod, agregatne funkcije, `GROUP BY` i `HAVING` primeri za grupe, filtriranje, `NULL`, `JOIN` i prazne ulaze. |
 | [07 — Uvod u ažurirani kurs i Brightwater](./07_postgresql_course_updates_intro/)                                         | Četiri read-only skripte: podešavanje, konekcija, pregled šeme i provera uslova za database lifecycle.                  |
 | [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/)                                                 | Devet read-only Brightwater skripti: osam lekcija i završni projekat izveštaja prodavnice.                              |
-| [09 — Spajanja, veze i sumiranje podataka](./09_joining_and_relationships_UPDATED/)                                       | Četiri read-only Brightwater vežbe: pregled ključeva/relacija, unutrašnji/spoljni spojevi, `SELF JOIN` i `CROSS JOIN`.  |
+| [09 — Spajanja, veze i sumiranje podataka](./09_joining_and_relationships_UPDATED/)                                       | Šest read-only Brightwater vežbi: pregled ključeva/relacija, spojevi, `SELF JOIN`, `CROSS JOIN`, agregati i grupisanje. |
 
-SQL skripte oblasti 00 su samo za čitanje: fajlovi 01–03 koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
+SQL skripte oblasti 00 su samo za čitanje: **fajlovi 01–03** koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
-Skripte iz oblasti 04 imaju uparene
-[SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).
-Lekcije `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` iz oblasti 05 imaju i
-[SQLAlchemy 2.0 read-only primere](../sqlalchemy_postgresql_chinook/README.md).
-Uvodna lekcija, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()` i
-`GROUP BY` i `HAVING` iz oblasti 06 imaju SQLAlchemy primere agregata,
-grupisanja, PostgreSQL tipova, pronalaženja redova koji odgovaraju ekstremnoj
-vrednosti, uređenih tekstualnih lista, grupnih ključeva, uslova nad grupama,
-`FILTER`, `NULL`, praznih ulaza i `LEFT JOIN`-a; naredne ORM primere dodavaćemo
-samo tamo gde su korisni za poređenje.
-Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu
-ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema
-[uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md),
-a ne u `chinook_postgresql_practice` ili bazi aplikacije. Vežba za `LIMIT` i
-`OFFSET` nalazi se u oblasti 08.
+Skripte iz oblasti 04 imaju uparene [SQLAlchemy 2.0 primere](../sqlalchemy_postgresql_chinook/README.md).
+Lekcije `LEFT JOIN`, `INNER JOIN`, `CROSS JOIN` i `SELF JOIN` iz oblasti 05 imaju i [SQLAlchemy 2.0 read-only primere](../sqlalchemy_postgresql_chinook/README.md). Uvodna lekcija, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()` i `GROUP BY` i `HAVING` iz oblasti 06 imaju SQLAlchemy primere agregata, grupisanja, PostgreSQL tipova, pronalaženja redova koji odgovaraju ekstremnoj vrednosti, uređenih tekstualnih lista, grupnih ključeva, uslova nad grupama, `FILTER`, `NULL`, praznih ulaza i `LEFT JOIN`-a; naredne ORM primere dodavaćemo samo tamo gde su korisni za poređenje. Oblast 03 nema SQLAlchemy materijal. Skripte sa primerima koji menjaju šemu ili podatke pokreći u bazi `sql_learning` na portu `5433`, prema [uputstvu za PostgreSQL okruženje](../../sql_fundamentals_sqlite_to_postgresql/README.md), a ne u `chinook_postgresql_practice` ili bazi aplikacije. Vežba za `LIMIT` i `OFFSET` nalazi se u oblasti 08.
 
-Prva lekcija oblasti 09 ima i
-[SQLAlchemy 2.0 primer](../sqlalchemy_postgresql_brightwater/README.md) koji
-koristi `inspect()` i postojeće ORM relacije bez izmene šeme ili podataka.
-Druga lekcija dodaje `INNER JOIN` upite, a treća `LEFT`, `RIGHT` i
-`FULL OUTER JOIN`; pripadajući SQLAlchemy primeri nalaze se u
-[README-u Brightwater paketa](../sqlalchemy_postgresql_brightwater/README.md).
-Četvrta lekcija obrađuje samospojeve i kartezijanske proizvode nad Brightwater
-podacima; SQLAlchemy primer koristi `aliased()` i `true()` za te obrasce.
+Prva lekcija oblasti 09 ima i [SQLAlchemy 2.0 primer](../sqlalchemy_postgresql_brightwater/README.md) koji koristi `inspect()` i postojeće ORM relacije bez izmene šeme ili podataka. Druga lekcija dodaje `INNER JOIN` upite, a treća `LEFT`, `RIGHT` i `FULL OUTER JOIN`; pripadajući SQLAlchemy primeri nalaze se u [README-u Brightwater paketa](../sqlalchemy_postgresql_brightwater/README.md). Četvrta lekcija obrađuje samospojeve i kartezijanske proizvode nad Brightwater podacima; SQLAlchemy primer koristi `aliased()` i `true()` za te obrasce. Peta lekcija dodaje `COUNT`, `SUM`, `AVG`, `MIN` i `MAX`, uz proveru `NULL`, PostgreSQL rezultatnih tipova i ponderisanih proseka. Šesta lekcija dopunjuje oblast grupisanjem i filtriranjem grupa pomoću `GROUP BY`/`HAVING`, uz PostgreSQL `STRING_AGG()` i uređeni SQLAlchemy izraz.
 
 ## Plan za preostale oblasti
 
@@ -73,10 +42,6 @@ U `psql` možeš učitati pojedinačnu datoteku, na primer:
 \i fast-api-course-my-work/postgresql_for_beginners/sql/02_retriving_data_and_manipulating_data/01_postgresql_select_statement.sql
 ```
 
-Izvršive skripte koriste `-- @block` oznake za razdvajanje vežbi. U SQLTools-u
-izaberi SQL naredbu i koristi **Run Selected Query**. CodeLens **Run on active
-connection** može izvršiti ceo označeni blok bez obzira na selekciju; ako želiš
-da pokreneš samo SQL naredbu tim načinom, privremeno ukloni objašnjavajuće
-komentare, a sačuvaj `-- @block` oznaku.
+Izvršive skripte koriste `-- @block` oznake za razdvajanje vežbi. U SQLTools-u izaberi SQL naredbu i koristi **Run Selected Query**. CodeLens **Run on active connection** može izvršiti ceo označeni blok bez obzira na selekciju; ako želiš da pokreneš samo SQL naredbu tim načinom, privremeno ukloni objašnjavajuće komentare, a sačuvaj `-- @block` oznaku.
 
 ---
