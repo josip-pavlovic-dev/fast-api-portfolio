@@ -14,7 +14,7 @@ Ova oblast prati SQLite oblast 06 i obrađuje izračunavanje vrednosti nad skupo
 |   6 | [`MIN()`](./06_postgresql_MIN_function.md)                                                     | [SQLite `MIN()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/06_sqlite_MIN_function.md)                                          | Pripremljena za proveru |
 |   7 | [`STRING_AGG()`](./07_postgresql_STRING_AGG_function.md)                                       | [SQLite `GROUP_CONCAT()`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/07_sqlite_GROUP_CONCAT_function.md)                        | Pripremljena za proveru |
 |   8 | [`GROUP BY`](./08_postgresql_GROUP_BY_clause.md)                                               | [SQLite `GROUP BY`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/08_sqlite_GROUP_BY_clause.md)                                    | Pripremljena za proveru |
-|   9 | `HAVING`                                                                                       | [SQLite `HAVING`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/09_sqlite_HAVING_clause.md)                                        | Planirana               |
+|   9 | [`HAVING`](./09_postgresql_HAVING_clause.md)                                                   | [SQLite `HAVING`](../../sqlite_for_beginners/06_sqlite_aggregate_functions/09_sqlite_HAVING_clause.md)                                        | Pripremljena za proveru |
 
 ## Fokus oblasti
 
@@ -24,6 +24,7 @@ Ova oblast prati SQLite oblast 06 i obrađuje izračunavanje vrednosti nad skupo
 - Uporedi PostgreSQL `STRING_AGG()` sa SQLite `GROUP_CONCAT()`, uključujući separator, redosled elemenata i ponašanje sa `NULL`.
 - Za `STRING_AGG()` navedi separator, unutrašnji redosled i ponašanje `DISTINCT`; razlikuj `NULL` od praznog teksta i proveri da li `JOIN` umnožava elemente.
 - Za `GROUP BY` razlikuj jedan grupni ključ od kombinacije više izraza, proveri grupisanje `NULL` ključeva i praznog ulaza, pravila za izabrane kolone i uticaj `JOIN`-a.
+- Za `HAVING` razdvoj uslove nad ulaznim redovima i grupama, proveri agregate koji nisu u `SELECT` listi, `FILTER`, `NULL`, praznu implicitnu grupu i brojanje posle `LEFT JOIN`-a.
 - Prati tipove i preciznost rezultata `AVG()` i `SUM()`; posebno obrati pažnju na `numeric` naspram tipova sa pokretnim zarezom i na agregate posle `JOIN`-a.
 - Za `AVG()` razlikuj deljenje pre agregiranja od deljenja posle agregiranja i prosek grupnih proseka od ponderisanog proseka.
 - Za `COUNT()` razlikuj broj ulaznih redova, broj nenultih vrednosti i broj različitih vrednosti, naročito posle `LEFT JOIN`-a.
@@ -33,4 +34,4 @@ Ova oblast prati SQLite oblast 06 i obrađuje izračunavanje vrednosti nad skupo
 
 ## Vežbe i baza
 
-Read-only SQL vežbe za uvodnu lekciju, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()` i `GROUP BY` nalaze se u [SQL folderu za oblast 06](../sql/06_postgresql_aggregate_functions/), a povezani ORM primeri u [SQLAlchemy playground folderu za oblast 06](../sqlalchemy_postgresql_chinook/playground/06_postgresql_aggregate_functions/). Ove vežbe koriste `chinook_postgresql_practice` na PostgreSQL portu `5433` i ne menjaju podatke ni šemu; SQLAlchemy primeri koriste postojeći `SessionLocal` podešen za read-only transakcije. Preostala lekcija `HAVING` dodavaće se zasebno kada dođe na red, bez praznih placeholder fajlova ili duplirane verzije svake skripte.
+Read-only SQL vežbe za uvodnu lekciju, `AVG()`, `COUNT()`, `SUM()`, `MAX()`, `MIN()`, `STRING_AGG()`, `GROUP BY` i `HAVING` nalaze se u [SQL folderu za oblast 06](../sql/06_postgresql_aggregate_functions/), a povezani ORM primeri u [SQLAlchemy playground folderu za oblast 06](../sqlalchemy_postgresql_chinook/playground/06_postgresql_aggregate_functions/). Ove vežbe koriste `chinook_postgresql_practice` na PostgreSQL portu `5433` i ne menjaju podatke ni šemu; SQLAlchemy primeri koriste postojeći `SessionLocal` podešen za read-only transakcije.

@@ -1,12 +1,12 @@
 # PostgreSQL Cheatsheet — Senior
 
-Ovaj referentni list pokriva naprednije obrasce iz celog kursa: pouzdano pokretanje `psql` skripti, istraživanje sistema, SQL upite i promene, transakcije, indekse, planove izvršavanja, JSON, full-text pretragu, uvoz/izvoz, backup i održavanje. PostgreSQL primeri su usmereni na verziju 19.0 i na lokalni klaster za kurs; za drugu verziju proveri njenu dokumentaciju.
+Ovaj referentni list pokriva naprednije obrasce iz kursa: pouzdano pokretanje `psql` skripti, istraživanje sistema, SQL upite i promene, transakcije, indekse, planove izvršavanja, JSON, full-text pretragu, uvoz/izvoz, backup i održavanje. PostgreSQL primeri su usmereni na verziju 19.0 i na lokalni klaster za kurs; za drugu verziju proveri njenu dokumentaciju.
 
-> **Obim:** lokalna PostgreSQL staza još nema teorijsku lekciju za svaku temu koju obrađuje ceo SQLite kurs. Za takve teme ovaj dokument je dopunska referenca zasnovana na zvaničnoj PostgreSQL 19 dokumentaciji. Ne pretpostavljaj da je svaki obrazac već prošao kroz lokalnu lekciju ili da je bez dodatne provere prikladan za produkciju.
+> **Obim:** Chinook etapa lokalne PostgreSQL staze, oblasti 00–06, završena je; sledeća je Brightwater od oblasti 07. Ovaj dokument sadrži i šire referentne teme koje još nemaju lokalnu lekciju, zato ih nemoj smatrati već obrađenim niti ih primenjivati u produkciji bez dodatne provere. Za prelaz na novu bazu koristi [mapu kursa](../README.md), [mapu oblasti 07](../07_postgresql_course_updates_intro/README.md) i [README Brightwater baze](../brightwater/README.md).
 
 ## 1. Bezbedan kontekst i izbor klastera
 
-U ovom okruženju PostgreSQL 19 koristi port `5433`, a odvojeni PostgreSQL 16 port `5432`. Baza `sql_learning` namenjena je samostalnim primerima; `chinook_postgresql_practice` je za čitanje i primere nad Chinook podacima. PostgreSQL klaster je serverska instanca, baza je logički prostor u klasteru, a šema organizuje objekte unutar jedne baze.
+U ovom okruženju PostgreSQL 19 koristi port `5433`, a odvojeni PostgreSQL 16 port `5432`. Baza `sql_learning` namenjena je samostalnim primerima; `chinook_postgresql_practice` je za čitanje i primere nad Chinook podacima. Sledeća etapa koristi zasebnu bazu `brightwater_postgresql_practice`; za primere koji menjaju bazu ili šemu koristi izdvojenu probnu bazu prema uputstvu oblasti. PostgreSQL klaster je serverska instanca, baza je logički prostor u klasteru, a šema organizuje objekte unutar jedne baze.
 
 ```mermaid
 flowchart LR
@@ -222,6 +222,23 @@ HAVING COUNT(*) > 1;
 `COUNT(*)` broji redove, `COUNT(expr)` ignoriše NULL, a `COUNT(DISTINCT expr)` broji jedinstvene nenulte vrednosti. Većina agregata ignoriše `NULL`; `SUM` ili `AVG` nad praznim ulazom mogu vratiti `NULL`. `COALESCE` koristi samo kada poslovno pravilo zaista tumači odsustvo kao nulu. Spojevi jedan-prema-više mogu umnožiti vrednosti pre agregiranja; definiši šta svaki izlazni red predstavlja.
 
 `WHERE` filtrira redove pre grupisanja, `HAVING` filtrira grupe. PostgreSQL uglavnom zahteva da izabrane neagregirane kolone budu grupisane ili funkcionalno zavisne od grupnih ključeva; ne oslanjaj se na SQLite-ovo labavije ponašanje sa „bare columns“.
+
+`GROUP BY a, b` grupiše kombinacije ključeva, a redovi sa istim `NULL` ključem pripadaju istoj grupi. PostgreSQL prepoznaje funkcionalnu zavisnost naročito kada grupisani ključ obuhvata primarni ključ tabele; nemoj pretpostaviti da će prepoznati svaku zavisnost koja važi samo u poslovnom modelu. Bez `GROUP BY`, agregat nad praznim ulazom ipak vraća jedan red: `COUNT(*)` je `0`, a `SUM`, `AVG`, `MIN`, `MAX` i `STRING_AGG` su `NULL`. Sa `GROUP BY`, prazan ulaz ne proizvodi grupe; grupa koja postoji, ali u kojoj su sve agregirane vrednosti `NULL`, ostaje prisutna. `HAVING` može filtrirati i jedinu implicitnu grupu kada nema `GROUP BY`.
+
+`WHERE` menja ulaz svih agregata, `FILTER (WHERE ...)` samo ulaz funkcije uz koju stoji, a `HAVING` odlučuje koje već formirane grupe ostaju. `STRING_AGG` ignoriše ulazne vrednosti `NULL`, ali uključuje prazan tekst; unutrašnji `ORDER BY` određuje redosled elemenata u tekstu, dok spoljašnji `ORDER BY` sortira grupe ili rezultatne redove.
+
+Prati i stvarni tip rezultata, ne samo prikazanu vrednost:
+
+| Agregat i tip ulaza                    | Tip rezultata      |
+| -------------------------------------- | ------------------ |
+| `COUNT(*)` / `COUNT(expression)`       | `bigint`           |
+| `AVG(smallint/integer/bigint/numeric)` | `numeric`          |
+| `AVG(real/double precision)`           | `double precision` |
+| `SUM(smallint/integer)`                | `bigint`           |
+| `SUM(bigint)`                          | `numeric`          |
+| `SUM(real/double precision)`           | isti floating tip  |
+
+`numeric` čuva decimalnu semantiku; u SQLAlchemy rezultat nemoj pretvarati u Python `float` ako želiš da sačuvaš preciznost. Prosek proseka grupa nije automatski ukupni prosek: kada grupe imaju različit broj redova, koristi ponderisanje brojem posmatranja ili računaj `AVG` direktno nad izvornim redovima. Za detaljan lokalni sled funkcija i primera pogledaj [mapu oblasti 06](../06_postgresql_aggregate_functions/README.md).
 
 ### CTE i skupovne operacije
 

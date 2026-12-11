@@ -1,8 +1,8 @@
 # PostgreSQL Cheatsheet — Junior
 
-Ovaj vodič je praktičan pregled najvažnijih tema iz celog kursa: povezivanje, provera baze, SQL upiti, relacije, agregati, promene podataka, transakcije i osnovno održavanje. Nije zamena za lekcije: koristi ga za brzo podsećanje, a za ponašanje koje zavisi od verzije servera ili konkretnog zadatka proveri zvaničnu dokumentaciju. Lokalni primeri odgovaraju PostgreSQL 19 klasteru na portu `5433`.
+Ovaj vodič je praktičan pregled najvažnijih tema iz kursa: povezivanje, provera baze, SQL upiti, relacije, agregati, promene podataka, transakcije i osnovno održavanje. Nije zamena za lekcije: koristi ga za brzo podsećanje, a za ponašanje koje zavisi od verzije servera ili konkretnog zadatka proveri zvaničnu dokumentaciju. Lokalni primeri odgovaraju PostgreSQL 19 klasteru na portu `5433`.
 
-> **Granica postojećih materijala:** lokalni PostgreSQL kurs već sadrži uvod, oblasti 02–04 i SQLAlchemy vežbe, ali još nema lekciju za svaku temu iz celog SQLite kursa. Teme bez lokalnog PostgreSQL para ovde su sažete prema zvaničnoj PostgreSQL 19 dokumentaciji i označene su kao referentni obrasci, a ne kao već obrađene lekcije.
+> **Granica postojećih materijala:** Chinook etapa lokalnog PostgreSQL kursa, oblasti 00–06, završena je; sledeća je Brightwater staza od oblasti 07. Ovaj cheatsheet je širi referentni pregled, pa teme bez lokalne lekcije nemoj smatrati već obrađenim. Za novu bazu koristi [mapu kursa](../README.md), [mapu oblasti 07](../07_postgresql_course_updates_intro/README.md) i [README Brightwater baze](../brightwater/README.md); Chinook tabele i kolone nemoj prenositi napamet.
 
 ## 1. Gde uneti komandu
 
@@ -132,7 +132,8 @@ Redosled napisanih klauzula nije isto što i logički redosled obrade. Za učenj
 ```sql
 WHERE amount >= 10
   AND status IN ('open', 'paid')
-  AND created_at BETWEEN DATE '2026-01-01' AND DATE '2026-12-31'
+  AND created_at >= TIMESTAMP '2026-01-01 00:00:00'
+  AND created_at < TIMESTAMP '2027-01-01 00:00:00'
   AND customer_id IS NOT NULL
 ```
 
@@ -142,6 +143,8 @@ WHERE amount >= 10
 - Tekstualni obrazac: `LIKE 'A%'`; `%` označava nula ili više znakova, `_` jedan znak. `ILIKE` je PostgreSQL proširenje za poređenje bez razlikovanja velikih i malih slova.
 - Logika: `AND`, `OR`, `NOT`; koristi zagrade da bi namera bila jasna.
 - `CASE` izražava uslovnu vrednost, `COALESCE(a, b)` vraća prvu vrednost koja nije `NULL`, a `NULLIF(a, b)` vraća `NULL` kada su argumenti jednaki.
+
+Za vremenski period nad `timestamp` kolonama koristi poluotvoreni opseg `>= početak AND < početak sledećeg perioda`. `BETWEEN` uključuje obe granice, pa završni `DATE` literal za timestamp obično obuhvata samo ponoć na početku tog dana; za `timestamptz` izaberi eksplicitnu vremensku zonu koja odgovara poslovnom periodu.
 
 `NULL` znači nepoznatu ili odsutnu vrednost, a ne nulu ili prazan tekst. Poređenje `column = NULL` nije ispravno; koristi `IS NULL` ili `IS NOT NULL`. Logički izraz može imati vrednost `TRUE`, `FALSE` ili `UNKNOWN`; `WHERE` zadržava samo `TRUE`. `NOT IN` može dati `UNKNOWN` ako skup sadrži `NULL`; za isključivanje povezanih redova često je bezbedniji `NOT EXISTS`.
 
@@ -185,7 +188,7 @@ HAVING COUNT(*) >= 2
 ORDER BY total_amount DESC, customer_id;
 ```
 
-`COUNT(*)` broji redove; `COUNT(column)` broji samo nenulte vrednosti; `COUNT(DISTINCT column)` broji jedinstvene nenulte vrednosti. Većina agregata ignoriše `NULL`. `WHERE` filtrira ulazne redove, a `HAVING` filtrira gotove grupe. Proveri šta jedan red predstavlja pre agregiranja posle `JOIN`-a, jer spajanje može umnožiti vrednosti.
+`COUNT(*)` broji redove; `COUNT(column)` broji samo nenulte vrednosti; `COUNT(DISTINCT column)` broji jedinstvene nenulte vrednosti. Većina agregata ignoriše `NULL`, ali `COUNT(*)` broji redove bez obzira na vrednosti kolona. `WHERE` filtrira ulazne redove za sve agregate, `FILTER (WHERE ...)` ograničava ulaz samo jednog agregata, a `HAVING` filtrira već formirane grupe. Proveri šta jedan red predstavlja pre agregiranja posle `JOIN`-a, jer spajanje može umnožiti vrednosti.
 
 Česte funkcije su `COUNT`, `SUM`, `AVG`, `MIN`, `MAX` i `STRING_AGG(value, ', ' ORDER BY value)`. `FILTER (WHERE ...)` može ograničiti ulaz jedne agregatne funkcije:
 
@@ -194,6 +197,12 @@ SELECT COUNT(*) AS all_rows,
        COUNT(*) FILTER (WHERE total > 10) AS large_invoices
 FROM public.invoices;
 ```
+
+`GROUP BY a, b` grupiše kombinacije vrednosti, a isti `NULL` ključevi pripadaju istoj grupi. Bez `GROUP BY`, agregatni upit nad praznim ulazom vraća jedan red: `COUNT(*)` je `0`, dok su `SUM`, `AVG`, `MIN`, `MAX` i `STRING_AGG` `NULL`. Sa `GROUP BY`, prazan ulaz ne daje nijednu grupu; postojeća grupa u kojoj su sve agregirane vrednosti `NULL` ipak ostaje u rezultatu. U PostgreSQL-u neagregirane izabrane kolone uglavnom moraju biti grupisane ili prepoznate kao funkcionalno zavisne od grupnog ključa; ne oslanjaj se na labavo SQLite ponašanje sa „bare columns“.
+
+`STRING_AGG` preskače ulazne vrednosti `NULL`, ali zadržava prazan tekst. Redosled elemenata zadaj unutar funkcije, na primer `STRING_AGG(status, ', ' ORDER BY status)`; spoljašnji `ORDER BY` sortira rezultatne redove, ne elemente unutar stringa. `COUNT` vraća `bigint`, `AVG` celobrojnih i `numeric` vrednosti vraća `numeric`, `SUM(integer)` vraća `bigint`, a `SUM(bigint)` vraća `numeric`. U SQLAlchemy kodu sačuvaj `Decimal` za `numeric` rezultate umesto da ih bez potrebe pretvaraš u `float`.
+
+Za redosled lekcija, detaljne razlike i odgovarajuće SQLAlchemy primere pogledaj [mapu oblasti 06](../06_postgresql_aggregate_functions/README.md).
 
 Skupovne operacije kombinuju rezultate kompatibilnih upita:
 

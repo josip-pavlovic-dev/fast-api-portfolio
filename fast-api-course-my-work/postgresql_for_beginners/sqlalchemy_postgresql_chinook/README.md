@@ -3,7 +3,7 @@
 Ovaj paket povezuje SQL lekcije iz
 [PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md),
 [oblasti 04](../04_postgresql_operators/README.md),
-[oblasti 05](../05_table_joins/README.md) i prvih osam lekcija
+[oblasti 05](../05_table_joins/README.md) i svih devet lekcija
 [oblasti 06](../06_postgresql_aggregate_functions/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
 [SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
 ali mapira PostgreSQL bazu
@@ -50,7 +50,8 @@ sqlalchemy_postgresql_chinook/
 │       ├── 05_max_function.py
 │       ├── 06_min_function.py
 │       ├── 07_string_agg_function.py
-│       └── 08_group_by_clause.py
+│       ├── 08_group_by_clause.py
+│       └── 09_having_clause.py
 └── tests/
     └── test_models.py
 ```
@@ -78,7 +79,9 @@ sqlalchemy_postgresql_chinook/
   najkraće numere i obrađuje redove izjednačene po minimumu; `STRING_AGG()`
   pravi grupisane, uređene liste i obrađuje `NULL`, `DISTINCT` i `FILTER`;
   `GROUP BY` računa agregate po albumu, kombinaciji države i grada i mesecu,
-  uz primere za `NULL`, prazan ulaz, `LEFT JOIN` i grupisanje po primarnom ključu.
+  uz primere za `NULL`, prazan ulaz, `LEFT JOIN` i grupisanje po primarnom ključu;
+  `HAVING` filtrira grupe po agregatima, poredi se sa `WHERE` i `FILTER`, a
+  primer obuhvata implicitnu grupu, prazan ulaz, `NULL` i roditelje bez dece.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -123,7 +126,8 @@ sqlalchemy_postgresql_chinook/
 | `MAX()`                      | [05_max_function.py](./playground/06_postgresql_aggregate_functions/05_max_function.py)               |
 | `MIN()`                      | [06_min_function.py](./playground/06_postgresql_aggregate_functions/06_min_function.py)               |
 | `STRING_AGG()`               | [07_string_agg_function.py](./playground/06_postgresql_aggregate_functions/07_string_agg_function.py) |
-| `GROUP BY`                    | [08_group_by_clause.py](./playground/06_postgresql_aggregate_functions/08_group_by_clause.py)         |
+| `GROUP BY`                   | [08_group_by_clause.py](./playground/06_postgresql_aggregate_functions/08_group_by_clause.py)         |
+| `HAVING`                     | [09_having_clause.py](./playground/06_postgresql_aggregate_functions/09_having_clause.py)             |
 
 Uvodni primer prikazuje zbirne vrednosti za račune i grupisane rezultate po
 državi. `AVG()` primer obuhvata prosek trajanja, grupisanje po albumu,
@@ -137,6 +141,8 @@ dele minimum i najraniji datum računa. `STRING_AGG()` spaja uređene nazive
 numera, prikazuje uslovne liste i demonstrira `DISTINCT` sa separatorom.
 `GROUP BY` primeri grupišu numere po albumu, račune po lokaciji i mesecu i
 izvođače po broju albuma i numera, uz proveru `NULL`, praznih ulaza i `JOIN`-a.
+`HAVING` bira albume i države po agregatnim uslovima, filtrira agregate u
+implicitnoj grupi i nalazi izvođače bez albuma pomoću `LEFT JOIN`-a.
 
 Primeri su read-only i koriste `SessionLocal`. `LEFT JOIN` pokazuje
 nepoklopljene redove i razliku filtera u `ON` i `WHERE`; `INNER JOIN`
