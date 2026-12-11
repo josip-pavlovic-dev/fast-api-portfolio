@@ -9,7 +9,7 @@ Ova oblast uvodi spajanje redova iz više tabela pomoću `JOIN` operatora. Prati
 |   1 | [PostgreSQL `LEFT JOIN`](./01_postgresql_LEFT_join.md)   | [SQLite `LEFT JOIN`](../../sqlite_for_beginners/05_table_joins/01_sqlite_LEFT_join.md)   | Pripremljena za proveru |
 |   2 | [PostgreSQL `INNER JOIN`](./02_postgresql_INNER_join.md) | [SQLite `INNER JOIN`](../../sqlite_for_beginners/05_table_joins/02_sqlite_INNER_join.md) | Pripremljena za proveru |
 |   3 | [PostgreSQL `CROSS JOIN`](./03_postgresql_CROSS_join.md) | [SQLite `CROSS JOIN`](../../sqlite_for_beginners/05_table_joins/03_sqlite_CROSS_join.md) | Pripremljena za proveru |
-|   4 | PostgreSQL `SELF JOIN`                                   | [SQLite `SELF JOIN`](../../sqlite_for_beginners/05_table_joins/04_sqlite_SELF_join.md)   | Planirana               |
+|   4 | [PostgreSQL `SELF JOIN`](./04_postgresql_SELF_join.md)   | [SQLite `SELF JOIN`](../../sqlite_for_beginners/05_table_joins/04_sqlite_SELF_join.md)   | Pripremljena za proveru |
 
 ## Fokus oblasti
 
@@ -20,6 +20,6 @@ Ova oblast uvodi spajanje redova iz više tabela pomoću `JOIN` operatora. Prati
 
 ## Vežbe i baza
 
-Read-only SQL vežbe za prve tri lekcije su [01_postgresql_LEFT_join.sql](../sql/05_table_joins/01_postgresql_LEFT_join.sql), [02_postgresql_INNER_join.sql](../sql/05_table_joins/02_postgresql_INNER_join.sql) i [03_postgresql_CROSS_join.sql](../sql/05_table_joins/03_postgresql_CROSS_join.sql). Čitaj podatke iz `chinook_postgresql_practice` na portu `5433`; ne menjaj šemu ni podatke ove baze. Meta-komande za pregled konekcije pripadaju [CLI vežbama](../playground/cli/README.md), a ne SQL skriptama.
+Read-only SQL vežbe za oblast su [01_postgresql_LEFT_join.sql](../sql/05_table_joins/01_postgresql_LEFT_join.sql), [02_postgresql_INNER_join.sql](../sql/05_table_joins/02_postgresql_INNER_join.sql), [03_postgresql_CROSS_join.sql](../sql/05_table_joins/03_postgresql_CROSS_join.sql) i [04_postgresql_SELF_join.sql](../sql/05_table_joins/04_postgresql_SELF_join.sql). Čitaj podatke iz `chinook_postgresql_practice` na portu `5433`; ne menjaj šemu ni podatke ove baze. Meta-komande za pregled konekcije pripadaju [CLI vežbama](../playground/cli/README.md), a ne SQL skriptama.
 
-Prve tri lekcije imaju [SQLAlchemy 2.0 read-only primere](../sqlalchemy_postgresql_chinook/README.md). Uporedi `select().outerjoin()`, `select().join()` i `join(..., true())`; razdvoji pravljenje SQL spoja od strategije učitavanja povezanih ORM objekata, što će se kasnije detaljnije obrađivati u ažuriranoj oblasti 09.
+Sve četiri lekcije imaju [SQLAlchemy 2.0 read-only primere](../sqlalchemy_postgresql_chinook/README.md). Uporedi `select().outerjoin()`, `select().join()`, `join(..., true())` i self join pomoću `aliased()`; razdvoji pravljenje SQL spoja od strategije učitavanja povezanih ORM objekata, što će se kasnije detaljnije obrađivati u ažuriranoj oblasti 09.

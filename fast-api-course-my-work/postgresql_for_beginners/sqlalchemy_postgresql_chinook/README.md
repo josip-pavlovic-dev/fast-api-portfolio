@@ -2,8 +2,9 @@
 
 Ovaj paket povezuje SQL lekcije iz
 [PostgreSQL oblasti 02](../02_retriving_data_and_manipulating_data/README.md),
-[oblasti 04](../04_postgresql_operators/README.md) i
-[oblasti 05](../05_table_joins/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
+[oblasti 04](../04_postgresql_operators/README.md),
+[oblasti 05](../05_table_joins/README.md) i prve dve lekcije
+[oblasti 06](../06_postgresql_aggregate_functions/README.md) sa SQLAlchemy 2.0 ORM-om. Po uzoru je na
 [SQLite `sqlalchemy_chinook`](../../sqlite_for_beginners/sqlalchemy_chinook/README.md),
 ali mapira PostgreSQL bazu
 [`chinook_postgresql_practice`](../chinook/README.md). Ne sadrži FastAPI rute,
@@ -36,10 +37,14 @@ sqlalchemy_postgresql_chinook/
 │   │   ├── 02_in.py
 │   │   ├── 03_like.py
 │   │   └── 04_glob_alternatives.py
-│   └── 05_table_joins/
-│       ├── 01_left_join.py
-│       ├── 02_inner_join.py
-│       └── 03_cross_join.py
+│   ├── 05_table_joins/
+│   │   ├── 01_left_join.py
+│   │   ├── 02_inner_join.py
+│   │   ├── 03_cross_join.py
+│   │   └── 04_self_join.py
+│   └── 06_postgresql_aggregate_functions/
+│       ├── 01_aggregate_functions.py
+│       └── 02_avg_function.py
 └── tests/
     └── test_models.py
 ```
@@ -55,8 +60,11 @@ sqlalchemy_postgresql_chinook/
 - `playground/04_postgresql_operators/` sadrži SQLAlchemy vežbe za četiri
   trenutno pripremljene lekcije PostgreSQL operatora.
 - `playground/05_table_joins/` sadrži SQLAlchemy izraze za `LEFT JOIN` i
-  `INNER JOIN` i Dekartov proizvod, brojanje poklapanja, kardinalnost i
-  poređenje filtera u `ON` i `WHERE`.
+  `INNER JOIN`, Dekartov proizvod i self join pomoću `aliased()`, brojanje
+  poklapanja, kardinalnost i poređenje filtera u `ON` i `WHERE`.
+- `playground/06_postgresql_aggregate_functions/` sadrži uvodni primer za
+  agregate nad celom tabelom i grupisanje, kao i primer `AVG()` sa rezultatnim
+  tipovima, deljenjem, grupnim prosekom i `FILTER` klauzulom.
 - `tests/test_models.py` proverava da se ORM metapodaci slažu sa stvarnom
   PostgreSQL šemom i da ORM čita postojeće podatke.
 
@@ -88,11 +96,24 @@ sqlalchemy_postgresql_chinook/
 | `LEFT JOIN`  | [01_left_join.py](./playground/05_table_joins/01_left_join.py)   |
 | `INNER JOIN` | [02_inner_join.py](./playground/05_table_joins/02_inner_join.py) |
 | `CROSS JOIN` | [03_cross_join.py](./playground/05_table_joins/03_cross_join.py) |
+| `SELF JOIN`  | [04_self_join.py](./playground/05_table_joins/04_self_join.py)   |
+
+## Oblast 06 — PostgreSQL agregatne funkcije
+
+| Tema                         | Primer                                                                                                |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Agregati i grupisanje (uvod) | [01_aggregate_functions.py](./playground/06_postgresql_aggregate_functions/01_aggregate_functions.py) |
+| `AVG()`                      | [02_avg_function.py](./playground/06_postgresql_aggregate_functions/02_avg_function.py)               |
+
+Uvodni primer prikazuje zbirne vrednosti za račune i grupisane rezultate po
+državi. `AVG()` primer obuhvata prosek trajanja, grupisanje po albumu,
+celobrojno deljenje i razliku između proseka svih i različitih iznosa.
 
 Primeri su read-only i koriste `SessionLocal`. `LEFT JOIN` pokazuje
 nepoklopljene redove i razliku filtera u `ON` i `WHERE`; `INNER JOIN`
 prikazuje samo poklopljene redove, brojanje parova, kardinalnost i ponovljene
-nazive albuma; `CROSS JOIN` pravi Dekartov proizvod albuma i tipova medija.
+nazive albuma; `CROSS JOIN` pravi Dekartov proizvod albuma i tipova medija;
+`SELF JOIN` koristi `aliased()` da prikaže zaposlene i njihove rukovodioce.
 
 ## Šta se menja u odnosu na SQLite?
 
@@ -146,7 +167,8 @@ Iz korena repozitorijuma možeš proveriti primere iz oblasti 02, 04 i 05 ovako:
 mypy --show-error-codes \
   fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/02_retriving_data_and_manipulating_data/*.py \
   fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/04_postgresql_operators/*.py \
-  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/05_table_joins/*.py
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/05_table_joins/*.py \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_chinook/playground/06_postgresql_aggregate_functions/*.py
 ```
 
 Ova MyPy putanja je odvojena od runtime `PYTHONPATH`-a i Pylance postavke
