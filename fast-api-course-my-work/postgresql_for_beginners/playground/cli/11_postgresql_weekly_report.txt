@@ -1,0 +1,42 @@
+-- Oblast 12, lekcija 02: tri CSV fajla za sedmodnevni Brightwater izveštaj.
+-- Pokreće se kroz psql, obično iz run_brightwater_reports.sh:
+--   psql -X -v ON_ERROR_STOP=1 -v "output_dir=/putanja/do/novog/izlaznog/foldera" \
+--     -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice \
+--     -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/11_postgresql_weekly_report.txt
+-- Zahteva prazan, nov output_dir. SQL sadržaji su zasebni fajlovi u postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/.
+
+\set ON_ERROR_STOP on
+\conninfo
+
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+
+SELECT MAX(order_date)::text AS latest_order_date
+FROM orders
+\gset
+
+\if :{?latest_order_date}
+\echo 'Najnoviji datum porudžbine u Brightwater-u:' :latest_order_date
+\else
+\echo 'ERROR: orders nema porudžbina; sedmodnevni izveštaj nije napravljen.'
+SELECT 1 / 0;
+\endif
+
+\pset format csv
+\pset footer off
+
+\o :output_dir/weekly_revenue.csv
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/02_weekly_revenue.sql
+\o
+
+\o :output_dir/weekly_orders_by_channel.csv
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/02_weekly_orders_by_channel.sql
+\o
+
+\o :output_dir/weekly_top_products.csv
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/02_weekly_top_products.sql
+\o
+
+COMMIT;
+\pset format aligned
+\pset footer on
+\echo 'Sedmodnevni izveštaji su završeni.'

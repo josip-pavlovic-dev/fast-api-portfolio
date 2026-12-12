@@ -1,0 +1,21 @@
+-- Oblast 12, lekcija 02: CSV stock check obustavljenih proizvoda.
+-- Pokreće se kroz psql, obično iz run_brightwater_reports.sh:
+--   psql -X -v ON_ERROR_STOP=1 -v "output_dir=/putanja/do/novog/izlaznog/foldera" \
+--     -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice \
+--     -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/12_postgresql_discontinued_products.txt
+
+\set ON_ERROR_STOP on
+\conninfo
+
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+\pset format csv
+\pset footer off
+
+\o :output_dir/discontinued_products.csv
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/02_discontinued_products.sql
+\o
+
+COMMIT;
+\pset format aligned
+\pset footer on
+\echo 'Stock check je završen.'

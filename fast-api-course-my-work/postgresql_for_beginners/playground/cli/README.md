@@ -1,6 +1,6 @@
 # PostgreSQL CLI — vežbe i beleške
 
-Ovaj folder sadrži primere namenjene PostgreSQL klijentu `psql`. Fajlovi mogu da kombinuju `psql` meta-komande, koje počinju znakom `\`, i SQL naredbe; zato ih pokreći kroz `psql`, a ne kao Bash skripte ili SQLTools upite. Čiste SQL vežbe ostaju u [PostgreSQL `sql` folderu](../../sql/README.md).
+Ovaj folder sadrži primere namenjene PostgreSQL klijentu `psql`, kao i Bash runner za automatizaciju Brightwater izveštaja. `.txt` fajlovi mogu da kombinuju `psql` meta-komande, koje počinju znakom `\`, i SQL naredbe; zato ih pokreći kroz `psql`, a ne kao Bash skripte ili SQLTools upite. Bash runner pokreći iz terminala. Čiste SQL vežbe ostaju u [PostgreSQL `sql` folderu](../../sql/README.md).
 
 Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../00_intro/postgresql_cheatsheet_junior.md) i [senior cheatsheet](../../00_intro/postgresql_cheatsheet_senior.md). PostgreSQL meta-komande pripadaju `psql` klijentu i nisu SQL.
 
@@ -18,6 +18,9 @@ Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../0
 | [08_brightwater_schema_tour.txt](./08_brightwater_schema_tour.txt)                                   | Oblast 07, lekcija 05: pregled Brightwater tabela i strukture    | Brightwater, port `5433`; samo meta-komande               |
 | [09_postgresql_export_csv_and_json.txt](./09_postgresql_export_csv_and_json.txt)                     | Oblast 12, lekcija 01: CSV `\copy` i JSON izlaz preko `\o`       | Brightwater, port `5433`; baza read-only, fajlovi lokalni |
 | [10_postgresql_import_csv_staging.txt](./10_postgresql_import_csv_staging.txt)                       | Oblast 12, lekcija 01: CSV `HEADER MATCH` i validacija staging-a | `sql_learning`, port `5433`; `TEMP`, `ROLLBACK`           |
+| [11_postgresql_weekly_report.txt](./11_postgresql_weekly_report.txt)                                 | Oblast 12, lekcija 02: tri sedmična CSV izveštaja                | Brightwater, port `5433`; read-only transakcija           |
+| [12_postgresql_discontinued_products.txt](./12_postgresql_discontinued_products.txt)                 | Oblast 12, lekcija 02: CSV spisak obustavljenih proizvoda        | Brightwater, port `5433`; read-only transakcija           |
+| [run_brightwater_reports.sh](./run_brightwater_reports.sh)                                           | Oblast 12, lekcija 02: runner za sva četiri CSV izveštaja        | `psql`; izlaz u novi lokalni UTC direktorijum             |
 | [Lekcija 03: dump i restore](../../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md)     | Oblast 01, lekcija 03: `pg_dump`/`pg_restore`                    | Chinook izvor za čitanje; restore samo u novu bazu        |
 
 Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`, a lekcija 06 oblasti 07 objašnjava ručni `createdb`/`dropdb` ciklus nad izolovanom bazom. To su zasebni PostgreSQL klijentski alati, a ne `psql` meta-komande; izvršavaju se u terminalu tačno po koracima u teorijskoj lekciji, ne učitavaju se sa `\i` i ne pokreću se kroz SQLTools. `dropdb` se koristi samo nad novom probnom bazom čije ime si proverio; nikada ne nad Brightwater, Chinook ili bazom aplikacije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi: `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI. Oblast 10 ne zahteva zasebne `.txt` CLI fajlove: njene vežbe su SQL i SQLAlchemy, a DDL/DML se pokreće nad izolovanom bazom `sql_learning` na portu `5433` ili namenskom probnom bazom.
@@ -25,6 +28,8 @@ Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`, a lekci
 Oblast 11 ne zahteva posebne `.txt` fajlove: njene funkcije, `CREATE INDEX` i `EXPLAIN` su običan SQL. `psql` može izvršiti postojeću SQL skriptu, ali nijedan cilj lekcije ne zahteva posebnu `psql` meta-komandu; `\timing` je opcioni alat za merenje, ne obavezni nastavni sadržaj. DDL primere oblasti 11 pokreći samo nad `sql_learning` ili drugom namenskom probnom bazom, nikada nad Brightwater-om.
 
 Lekcija 01 oblasti 12 ima zasebne [CSV/JSON izvozne](./09_postgresql_export_csv_and_json.txt) i [CSV staging uvozne](./10_postgresql_import_csv_staging.txt) vežbe. Izvoz se povezuje sa `brightwater_postgresql_practice`; uvoz se povezuje sa `sql_learning`, stvara samo privremenu tabelu i završava `ROLLBACK`-om. Izlazni fajlovi se upisuju u ignorisanu fasciklu `postgresql_for_beginners/playground/exports/12_01_cli/`. Pre prvog izvoza napravi nov direktorijum; `\copy TO` i `\o` mogu da zamene postojeći fajl.
+
+Lekcija 02 pokreće tri sedmična izveštaja i poseban pregled obustavljenih proizvoda kroz read-only transakcije. Iz korena repozitorijuma pozovi [Bash runner](./run_brightwater_reports.sh); on bira Brightwater na portu `5433`, pravi novi UTC direktorijum i tek posle uspeha dodaje `COMPLETE`. CSV fajlovi se čuvaju pod `postgresql_for_beginners/playground/exports/12_02_cli/`, što je ignorisana fascikla. Za ručno pokretanje `.txt` fajlova koristi `psql` sa `-v "output_dir=/putanja/do/novog/foldera"`; folder mora postojati i biti prazan jer `\o` prepisuje postojeće fajlove.
 
 ## Pokretanje
 
@@ -98,6 +103,12 @@ psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning \
 ```
 
 Komanda `mkdir` za završnu fasciklu namerno ne koristi `-p`: ako direktorijum već postoji, odaberi drugo novo ime ili proveri postojeće fajlove pre pokretanja, jer izvoz može da ih prepiše. Uvoz mora da se izvrši kao ceo fajl u jednoj `psql` sesiji zbog privremene tabele i transakcije. Ako pokrećeš uvoz interaktivno sa `\i` i dođe do greške pre završnog `ROLLBACK`, izvrši `ROLLBACK;` pre nastavka rada.
+
+Vežbu 12/02 pokreni iz korena repozitorijuma; runner bezbedno kreira izlaznu fasciklu i poziva oba `psql` fajla:
+
+```bash
+bash fast-api-course-my-work/postgresql_for_beginners/playground/cli/run_brightwater_reports.sh
+```
 
 ## Razlika između `psql` komandi i SQL-a
 
