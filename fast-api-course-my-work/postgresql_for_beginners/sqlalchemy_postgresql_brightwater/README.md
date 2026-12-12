@@ -4,7 +4,7 @@ Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md)
 
 ## Struktura
 
-Paket sadrži read-only primere prve tri lekcije oblasti 11; naredne lekcije te oblasti dodavaće se postepeno.
+Paket sadrži read-only primere prve četiri lekcije oblasti 11; naredne lekcije te oblasti dodavaće se postepeno.
 
 ```text
 sqlalchemy_postgresql_brightwater/
@@ -55,7 +55,8 @@ sqlalchemy_postgresql_brightwater/
 │   └── 11_modern_postgresql_UPDATED/
 │       ├── 01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py
 │       ├── 02_running_totals_moving_averages_lag_lead.py
-│       └── 03_json_jsonb.py
+│       ├── 03_json_jsonb.py
+│       └── 04_full_text_search.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -174,7 +175,10 @@ Primer ne definiše novu šemu i ne koristi `create_all()`. `Order.customer` mo�
 | [01 — `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` i Top-N po grupi](../11_modern_postgresql_UPDATED/01_postgresql_window_functions_row_number_rank_dense_rank_and_top_n_per_group.md) | [01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py](./playground/11_modern_postgresql_UPDATED/01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py) — SQLAlchemy Core `.over()`, `PARTITION BY`, tie rangiranje, CTE filtriranje i Top-3 porudžbine. |
 | [02 — Tekući zbirovi, pokretni proseci, `LAG()` i `LEAD()`](../11_modern_postgresql_UPDATED/02_postgresql_running_totals_moving_averages_lag_lead.md)                              | [02_running_totals_moving_averages_lag_lead.py](./playground/11_modern_postgresql_UPDATED/02_running_totals_moving_averages_lag_lead.py) — CTE mesečnog prihoda, `ROWS` okviri, `Numeric` aritmetika i particionisani zbir po prodavnici.                                                 |
 | [03 — JSON i JSONB](../11_modern_postgresql_UPDATED/03_postgresql_json_and_jsonb.md)                                                                                               | [03_json_jsonb.py](./playground/11_modern_postgresql_UPDATED/03_json_jsonb.py) — JSONB `->>` izdvajanje, `.contains()`/`.has_key()`, `jsonb_typeof()` i tabelska funkcija `jsonb_each_text()` sa `LATERAL`.                                                                               |
+| [04 — Full-text search](../11_modern_postgresql_UPDATED/04_postgresql_full_text_search.md)                                                                                         | [04_full_text_search.py](./playground/11_modern_postgresql_UPDATED/04_full_text_search.py) — `to_tsvector()`, `websearch_to_tsquery()`, `@@`, `ts_rank()` i `ts_headline()` nad postojećim proizvodima.                                                                                   |
 
 Primeri koriste postojeće ORM modele za čitanje Brightwater podataka. `Product.unit_price` i `OrderItem.unit_price` su PostgreSQL `numeric`, pa Python iznosi ostaju `Decimal`; `Order.order_date` je `date`, a mesečni ključ u lekciji 02 je `date_trunc(...).cast(Date)`. CTE izlaže prozorske kolone za spoljne upite, a `.over(rows=(None, 0))` i `.over(rows=(-2, 0))` izražavaju kumulativni i tro-redni frame. Engine je read-only; primeri ne pozivaju `create_all()` i ne menjaju šemu ili podatke.
 
 Primer 03 koristi postojeće `Product.attributes` mapiranje tipa `JSONB`: `.as_string()` izražava tekstualno izdvajanje, `.contains()` i `.has_key()` koriste PostgreSQL JSONB operatore, a `func.jsonb_each_text(...).table_valued(...).lateral()` proširuje atribute u redove. Psycopg vraća JSONB objekat kao Python `dict`; primer samo čita podatke i ne poziva `create_all()`.
+
+Primer 04 računa `tsvector` i `tsquery` preko SQLAlchemy `func`, a `bool_op("@@")` izražava PostgreSQL full-text operator. Upit koristi bindovanu pretragu i postojeće read-only Brightwater modele; ne kreira FTS strukturu ili indeks.

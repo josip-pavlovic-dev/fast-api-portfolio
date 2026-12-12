@@ -26,7 +26,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater podešavanje, konekciju, pregled šeme i database lifecycle preflight; prvih osam lekcija i završni projekat oblasti 08, svih deset lekcija oblasti 09, uključujući projekat analize prodaje, kao i lekcije 01–03 oblasti 11; izvršive skripte za oblasti 02, 04, 05, svih devet lekcija oblasti 06 i svih sedam vežbi iz oblasti 03.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater podešavanje, konekciju, pregled šeme i database lifecycle preflight; prvih osam lekcija i završni projekat oblasti 08, svih deset lekcija oblasti 09, uključujući projekat analize prodaje, kao i lekcije 01–04 oblasti 11; izvršive skripte za oblasti 02, 04, 05, svih devet lekcija oblasti 06 i svih sedam vežbi iz oblasti 03.
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
@@ -48,17 +48,17 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [10 — Kreiranje šeme i izmena podataka](./10_building_and_changing_data_UPDATED/README.md) — svih sedam uparenih lekcija obuhvataju PostgreSQL tipove, tabele, constraint-e, DML, `UPSERT`, izmene šeme, transakcije, poglede i okidače, uz izolovane SQL i SQLAlchemy vežbe.
 
-- [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — plan za prozorske funkcije, `JSONB`, full-text search, indekse i planove upita; lekcije 01–02 o rangiranju, kumulativnim i pokretnim agregatima, `LAG()` i `LEAD()`, kao i lekcija 03 o PostgreSQL `JSON` i `JSONB`, imaju teoriju, read-only SQL i SQLAlchemy primere.
+- [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — plan za prozorske funkcije, `JSONB`, full-text search, indekse i planove upita; lekcije 01–02 o rangiranju, kumulativnim i pokretnim agregatima, `LAG()` i `LEAD()`, lekcija 03 o PostgreSQL `JSON` i `JSONB`, kao i lekcija 04 o full-text search-u imaju teoriju, read-only SQL i SQLAlchemy primere.
 
 - [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, održavanje, migracije i bezbednost.
 
 - [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — plan za Brightwater capstone i proverljivu predaju projekta.
 
-README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; za oblast 11 pripremljene su lekcije 01–03.
+README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; za oblast 11 pripremljene su lekcije 01–04.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
 
-- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za svih šest lekcija oblasti 07, prvih osam lekcija oblasti 08, završni projekat te oblasti i svih deset lekcija oblasti 09, uključujući završni projekat analize prodaje; svih sedam vežbi oblasti 10 koristi izolovane privremene objekte u `sql_learning`, a lekcije 11/01–03 imaju read-only primere prozorskih funkcija i JSONB-a.
+- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za svih šest lekcija oblasti 07, prvih osam lekcija oblasti 08, završni projekat te oblasti i svih deset lekcija oblasti 09, uključujući završni projekat analize prodaje; svih sedam vežbi oblasti 10 koristi izolovane privremene objekte u `sql_learning`, a lekcije 11/01–04 obrađuju prozorske funkcije, JSONB i full-text search.
 
 Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 
