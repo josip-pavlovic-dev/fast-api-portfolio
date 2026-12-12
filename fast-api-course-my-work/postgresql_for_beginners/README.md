@@ -46,7 +46,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [09 — Spajanja, veze i sumiranje podataka](./09_joining_and_relationships_UPDATED/README.md) — svih deset lekcija o tabelama, ključevima, spojevima, agregatima, grupisanju, podupitima, CTE-jevima i skupovnim operacijama, uključujući završni projekat analize prodaje, imaju teoriju, read-only SQL i SQLAlchemy primere.
 
-- [10 — Kreiranje šeme i izmena podataka](./10_building_and_changing_data_UPDATED/README.md) — prve četiri lekcije obrađuju PostgreSQL tipove, `CREATE TABLE`, ključeve, constraint-e, DML sa `RETURNING` i `UPSERT` pomoću `ON CONFLICT`, uz SQL i SQLAlchemy vežbe; naredne teme su DDL, transakcije, pogledi i okidači.
+- [10 — Kreiranje šeme i izmena podataka](./10_building_and_changing_data_UPDATED/README.md) — prvih šest lekcija obuhvataju PostgreSQL tipove, `CREATE TABLE`, ključeve, constraint-e, DML sa `RETURNING`, `UPSERT` pomoću `ON CONFLICT`, `ALTER TABLE`, `DROP TABLE`, generisane kolone i transakcije, uz SQL i SQLAlchemy vežbe; naredne teme su pogledi i okidači.
 
 - [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — plan za prozorske funkcije, `JSONB`, full-text search, indekse i planove upita.
 
