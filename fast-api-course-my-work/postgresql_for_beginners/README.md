@@ -50,7 +50,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — svih pet lekcija obrađuju prozorske funkcije, `JSON`/`JSONB`, full-text search, indekse i planove upita; lekcije 01–04 imaju read-only SQL i SQLAlchemy primere, a lekcija 05 kombinuje privremenu indeksnu vežbu u `sql_learning` sa read-only Brightwater planovima.
 
-- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, održavanje, migracije i bezbednost; lekcije 01–02 imaju teoriju, read-only SQL i SQLAlchemy, a oblast 12/02 dodaje `psql` CLI vežbe i Bash runner za CSV izveštaje.
+- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, održavanje, migracije i bezbednost; lekcije 01–03 imaju uparene teorijske i praktične materijale, a oblast 12/03 dodaje logički backup, siguran restore i read-only provere bez lokalnih `.db` fajlova.
 
 - [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — plan za Brightwater capstone i proverljivu predaju projekta.
 

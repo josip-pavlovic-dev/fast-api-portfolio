@@ -60,3 +60,6 @@ fast-api-course-my-work/sqlite_for_beginners/playground/dump_vezba_2026_11_24/
 
 # Generisani CSV/JSON izlazi PostgreSQL kursnih vežbi.
 /fast-api-course-my-work/postgresql_for_beginners/playground/exports/
+
+# Generisani PostgreSQL dump-ovi i backup manifesti ostaju lokalni.
+/fast-api-course-my-work/postgresql_for_beginners/playground/backups/
