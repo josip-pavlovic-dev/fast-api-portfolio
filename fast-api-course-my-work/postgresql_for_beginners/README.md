@@ -50,7 +50,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — svih pet lekcija obrađuju prozorske funkcije, `JSON`/`JSONB`, full-text search, indekse i planove upita; lekcije 01–04 imaju read-only SQL i SQLAlchemy primere, a lekcija 05 kombinuje privremenu indeksnu vežbu u `sql_learning` sa read-only Brightwater planovima.
 
-- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, health checks, održavanje, migracije i bezbednost; lekcije 01–07 imaju uparene teorijske i praktične materijale, uz read-only Brightwater dijagnostiku i izolovane demonstracije.
+- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, health checks, održavanje, migracije, bezbednost i developer obrasce; lekcije 01–08 imaju uparene teorijske i praktične materijale, uz read-only Brightwater dijagnostiku i izolovane demonstracije.
 
 - [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — plan za Brightwater capstone i proverljivu predaju projekta.
 
@@ -58,7 +58,7 @@ README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
 
-- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za oblasti 07–09, lekcije oblasti 11/01–05 i lekcije 12/01–02 i 12/04–07; lekcija 12/06 koristi Alembic nad izolovanom probnom šemom, a 12/07 simulira lock timeout advisory lock-om u `sql_learning`.
+- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za oblasti 07–09, lekcije oblasti 11/01–05 i lekcije 12/01–02 i 12/04–08; lekcije 12/06–08 koriste izolovane transakcione demonstracije u `sql_learning`.
 
 Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 
