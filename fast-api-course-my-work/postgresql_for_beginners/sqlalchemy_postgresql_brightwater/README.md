@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), lekcije [oblasti 11](../11_modern_postgresql_UPDATED/README.md) i lekcije 01–02, 04–10 [oblasti 12](../12_postgresql_administration_UPDATED/README.md) sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09, 11/01–05 i 12/02, 12/04–05, 12/07–10 koriste postojeće Brightwater i/ili Chinook baze kroz odgovarajuće session factories. Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi posebne PostgreSQL engine-e, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 i 12/01, 12/05–10 koje rade staging, maintenance, migracioni ili developer demo koriste zaseban engine ka `sql_learning` i izolovane privremene objekte/transakcije; lekcije 12/07–10 dodatno čitaju kursne baze u eksplicitnim read-only transakcijama. Nijedan primer ne menja trajne Brightwater ili Chinook podatke. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), lekcije [oblasti 11](../11_modern_postgresql_UPDATED/README.md), lekcije 01–02 i 04–10 [oblasti 12](../12_postgresql_administration_UPDATED/README.md) i capstone 13/01 sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09, 11/01–05 i 12/02, 12/04–05, 12/07–10 koriste postojeće Brightwater i/ili Chinook baze kroz odgovarajuće session factories. Capstone 13/01 koristi poseban read-write engine ka `brightwater_restore_capstone_13_01` i kreira view samo u toj restore kopiji; izvorni `brightwater_postgresql_practice` ostaje read-only. Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi posebne PostgreSQL engine-e, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 i 12/01, 12/05–10 koje rade staging, maintenance, migracioni ili developer demo koriste zaseban engine ka `sql_learning` i izolovane privremene objekte/transakcije; lekcije 12/07–10 dodatno čitaju kursne baze u eksplicitnim read-only transakcijama. Nijedan primer ne menja trajne Brightwater ili Chinook podatke; jedina trajna izmena u ovoj lekciji je view u namenskoj restore kopiji. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -58,7 +58,7 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 03_json_jsonb.py
 │       ├── 04_full_text_search.py
 │       └── 05_indexes_and_explain.py
-│   └── 12_postgresql_administration_UPDATED/
+│   ├── 12_postgresql_administration_UPDATED/
 │       ├── 01_import_export_csv_json.py
 │       ├── 02_automate_reports_and_run_saved_sql.py
 │       ├── 04_health_checks.py
@@ -73,6 +73,8 @@ sqlalchemy_postgresql_brightwater/
 │           └── migrations/
 │               ├── env.py
 │               └── versions/
+│   └── 13_capstone_and_wrap_up_UPDATED/
+│       └── 01_brightwater_loyalty_capstone.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -82,7 +84,7 @@ sqlalchemy_postgresql_brightwater/
 
 ## Bezbedna konekcija
 
-Engine postavlja `default_transaction_read_only=on`, zato su svi primeri namenjeni čitanju. Modeli opisuju postojeću PostgreSQL šemu; **nemoj** pokretati `Base.metadata.create_all()` ili `drop_all()` nad kursnom bazom, ponovo primenjivati `schema.sql` ili pokretati importer. Testovi proveravaju model u odnosu na stvarnu šemu, relacije i read-only konekciju; ne menjaju podatke.
+Postojeći `database.py` engine postavlja `default_transaction_read_only=on`, zato su primeri nad izvornim Brightwater-om namenjeni čitanju. Modeli opisuju postojeću PostgreSQL šemu; **nemoj** pokretati `Base.metadata.create_all()` ili `drop_all()` nad kursnom bazom, ponovo primenjivati `schema.sql` ili pokretati importer. Testovi proveravaju model u odnosu na stvarnu šemu, relacije i read-only konekciju. Jedini izuzetak je capstone 13/01: taj skript pravi zaseban engine, proverava da je cilj `brightwater_restore_capstone_13_01` na portu `5433` i kreira view samo u toj posebnoj bazi, nikada u `brightwater_postgresql_practice`.
 
 Pokreći komande iz korena repozitorijuma. Primer:
 
@@ -232,3 +234,11 @@ Primer 12/07 prvo otvara `SessionLocal` transakciju kao `REPEATABLE READ READ ON
 Primer 12/08 koristi `SessionLocal` za Brightwater parametarske upite u eksplicitnoj read-only transakciji. Zaseban `NullPool` engine u `sql_learning` kreira samo `TEMP` batch i FK tabele, proverava `executemany`, `INSERT ... RETURNING` i očekivani SQLSTATE `23503` unutar savepoint-a, pa eksplicitno vraća celu transakciju i proverava da je privremena tabela uklonjena.
 
 Primer 12/10 koristi `csv.reader` sa proverom zaglavlja i broja kolona, čita Brightwater email snapshot u `REPEATABLE READ READ ONLY` sesiji, pa prenosi ulaze vezanim parametrima u `TEMP` tabele baze `sql_learning`. Zajednički [SQL fajl](../sql/12_postgresql_administration_UPDATED/10_postgresql_data_cleaning.sql) je izvor cleaning logike: Python učitava njegove imenovane `-- @block` sekcije i prikazuje profile, review statuse, duplikate i `READY` preview. Scratch transakcija se vraća i potvrđuje da su privremene tabele nestale; nijedna trajna tabela se ne menja.
+
+## Oblast 13 — Capstone
+
+| PostgreSQL lekcija                                                                                                    | SQLAlchemy primer                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — Brightwater loyalty capstone](../13_capstone_and_wrap_up_UPDATED/01_postgresql_brightwater_loyalty_capstone.md) | [01_brightwater_loyalty_capstone.py](./playground/13_capstone_and_wrap_up_UPDATED/01_brightwater_loyalty_capstone.py) — proverava bazu, šemu, port, verziju i read-write režim; učitava imenovane blokove iz zajedničkog [SQL fajla](../sql/13_capstone_and_wrap_up_UPDATED/01_brightwater_loyalty_capstone.sql), analizira pragove i kreira `v_loyalty_proposal` samo u `brightwater_restore_capstone_13_01`. |
+
+Za capstone kopiju upotrebi postojeće backup/restore alate oblasti 12. Python primer koristi SQLAlchemy Core `Connection`, `text()` i `engine.begin()`; uspešan tok potvrđuje view i izveštaje u restore kopiji, dok neuspešna provera vraća celu transakciju. Skripta ne koristi read-only `SessionLocal`, ne poziva `create_all()` i ne menja izvorni Brightwater.

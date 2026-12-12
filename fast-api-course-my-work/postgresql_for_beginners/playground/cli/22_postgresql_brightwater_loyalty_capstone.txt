@@ -1,0 +1,21 @@
+-- Oblast 13, lekcija 01: primeni loyalty view u izolovanoj restore kopiji.
+-- Pokreni ceo fajl iz korena repozitorijuma preko psql -f, ne kroz SQLTools.
+
+\set ON_ERROR_STOP on
+
+\echo 'Povezivanje sa izolovanom capstone kopijom'
+\connect brightwater_restore_capstone_13_01
+\conninfo
+
+BEGIN;
+
+\echo 'Provera cilja, analiza prodaje, kreiranje view-a i validacija'
+\i fast-api-course-my-work/postgresql_for_beginners/sql/13_capstone_and_wrap_up_UPDATED/01_brightwater_loyalty_capstone.sql
+
+COMMIT;
+
+\echo 'Provera da je view potvrđen u ciljnoj bazi'
+SELECT
+    current_database() AS database_name,
+    current_setting('port') AS server_port,
+    to_regclass('public.v_loyalty_proposal') AS proposal_view;

@@ -26,7 +26,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [Chinook baza za PostgreSQL](./chinook/README.md) — zasebna PostgreSQL baza popunjena podacima iz SQLite radne kopije.
 
-- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater podešavanje, konekciju, pregled šeme i database lifecycle preflight; prvih osam lekcija i završni projekat oblasti 08, svih deset lekcija oblasti 09, uključujući projekat analize prodaje, kao i lekcije 01–04 oblasti 11; lekcija 05 oblasti 11 koristi privremenu tabelu u `sql_learning`, a oblast 12 sada uključuje lekciju 07 za read-only settings/security i scratch transaction demo.
+- [PostgreSQL SQL vežbe](./sql/README.md) — read-only provere za oblasti 00 i 07, uključujući Brightwater podešavanje, konekciju, pregled šeme i database lifecycle preflight; prvih osam lekcija i završni projekat oblasti 08, svih deset lekcija oblasti 09, uključujući projekat analize prodaje, kao i lekcije 01–04 oblasti 11; oblast 12 ima read-only i izolovane scratch primere, a lekcija 13/01 kreira loyalty view samo u posebnoj Brightwater restore kopiji.
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
@@ -52,13 +52,13 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, health checks, održavanje, migracije, bezbednost, developer obrasce, rad sa više baza i data cleaning; lekcije 01–10 imaju uparene teorijske i praktične materijale, uz read-only izvore i izolovane demonstracije.
 
-- [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — plan za Brightwater capstone i proverljivu predaju projekta.
+- [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — lekcija 01 ima teoriju, SQL, psql i SQLAlchemy primere za loyalty predlog u izolovanoj restore kopiji; lekcije 02–03 dodavaće se postepeno.
 
-README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; za oblast 11 pripremljene su lekcije 01–05.
+README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; u oblasti 13 trenutno je pripremljena samo lekcija 01.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
 
-- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za oblasti 07–09, lekcije oblasti 11/01–05 i lekcije 12/01–02 i 12/04–10; lekcija 12/09 čita Brightwater i Chinook odvojenim sesijama, a lekcija 12/10 koristi read-only Brightwater email snapshot i TEMP cleaning pipeline u `sql_learning`, poništen rollback-om.
+- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i Python vežbe za oblasti 07–09, lekcije oblasti 11/01–05, 12/01–02 i 12/04–10, kao i capstone 13/01; loyalty view se piše samo u posebnoj restore kopiji, dok originalni Brightwater ostaje read-only.
 
 Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 
