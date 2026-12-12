@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), kao i prvih šest lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), kao i prvih osam lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -37,7 +37,9 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 03_left_right_and_full_outer_join.py
 │       ├── 04_self_joins_and_cross_joins.py
 │       ├── 05_aggregate_functions_count_sum_avg_min_and_max.py
-│       └── 06_group_by_having_and_string_agg.py
+│       ├── 06_group_by_having_and_string_agg.py
+│       ├── 07_subqueries.py
+│       └── 08_common_table_expressions_including_recursive_ctes.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -106,19 +108,25 @@ PostgreSQL kreiranje i uklanjanje baze su klaster-administrativne operacije, ne 
 
 **U lekciji 06** `.group_by()` formira grupe, `.having()` filtrira njihove agregatne rezultate, a `func.string_agg()` poziva PostgreSQL `STRING_AGG()`. PostgreSQL-ov `aggregate_order_by()` omogućava deterministički redosled elemenata unutar spojenog stringa; spoljašnji `.order_by()` i dalje uređuje same rezultatne redove.
 
+**U lekciji 07** `.scalar_subquery()` pravi skalarni SQL izraz, `.subquery()` izlaže izvedenu tabelu kroz `.c`, `.in_()` koristi skup vrednosti iz podupita, a `.exists()` i negacija `~` izražavaju `EXISTS` i `NOT EXISTS`. Ovi SQLAlchemy oblici zadržavaju PostgreSQL semantiku za kardinalnost, `NULL` i korelaciju.
+
 **U lekciji 06** `case()` gradi pretraživane grane iz uslova i jednostavan `CASE` preko `value=`, a agregat `.filter()` izražava uslovni `FILTER (WHERE ...)`.
 
 **U lekciji 07** `func.strpos()`, `func.substr()`, `func.replace()` i `func.round()` pozivaju PostgreSQL funkcije, `case()` čuva uslovnu obradu email domena, a `Decimal` i `func.nullif()` čuvaju nameravanu decimalnu preciznost i sprečavaju deljenje nulom.
 
 ## Oblast 09 — Spajanja, veze i sumiranje podataka
 
-| PostgreSQL lekcija                                                                                                                    | SQLAlchemy primer                                                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [01 — Tabele, ključevi i relacije](../09_joining_and_relationships_UPDATED/01_postgresql_tables_keys_and_relationships.md)            | [01_tables_keys_and_relationships.py](./playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py) — `inspect()` čita PK, FK i `UNIQUE` ograničenja; postojeće ORM relacije prate porudžbinu do kupca i stavki.    |
-| [02 — `INNER JOIN`](../09_joining_and_relationships_UPDATED/02_postgresql_inner_join.md)                                              | [02_inner_join.py](./playground/09_joining_and_relationships_UPDATED/02_inner_join.py) — eksplicitan uslov i mapirane `relationship()` putanje za kupce, stavke, proizvode i kategorije.                                                     |
-| [03 — `LEFT`, `RIGHT` i `FULL OUTER JOIN`](../09_joining_and_relationships_UPDATED/03_postgresql_left_right_and_full_outer_join.md)   | [03_left_right_and_full_outer_join.py](./playground/09_joining_and_relationships_UPDATED/03_left_right_and_full_outer_join.py) — anti-join, filter u `ON`/`WHERE`, obrnuti `LEFT JOIN` i `full=True`.                                        |
-| [04 — `SELF JOIN` i `CROSS JOIN`](../09_joining_and_relationships_UPDATED/04_postgresql_self_joins_and_cross_joins.md)                | [04_self_joins_and_cross_joins.py](./playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py) — samospojevi sa `aliased()`, mreža prodavnica/kanala, `true()` i brojenje poklapanja.                                |
-| [05 — Agregatne funkcije](../09_joining_and_relationships_UPDATED/05_postgresql_aggregate_functions_count_sum_avg_min_and_max.md)     | [05_aggregate_functions_count_sum_avg_min_and_max.py](./playground/09_joining_and_relationships_UPDATED/05_aggregate_functions_count_sum_avg_min_and_max.py) — `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `NULL`, `Decimal` i ponderisani proseci. |
-| [06 — `GROUP BY`, `HAVING` i `STRING_AGG()`](../09_joining_and_relationships_UPDATED/06_postgresql_group_by_having_and_string_agg.md) | [06_group_by_having_and_string_agg.py](./playground/09_joining_and_relationships_UPDATED/06_group_by_having_and_string_agg.py) — grupni ključevi, filtriranje grupa i uređeni `STRING_AGG()` pomoću `aggregate_order_by`.                    |
+| PostgreSQL lekcija                                                                                                                                | SQLAlchemy primer                                                                                                                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — Tabele, ključevi i relacije](../09_joining_and_relationships_UPDATED/01_postgresql_tables_keys_and_relationships.md)                        | [01_tables_keys_and_relationships.py](./playground/09_joining_and_relationships_UPDATED/01_tables_keys_and_relationships.py) — `inspect()` čita PK, FK i `UNIQUE` ograničenja; postojeće ORM relacije prate porudžbinu do kupca i stavki.     |
+| [02 — `INNER JOIN`](../09_joining_and_relationships_UPDATED/02_postgresql_inner_join.md)                                                          | [02_inner_join.py](./playground/09_joining_and_relationships_UPDATED/02_inner_join.py) — eksplicitan uslov i mapirane `relationship()` putanje za kupce, stavke, proizvode i kategorije.                                                      |
+| [03 — `LEFT`, `RIGHT` i `FULL OUTER JOIN`](../09_joining_and_relationships_UPDATED/03_postgresql_left_right_and_full_outer_join.md)               | [03_left_right_and_full_outer_join.py](./playground/09_joining_and_relationships_UPDATED/03_left_right_and_full_outer_join.py) — anti-join, filter u `ON`/`WHERE`, obrnuti `LEFT JOIN` i `full=True`.                                         |
+| [04 — `SELF JOIN` i `CROSS JOIN`](../09_joining_and_relationships_UPDATED/04_postgresql_self_joins_and_cross_joins.md)                            | [04_self_joins_and_cross_joins.py](./playground/09_joining_and_relationships_UPDATED/04_self_joins_and_cross_joins.py) — samospojevi sa `aliased()`, mreža prodavnica/kanala, `true()` i brojenje poklapanja.                                 |
+| [05 — Agregatne funkcije](../09_joining_and_relationships_UPDATED/05_postgresql_aggregate_functions_count_sum_avg_min_and_max.md)                 | [05_aggregate_functions_count_sum_avg_min_and_max.py](./playground/09_joining_and_relationships_UPDATED/05_aggregate_functions_count_sum_avg_min_and_max.py) — `COUNT`, `SUM`, `AVG`, `MIN`, `MAX`, `NULL`, `Decimal` i ponderisani proseci.  |
+| [06 — `GROUP BY`, `HAVING` i `STRING_AGG()`](../09_joining_and_relationships_UPDATED/06_postgresql_group_by_having_and_string_agg.md)             | [06_group_by_having_and_string_agg.py](./playground/09_joining_and_relationships_UPDATED/06_group_by_having_and_string_agg.py) — grupni ključevi, filtriranje grupa i uređeni `STRING_AGG()` pomoću `aggregate_order_by`.                     |
+| [07 — Podupiti](../09_joining_and_relationships_UPDATED/07_postgresql_subqueries.md)                                                              | [07_subqueries.py](./playground/09_joining_and_relationships_UPDATED/07_subqueries.py) — skalarni podupiti, `IN`, korelisani `EXISTS`/`NOT EXISTS` i izvedene tabele.                                                                         |
+| [08 — CTE-jevi i rekurzivni CTE-jevi](../09_joining_and_relationships_UPDATED/08_postgresql_common_table_expressions_including_recursive_ctes.md) | [08_common_table_expressions_including_recursive_ctes.py](./playground/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_ctes.py) — obični CTE-jevi, rekurzivne hijerarhije, `ARRAY` i zaštita od ciklusa. |
+
+**U lekciji 08** `.cte()` imenuje međurezultat, `.cte(..., recursive=True)` pravi rekurzivni CTE, a `.union_all()` dodaje njegov ponavljani deo. Primer koristi `aliased()` za decu kategorija i izveštaje zaposlenih, a PostgreSQL `ARRAY`, `array_append()` i `any_()` da spreči ponovno posećivanje ID-ja duž iste putanje.
 
 Primer ne definiše novu šemu i ne koristi `create_all()`. `Order.customer` može biti `None`, dok `Order.items` predstavlja kolekciju; pristup povezanim atributima tokom otvorene sesije može pokrenuti dodatne `SELECT` upite. Strategije učitavanja obrađuju se u kasnijim lekcijama.
