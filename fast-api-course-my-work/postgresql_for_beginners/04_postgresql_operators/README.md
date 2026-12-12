@@ -27,7 +27,7 @@ Ovo je teorijski i praktični par oblasti 04. PostgreSQL oblast 03 za kreiranje 
 3. [`LIKE` i `ILIKE` u PostgreSQL-u](./03_postgresql_LIKE_operator.md)
 4. [PostgreSQL alternative za SQLite `GLOB`](./04_postgresql_GLOB_alternatives.md)
 
-`BETWEEN SYMMETRIC` pripada lekciji o opsezima i ne zahteva zasebnu lekciju. `ILIKE` je obrađen uz `LIKE`; lekcija o SQLite `GLOB` poredi ga sa PostgreSQL `SIMILAR TO` i POSIX regularnim izrazima. Sledeća je lekcija o `LIMIT` i `OFFSET`; ostale lekcije dodaćemo postepeno, bez generisanja cele oblasti odjednom.
+`BETWEEN SYMMETRIC` pripada lekciji o opsezima i ne zahteva zasebnu lekciju. `ILIKE` je obrađen uz `LIKE`; lekcija o SQLite `GLOB` poredi ga sa PostgreSQL `SIMILAR TO` i POSIX regularnim izrazima. Ove četiri lekcije čine završni PostgreSQL materijal ove oblasti; buduća pitanja o operatorima beleže se u [PostgreSQL Q&A folderu](../pitanja_i_odgovori_postgresql/).
 
 ---
 

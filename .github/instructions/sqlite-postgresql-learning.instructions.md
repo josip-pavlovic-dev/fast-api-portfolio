@@ -10,7 +10,7 @@ applyTo: "fast-api-course-my-work/**"
 
 - Ako README nedostaje u postojećoj oblasti koju zadatak obuhvata, napravi smislen README kao deo tog zadatka na osnovu postojeće strukture i sadržaja; nemoj zaustaviti rad samo zato što README nedostaje. Ne kreiraj README ili novu oblast za direktorijum koji ne postoji i nije obuhvaćen zahtevom. Ako je za postojeću SQLite oblast obavezan plan učenja, a plan nedostaje, stani i pitaj korisnika kako da postupi.
 
-- Radi postepeno: obrađuj jednu lekciju ili jasno ograničenu etapu po zahtevu. Ne generiši celu oblast odjednom. PostgreSQL teme uvodi uz odgovarajuću SQLite temu i objasni razlike konkretno, bez odlaganja svih PostgreSQL vežbi do kraja SQLite kursa.
+- Radi postepeno: obrađuj jednu SQLite lekciju ili jasno ograničenu etapu po zahtevu. PostgreSQL kursni materijal je završen završnom lekcijom [13/03 — Sledeći koraci](../../fast-api-course-my-work/postgresql_for_beginners/13_capstone_and_wrap_up_UPDATED/03_postgresql_next_steps.md); nemoj nastavljati izradu PostgreSQL lekcija ili pratećih kursnih SQL/CLI/SQLAlchemy vežbi. Buduća pitanja o PostgreSQL kursu obrađuj kao Q&A prema pravilu ispod, osim ako korisnik izričito ne promeni ovaj dogovor.
 
 - Zadrži postojeća imena foldera i fajlova, uključujući istorijsko pisanje `retriving` u putanjama.
 
@@ -26,7 +26,8 @@ applyTo: "fast-api-course-my-work/**"
 
 - [sql_fundamentals_sqlite_to_postgresql/](../../fast-api-course-my-work/sql_fundamentals_sqlite_to_postgresql/) služi za poređenje prenosivog SQL-a i razlika između dijalekata.
 
-- Teorija i dnevna pitanja/odgovori nalaze se u odgovarajućim [pitanja_i_odgovori/](../../fast-api-course-my-work/sqlite_for_beginners/pitanja_i_odgovori) folderima. Ako korisnik navede putanju do Q&A fajla, koristi je. Ako je ne navede, dopuni fajl samo kada se u Q&A folderu odgovarajuće oblasti nalazi tačno jedan Q&A fajl; ako ih ima više ili nijedan, pitaj korisnika za putanju i nemoj praviti novi fajl zbog nejasnoće. U odabranom fajlu upiši detaljno obrazloženje; u chatu prikaži samo kratak sažetak onoga što je dodato, bez ponavljanja celog odgovora. Putanju do Q&A fajla proveri u odnosu na root repozitorijuma.
+- PostgreSQL kursni materijali su završeni. Za svako buduće pitanje o PostgreSQL kursu napravi zaseban Markdown Q&A fajl u [pitanja_i_odgovori_postgresql/](../../fast-api-course-my-work/postgresql_for_beginners/pitanja_i_odgovori_postgresql), sa pitanjem korisnika i detaljnim odgovorom na srpskoj latinici; koristi jasan, jedinstven naziv izveden iz teme. Pitanje sačuvaj doslovno, osim ako sadrži tajnu ili osetljive lične podatke — njih izostavi ili rediguj. Ako korisnik navede tačan Q&A fajl, koristi njega. U chatu prikaži samo kratak sažetak, bez ponavljanja celog odgovora.
+- Nastavi SQLite Q&A u [pitanja_i_odgovori/](../../fast-api-course-my-work/sqlite_for_beginners/pitanja_i_odgovori) po dosadašnjem obrascu. Ako korisnik navede putanju do Q&A fajla, koristi je. Ako je ne navede, dopuni fajl samo kada se u Q&A folderu odgovarajuće oblasti nalazi tačno jedan Q&A fajl; ako ih ima više ili nijedan, pitaj korisnika za putanju i nemoj praviti novi fajl zbog nejasnoće. U odabranom fajlu zabeleži pitanje korisnika i detaljan odgovor; u chatu prikaži samo kratak sažetak onoga što je dodato. Pitanja koja sadrže tajne ili osetljive lične podatke rediguj pre zapisivanja. Putanju do Q&A fajla proveri u odnosu na root repozitorijuma.
 
 ## Način objašnjavanja
 

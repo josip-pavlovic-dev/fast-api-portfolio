@@ -34,9 +34,9 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/README.md) — PostgreSQL par SQLite oblasti 03; teorija i SQL vežbe za svih sedam lekcija su pripremljene. Oblast nema zaseban SQLAlchemy materijal.
 
-- [04 — PostgreSQL operatori](./04_postgresql_operators/README.md) — teorijski par operatora iz SQLite oblasti 04; lekcije se dodaju postepeno, počevši od `BETWEEN`, zatim `IN` i `NOT IN`.
+- [04 — PostgreSQL operatori](./04_postgresql_operators/README.md) — četiri teorijske i praktične lekcije o `BETWEEN`, `IN`/`NOT IN`, `LIKE`/`ILIKE` i alternativama za SQLite `GLOB`.
 
-- [05 — PostgreSQL spajanje tabela](./05_table_joins/README.md) — plan lekcija za `LEFT`, `INNER`, `CROSS` i `SELF JOIN`, u paru sa SQLite oblašću 05.
+- [05 — PostgreSQL spajanje tabela](./05_table_joins/README.md) — četiri lekcije o `LEFT`, `INNER`, `CROSS` i `SELF JOIN`, uz read-only SQL i SQLAlchemy vežbe.
 
 - [06 — PostgreSQL agregatne funkcije](./06_postgresql_aggregate_functions/README.md) — svih devet lekcija, od uvoda i agregatnih funkcija do `GROUP BY` i `HAVING`, pripremljeno je za proveru u paru sa SQLite oblašću 06.
 
@@ -50,11 +50,13 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — svih pet lekcija obrađuju prozorske funkcije, `JSON`/`JSONB`, full-text search, indekse i planove upita; lekcije 01–04 imaju read-only SQL i SQLAlchemy primere, a lekcija 05 kombinuje privremenu indeksnu vežbu u `sql_learning` sa read-only Brightwater planovima.
 
-- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, health checks, održavanje, migracije, bezbednost, developer obrasce, rad sa više baza i data cleaning; lekcije 01–10 imaju uparene teorijske i praktične materijale, uz read-only izvore i izolovane demonstracije.
+- [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — svih deset lekcija pokriva import/export, automatizaciju, backup/restore, health checks, održavanje, migracije, bezbednost, developer obrasce, rad sa više baza i data cleaning, uz read-only izvore i izolovane demonstracije.
 
-- [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — lekcije 01–02 imaju teoriju, SQL, psql i SQLAlchemy primere u odvojenim restore kopijama; lekcija 02 dodaje proveru zdravlja, indeks, verzionisanu migraciju i restore test, dok lekcija 03 ostaje za narednu etapu.
+- [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — lekcije 01–02 imaju teoriju, SQL, psql i SQLAlchemy primere u odvojenim restore kopijama; lekcija 02 dodaje proveru zdravlja, indeks, verzionisanu migraciju i restore test, a lekcija 03 zatvara kurs završnim pregledom i planom samostalnog rada.
 
-README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; u oblasti 13 trenutno su pripremljene lekcije 01–02.
+Glavni PostgreSQL kursni materijali završeni su lekcijom 13/03. Dalja pitanja o PostgreSQL kursu beleže se kao pitanja i detaljni odgovori u [pitanja_i_odgovori_postgresql/](./pitanja_i_odgovori_postgresql/); nove kursne lekcije i prateće vežbe nisu planirane.
+
+- [PostgreSQL pitanja i odgovori](./pitanja_i_odgovori_postgresql/) — buduća pitanja o završenom kursu i njihovi detaljni odgovori.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
 
