@@ -56,6 +56,8 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 Glavni PostgreSQL kursni materijali završeni su lekcijom 13/03. Dalja pitanja o PostgreSQL kursu beleže se kao pitanja i detaljni odgovori u [pitanja_i_odgovori_postgresql/](./pitanja_i_odgovori_postgresql/); nove kursne lekcije i prateće vežbe nisu planirane. [Junior i Senior cheatsheet-ovi](./00_intro/README.md#referentni-cheatsheet-ovi-za-ceo-kurs-i-šire) ostaju širi referentni izvori i mogu se dopunjavati proverenim PostgreSQL znanjem izvan kursa.
 
+- [Postkursno učenje — Junior i Senior](./post_course_learning/README.md) — zasebna, dodatna staza izvan završenog kursa, sa odvojenim roadmap-ovima, materijalima i bazama za vežbu.
+
 - [PostgreSQL pitanja i odgovori](./pitanja_i_odgovori_postgresql/) — buduća pitanja o završenom kursu i njihovi detaljni odgovori.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.

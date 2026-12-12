@@ -12,6 +12,8 @@ applyTo: "fast-api-course-my-work/**"
 
 - Radi postepeno: obrađuj jednu SQLite lekciju ili jasno ograničenu etapu po zahtevu. PostgreSQL kursni materijal je završen završnom lekcijom [13/03 — Sledeći koraci](../../fast-api-course-my-work/postgresql_for_beginners/13_capstone_and_wrap_up_UPDATED/03_postgresql_next_steps.md); nemoj nastavljati izradu PostgreSQL lekcija ili pratećih kursnih SQL/CLI/SQLAlchemy vežbi. Održavaj i dopunjavaj [Junior i Senior PostgreSQL cheatsheet-ove](../../fast-api-course-my-work/postgresql_for_beginners/00_intro/README.md#referentni-cheatsheet-ovi-za-ceo-kurs-i-šire) kao šire referentne izvore, uključujući proverene teme izvan kursa. Buduća pitanja o PostgreSQL kursu obrađuj kao Q&A prema pravilu ispod, osim ako korisnik izričito ne promeni ovaj dogovor.
 
+- Izričit postkursni izuzetak: samostalne Junior i Senior putanje pripadaju folderu [post_course_learning/](../../fast-api-course-my-work/postgresql_for_beginners/post_course_learning/); one nisu nove lekcije završenog kursa. Njihove SQL vežbe koriste isključivo odvojene baze `junior_learning` i `senior_learning` u PostgreSQL 19 klasteru na portu `5433`, nikada kursne baze.
+
 - Zadrži postojeća imena foldera i fajlova, uključujući istorijsko pisanje `retriving` u putanjama.
 
 - Pri radu sa putanjama ispiši `fast-api-course-my-work/` samo jednom: izbegni grešku poput `fast-api-course-my-work/fast-api-course-my-work/...`. Pre primene izmene proveri ciljnu putanju u odnosu na root repozitorijuma. Ako uređivač prijavi `ENOENT` ili samo delimično primeni patch, proveri koje izmene su već sačuvane i nastavi samo sa nedostajućim delom umesto da ponovo generišeš ili prepisuješ sve.
