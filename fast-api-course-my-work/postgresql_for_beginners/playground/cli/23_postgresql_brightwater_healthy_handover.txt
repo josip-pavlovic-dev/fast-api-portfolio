@@ -1,0 +1,22 @@
+-- Oblast 13, lekcija 02: primeni migraciju u izolovanoj handover kopiji.
+-- Pokreni iz korena repozitorijuma preko psql -f; ne koristi SQLTools za \connect.
+
+\set ON_ERROR_STOP on
+
+\echo 'Povezivanje sa svežom Brightwater handover restore kopijom'
+\connect brightwater_restore_handover_13_02
+\conninfo
+
+BEGIN;
+SET LOCAL search_path TO public, pg_temp;
+
+\echo 'Preflight, health provere i plan loyalty upita pre migracije'
+\i fast-api-course-my-work/postgresql_for_beginners/sql/13_capstone_and_wrap_up_UPDATED/02_postgresql_healthy_database_handover.sql
+
+\echo 'Verzionisana migracija 13_02_001'
+\i fast-api-course-my-work/postgresql_for_beginners/sql/13_capstone_and_wrap_up_UPDATED/migrations/1302_0001_add_customer_new_tier.sql
+
+\echo 'Provere posle migracije; COMMIT sledi samo ako su guard i postuslovi uspešni'
+\i fast-api-course-my-work/postgresql_for_beginners/sql/13_capstone_and_wrap_up_UPDATED/03_postgresql_handover_verification.sql
+
+COMMIT;
