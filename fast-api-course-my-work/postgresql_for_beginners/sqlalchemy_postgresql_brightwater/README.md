@@ -4,7 +4,7 @@ Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md)
 
 ## Struktura
 
-Paket sadrži i read-only primer prve lekcije oblasti 11; naredne lekcije te oblasti dodavaće se postepeno.
+Paket sadrži read-only primere prve dve lekcije oblasti 11; naredne lekcije te oblasti dodavaće se postepeno.
 
 ```text
 sqlalchemy_postgresql_brightwater/
@@ -53,7 +53,8 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 06_transactions_begin_commit_rollback_and_savepoint.py
 │       └── 07_views_and_triggers.py
 │   └── 11_modern_postgresql_UPDATED/
-│       └── 01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py
+│       ├── 01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py
+│       └── 02_running_totals_moving_averages_lag_lead.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -170,5 +171,6 @@ Primer ne definiše novu šemu i ne koristi `create_all()`. `Order.customer` mo�
 | PostgreSQL lekcija                                                                                                                                                                 | SQLAlchemy primer                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [01 — `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` i Top-N po grupi](../11_modern_postgresql_UPDATED/01_postgresql_window_functions_row_number_rank_dense_rank_and_top_n_per_group.md) | [01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py](./playground/11_modern_postgresql_UPDATED/01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py) — SQLAlchemy Core `.over()`, `PARTITION BY`, tie rangiranje, CTE filtriranje i Top-3 porudžbine. |
+| [02 — Tekući zbirovi, pokretni proseci, `LAG()` i `LEAD()`](../11_modern_postgresql_UPDATED/02_postgresql_running_totals_moving_averages_lag_lead.md)                              | [02_running_totals_moving_averages_lag_lead.py](./playground/11_modern_postgresql_UPDATED/02_running_totals_moving_averages_lag_lead.py) — CTE mesečnog prihoda, `ROWS` okviri, `Numeric` aritmetika i particionisani zbir po prodavnici.                                                 |
 
-Primer koristi postojeće ORM modele za čitanje Brightwater podataka. `Product.unit_price` je PostgreSQL `numeric`, pa Python rezultat ostaje `Decimal`; `Order.order_date` je `date`. CTE izlaže prozorsku kolonu kroz `.c.rn`, nakon čega spoljni `Select` može da je filtrira. Engine je read-only; primer ne poziva `create_all()` i ne menja šemu ili podatke.
+Primeri koriste postojeće ORM modele za čitanje Brightwater podataka. `Product.unit_price` i `OrderItem.unit_price` su PostgreSQL `numeric`, pa Python iznosi ostaju `Decimal`; `Order.order_date` je `date`, a mesečni ključ u lekciji 02 je `date_trunc(...).cast(Date)`. CTE izlaže prozorske kolone za spoljne upite, a `.over(rows=(None, 0))` i `.over(rows=(-2, 0))` izražavaju kumulativni i tro-redni frame. Engine je read-only; primeri ne pozivaju `create_all()` i ne menjaju šemu ili podatke.
