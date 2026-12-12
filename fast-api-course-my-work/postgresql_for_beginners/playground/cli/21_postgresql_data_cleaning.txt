@@ -1,0 +1,109 @@
+-- Oblast 12, lekcija 10: CSV staging, provera postojećih email adresa i rollback.
+-- Pokreni ceo fajl iz korena repozitorijuma preko psql -f; ne koristi SQLTools.
+-- Brightwater se samo čita; svi ostali objekti su TEMP u sql_learning.
+
+\set ON_ERROR_STOP on
+
+\echo '1) Brightwater read-only: priprema normalizovanog email snapshot-a'
+\connect brightwater_postgresql_practice
+\conninfo
+
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+
+DO $target_guard$
+BEGIN
+    IF current_database() <> 'brightwater_postgresql_practice'
+       OR current_setting('port') <> '5433'
+       OR current_setting('server_version_num')::integer / 10000 <> 19
+       OR current_setting('transaction_read_only') <> 'on'
+    THEN
+        RAISE EXCEPTION
+            'Očekivan je Brightwater PostgreSQL 19/5433 read-only; baza=%, port=%, verzija=%, read_only=%',
+            current_database(),
+            current_setting('port'),
+            current_setting('server_version_num'),
+            current_setting('transaction_read_only');
+    END IF;
+END
+$target_guard$;
+
+SELECT
+    count(DISTINCT lower(btrim(email))) AS normalized_email_count
+FROM public.customers
+WHERE NULLIF(btrim(email), '') IS NOT NULL;
+
+SELECT COALESCE(
+    jsonb_agg(
+        DISTINCT lower(btrim(email))
+        ORDER BY lower(btrim(email))
+    ),
+    '[]'::jsonb
+)::text AS brightwater_email_snapshot
+FROM public.customers
+WHERE NULLIF(btrim(email), '') IS NOT NULL
+\gset
+
+COMMIT;
+
+\echo '2) sql_learning: privremeni CSV staging i SQL cleaning pipeline'
+\connect sql_learning
+\conninfo
+
+BEGIN;
+
+DO $target_guard$
+BEGIN
+    IF current_database() <> 'sql_learning'
+       OR current_setting('port') <> '5433'
+       OR current_setting('server_version_num')::integer / 10000 <> 19
+       OR current_setting('transaction_read_only') <> 'off'
+    THEN
+        RAISE EXCEPTION
+            'Očekivan je sql_learning PostgreSQL 19/5433 read-write transakcioni cilj; baza=%, port=%, verzija=%, read_only=%',
+            current_database(),
+            current_setting('port'),
+            current_setting('server_version_num'),
+            current_setting('transaction_read_only');
+    END IF;
+END
+$target_guard$;
+
+CREATE TEMP TABLE lesson_12_10_brightwater_customer_emails (
+    email text PRIMARY KEY
+) ON COMMIT DROP;
+
+INSERT INTO lesson_12_10_brightwater_customer_emails (email)
+SELECT snapshot.email
+FROM jsonb_array_elements_text(
+    :'brightwater_email_snapshot'::jsonb
+) AS snapshot(email)
+WHERE NULLIF(btrim(snapshot.email), '') IS NOT NULL
+ON CONFLICT (email) DO NOTHING;
+
+CREATE TEMP TABLE lesson_12_10_raw_signups (
+    source_row_number bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    first_name text,
+    last_name text,
+    email text,
+    phone text,
+    state text,
+    signed_up_on text
+) ON COMMIT DROP;
+
+\copy lesson_12_10_raw_signups (first_name, last_name, email, phone, state, signed_up_on) FROM 'fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/new_signups.csv' WITH (FORMAT csv, HEADER MATCH, ENCODING 'UTF8')
+
+\echo '3) Profil, normalizacija, validacija, deduplikacija i READY pregled'
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/10_postgresql_data_cleaning.sql
+
+ROLLBACK;
+
+\echo '4) Provera da su sve lesson 12/10 TEMP tabele uklonjene'
+SELECT
+    to_regclass('pg_temp.lesson_12_10_brightwater_customer_emails') IS NULL
+        AS email_snapshot_removed,
+    to_regclass('pg_temp.lesson_12_10_raw_signups') IS NULL
+        AS raw_staging_removed,
+    to_regclass('pg_temp.lesson_12_10_cleaned_signups') IS NULL
+        AS cleaned_staging_removed,
+    to_regclass('pg_temp.lesson_12_10_load_preview') IS NULL
+        AS load_preview_removed;
