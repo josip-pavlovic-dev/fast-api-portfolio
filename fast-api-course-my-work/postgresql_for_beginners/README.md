@@ -62,6 +62,6 @@ Glavni PostgreSQL kursni materijali završeni su lekcijom 13/03. Dalja pitanja o
 
 - [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i Python vežbe za oblasti 07–09, lekcije oblasti 11/01–05, 12/01–02 i 12/04–10, kao i capstone 13/01–02; capstone izmene se rade samo u zasebnim restore kopijama, dok originalni Brightwater ostaje read-only.
 
-Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
+U trenutnom planu učenja PostgreSQL je glavni kurs, a SQLite se obrađuje paralelno radi poređenja prenosivog SQL-a i razlika u ponašanju. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 
 ---

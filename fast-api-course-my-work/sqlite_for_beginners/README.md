@@ -65,7 +65,7 @@ Folder [12](./12_DB_administration_looking_after_a_DB_UPDATED/) sadrži **deset 
 - **Rad sa više baza** — upravljanje i koordinacija između više baza.
 - **Data cleaning staging pipeline** — proces pripreme i čišćenja podataka pre njihovog učitavanja u bazu.
 
-[Plan rada](./plan_ucenja/plan_rada_decembar_2026.md) uključuje decembarski redosled i sledeći prelazak na `PostgreSQL` i napredni [SQLAlchemy kurs](../teorija_sqlalchemy_2/priprema_za_kurs/README.md).
+[Plan rada](./plan_ucenja/plan_rada_decembar_2026.md) prati trenutni paralelni način učenja: `PostgreSQL` je glavni kurs, a `SQLite` služi za uporednu praksu; napredni [SQLAlchemy kurs](../teorija_sqlalchemy_2/priprema_za_kurs/README.md) ostaje naredna faza.
 
 ---
 

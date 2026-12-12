@@ -6,7 +6,7 @@ applyTo: "fast-api-course-my-work/**"
 
 ## Pre početka rada
 
-- Pre pisanja ili menjanja kursnog materijala pročitaj README kursa i README odgovarajuće postojeće oblasti. README nije obavezan u svakom SQL, ORM ili playground podfolderu; u tim slučajevima koristi README oblasti, osim ako zadatak izričito zahteva zasebna uputstva. Planove u [plan_ucenja/](../../fast-api-course-my-work/sqlite_for_beginners/plan_ucenja/) koristi za SQLite kurs, ne kao preduslov za PostgreSQL rad.
+- Pre pisanja ili menjanja kursnog materijala pročitaj README kursa i README odgovarajuće postojeće oblasti. README nije obavezan u svakom SQL, ORM ili playground podfolderu; u tim slučajevima koristi README oblasti, osim ako zadatak izričito zahteva zasebna uputstva. Planove u [plan_ucenja/](../../fast-api-course-my-work/sqlite_for_beginners/plan_ucenja/) koristi kao aktuelni redosled učenja za oba kursa: PostgreSQL je glavni tok, a SQLite se obrađuje paralelno kao dopuna i poređenje; plan ne menja pravilo da su PostgreSQL kursni materijali završeni.
 
 - Ako README nedostaje u postojećoj oblasti koju zadatak obuhvata, napravi smislen README kao deo tog zadatka na osnovu postojeće strukture i sadržaja; nemoj zaustaviti rad samo zato što README nedostaje. Ne kreiraj README ili novu oblast za direktorijum koji ne postoji i nije obuhvaćen zahtevom. Ako je za postojeću SQLite oblast obavezan plan učenja, a plan nedostaje, stani i pitaj korisnika kako da postupi.
 
