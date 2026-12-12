@@ -50,12 +50,12 @@ flowchart LR
 
 **`tsquery`** je PostgreSQL tip za pretraživački izraz. Može da opiše jedan pojam, više pojmova sa logičkim operatorima ili frazu. Različite funkcije ga prave za različite vrste ulaza:
 
-| Funkcija | Ulazna namena | Primer |
-| --- | --- | --- |
-| `plainto_tsquery(config, text)` | Običan tekst; nepovezane reči povezuje sa AND | `plainto_tsquery('english', 'copper pan')` |
+| Funkcija                             | Ulazna namena                                                           | Primer                                              |
+| ------------------------------------ | ----------------------------------------------------------------------- | --------------------------------------------------- | ------- |
+| `plainto_tsquery(config, text)`      | Običan tekst; nepovezane reči povezuje sa AND                           | `plainto_tsquery('english', 'copper pan')`          |
 | `websearch_to_tsquery(config, text)` | Prirodniji unos za pretragu sa navodnicima, `OR` i isključivanjem pojma | `websearch_to_tsquery('english', 'copper OR teak')` |
-| `phraseto_tsquery(config, text)` | Reči koje treba da se pojave kao fraza, u istom redosledu | `phraseto_tsquery('english', 'dinner set')` |
-| `to_tsquery(config, text)` | Ulaz već zapisan sintaksom `tsquery` | `to_tsquery('english', 'copper | teak')` |
+| `phraseto_tsquery(config, text)`     | Reči koje treba da se pojave kao fraza, u istom redosledu               | `phraseto_tsquery('english', 'dinner set')`         |
+| `to_tsquery(config, text)`           | Ulaz već zapisan sintaksom `tsquery`                                    | `to_tsquery('english', 'copper                      | teak')` |
 
 `plainto_tsquery()` je pogodan za običan tekst kada želiš da svi uneti pojmovi budu pronađeni. On ne tumači tekst `OR` kao logički operator: za korisnički unos sa jednostavnom pretraživačkom sintaksom koristi `websearch_to_tsquery()`. Ta funkcija razume `OR`, navodnike za frazu i prefiks `-` za isključivanje pojma.
 
@@ -174,15 +174,15 @@ Funkcija odgovara ulozi isticanja ili izvlačenja isečka u SQLite FTS5, ali API
 
 ## 7. `LIKE` i FTS nisu isto
 
-| Svojstvo | `LIKE` / `ILIKE` | PostgreSQL full-text search |
-| --- | --- | --- |
-| Osnovni smisao | Poredi tekstualni obrazac ili podniz | Poredi leksički obrađen dokument i upit |
-| Primer | `product_name ILIKE '%copper%'` | `to_tsvector('english', product_name) @@ ...` |
-| Jezički stemming i stop-reči | Ne | Da, zavisno od konfiguracije |
-| AND/OR pretraživačkih pojmova | Ručno građenje uslova/patterna | `tsquery` funkcije i operatori |
-| Rangiranje | Nema ugrađen full-text skor | `ts_rank()` |
-| Istaknuti pogodak | Nema ugrađen prikaz | `ts_headline()` |
-| Indeksni pristup | Zavisi od obrasca i indeksa | Obično GIN indeks nad `tsvector` izrazom |
+| Svojstvo                      | `LIKE` / `ILIKE`                     | PostgreSQL full-text search                   |
+| ----------------------------- | ------------------------------------ | --------------------------------------------- |
+| Osnovni smisao                | Poredi tekstualni obrazac ili podniz | Poredi leksički obrađen dokument i upit       |
+| Primer                        | `product_name ILIKE '%copper%'`      | `to_tsvector('english', product_name) @@ ...` |
+| Jezički stemming i stop-reči  | Ne                                   | Da, zavisno od konfiguracije                  |
+| AND/OR pretraživačkih pojmova | Ručno građenje uslova/patterna       | `tsquery` funkcije i operatori                |
+| Rangiranje                    | Nema ugrađen full-text skor          | `ts_rank()`                                   |
+| Istaknuti pogodak             | Nema ugrađen prikaz                  | `ts_headline()`                               |
+| Indeksni pristup              | Zavisi od obrasca i indeksa          | Obično GIN indeks nad `tsvector` izrazom      |
 
 `ILIKE '%copper%'` može pronaći tekstualni podniz bez obzira na velika i mala slova; za trenutno Brightwater ime proizvoda vraća tri reda. Full-text search obrađuje reči i može da pronađe leksičke oblike koji se svedu na istu leksemu. Izaberi alat prema ponašanju koje korisnik očekuje, a ne samo prema tome koji upit ima kraću sintaksu.
 
