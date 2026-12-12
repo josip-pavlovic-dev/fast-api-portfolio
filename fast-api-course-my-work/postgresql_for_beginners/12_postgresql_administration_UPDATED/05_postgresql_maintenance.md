@@ -2,7 +2,7 @@
 
 Ova lekcija je PostgreSQL par SQLite lekcije [12/05 — Održavanje baze](../../sqlite_for_beginners/12_DB_administration_looking_after_a_DB_UPDATED/05_maintenance.md). Cilj nije da se SQLite `VACUUM` komanda preimenuje, već da se razume PostgreSQL-ov model verzija redova, oslobađanja prostora, statistike planera i automatskog održavanja.
 
-Prethodna lekcija: [12/04 — Provera zdravlja i popravka PostgreSQL baze](./04_postgresql_health_checks_and_repair.md). Sledeća planirana tema: 12/06 — Migracije šeme i podataka (vidi [plan lekcija oblasti](./README.md)).
+Prethodna lekcija: [12/04 — Provera zdravlja i popravka PostgreSQL baze](./04_postgresql_health_checks_and_repair.md). Sledeća lekcija: [12/06 — Migracije šeme i podataka](./06_postgresql_schema_and_data_migrations.md).
 
 Materijal i primeri koriste PostgreSQL 19 na portu `5433`. Brightwater baza `brightwater_postgresql_practice` služi samo za read-only pregled statistike. Komande koje menjaju stanje demonstriraju se isključivo na privremenoj tabeli u bazi `sql_learning`; ne pokreću se `VACUUM`, `ANALYZE`, `REPACK` niti DML nad Brightwater-om, Chinook-om ili bazom aplikacije.
 

@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), lekcije [oblasti 11](../11_modern_postgresql_UPDATED/README.md) i lekcije 01–02 i 04–05 [oblasti 12](../12_postgresql_administration_UPDATED/README.md) sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09, 11/01–05 i 12/02, 12/04–05 koriste postojeću bazu [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 i 12/01 i 12/05 koje rade staging ili maintenance demo koriste zaseban engine ka `sql_learning` i samo privremene objekte; ne menjaju Brightwater. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), lekcije [oblasti 11](../11_modern_postgresql_UPDATED/README.md) i lekcije 01–02, 04–06 [oblasti 12](../12_postgresql_administration_UPDATED/README.md) sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09, 11/01–05 i 12/02, 12/04–05 koriste postojeću bazu [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 i 12/01, 12/05–06 koje rade staging, maintenance ili migracioni demo koriste zaseban engine ka `sql_learning` i izolovane privremene objekte/transakcije; ne menjaju Brightwater. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -60,7 +60,15 @@ sqlalchemy_postgresql_brightwater/
 │       └── 05_indexes_and_explain.py
 │   └── 12_postgresql_administration_UPDATED/
 │       ├── 01_import_export_csv_json.py
-│       └── 02_automate_reports_and_run_saved_sql.py
+│       ├── 02_automate_reports_and_run_saved_sql.py
+│       ├── 04_health_checks.py
+│       ├── 05_maintenance.py
+│       ├── 06_migrations.py
+│       └── alembic_06_migrations/
+│           ├── alembic.ini
+│           └── migrations/
+│               ├── env.py
+│               └── versions/
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -199,9 +207,12 @@ Primer 05 koristi `text()` za `EXPLAIN` i vezane parametre, a `pg_indexes` za pr
 | [03 — Backup i restore PostgreSQL baze](../12_postgresql_administration_UPDATED/03_postgresql_backup_and_restore.md)                                                    | SQLAlchemy backup skripta nije primenljiva: lekcija koristi `pg_dump`/`pg_restore`, dok read-only post-restore provere ostaju u SQL fajlu.                                                                                                                                        |
 | [04 — Provera zdravlja i popravka PostgreSQL baze](../12_postgresql_administration_UPDATED/04_postgresql_health_checks_and_repair.md)                                   | [04_health_checks.py](./playground/12_postgresql_administration_UPDATED/04_health_checks.py) — proverava konekciju i Brightwater statistiku, FK veze i poslovne uslove u read-only `REPEATABLE READ` transakciji.                                                                 |
 | [05 — Održavanje PostgreSQL baze](../12_postgresql_administration_UPDATED/05_postgresql_maintenance.md)                                                                 | [05_maintenance.py](./playground/12_postgresql_administration_UPDATED/05_maintenance.py) — Brightwater statistike čita read-only; `VACUUM` i `ANALYZE` demonstrira na `TEMP` tabeli u `sql_learning` uz SQLAlchemy `AUTOCOMMIT`.                                                  |
+| [06 — Migracije šeme i podataka](../12_postgresql_administration_UPDATED/06_postgresql_schema_and_data_migrations.md)                                                   | [06_migrations.py](./playground/12_postgresql_administration_UPDATED/06_migrations.py) — programatski pokreće dve Alembic revizije nad izolovanom šemom u `sql_learning`, testira backfill i `CHECK`, ponavlja `upgrade head` i poništava spoljašnju transakciju.                 |
 
 Primer 01 proverava `current_database()`, port `5433` i `transaction_read_only` pre upita. Brightwater engine je read-only; zaseban scratch engine koristi `URL.create`, lokalni Unix socket i `NullPool`, kreira samo `TEMP` tabelu sa `ON COMMIT DROP`, a podatke prenosi vezanim SQLAlchemy parametrima. Numeričke vrednosti se parsiraju u `Decimal`, JSON se parsira i predaje PostgreSQL-u kao `jsonb`; nijedna trajna tabela ili Brightwater red se ne menja. Primer 02 koristi istu read-only Brightwater konekciju, proverava `REPEATABLE READ`, učitava četiri SQL fajla i čuva CSV izveštaje u novom UTC direktorijumu; ni on ne menja bazu.
 
 Lekcija 12/03 namerno nema izvršni SQLAlchemy primer. Backup i restore su PostgreSQL administrativne operacije sa zasebnim klijentskim alatima i skladištem; ORM nije njihov API. Lekcija 12/04 koristi SQLAlchemy samo za read-only upite; izolovana FK repair demonstracija ostaje u zasebnom SQL fajlu koji radi nad privremenim tabelama u `sql_learning` i završava se `ROLLBACK`-om.
 
 Primer 12/05 koristi `SessionLocal` samo za read-only pregled Brightwater statistika. Zaseban engine sa `NullPool` povezuje se na `sql_learning`, proverava bazu, port, verziju i read-write režim, pa kroz jednu konekciju u autocommit režimu radi nad `TEMP` tabelom. `VACUUM` se šalje preko `Connection.exec_driver_sql()` izvan transakcionog bloka; zatvaranje konekcije uklanja privremeni objekat.
+
+Primer 12/06 koristi Alembic `Config` i `command.upgrade()` uz unapred proverenu SQLAlchemy `Connection`; Alembic revision table i sintetičke tabele nalaze se u `migration_demo_12_06` šemi. Alembic `env.py` odbija da radi bez spoljašnje konekcije i očekivane šeme, a Python primer bezuslovno vraća svoju transakciju čak i kada su obe revizije uspešne. Revizija 001 dodaje `expires_on`, popunjava postojeće redove i zahteva `NOT NULL`; revizija 002 dodaje statusni `CHECK` kao `NOT VALID`, pa ga validira. Primer nije deployment konfiguracija i ne čita niti menja Brightwater.
