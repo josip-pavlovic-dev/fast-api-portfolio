@@ -12,7 +12,7 @@ Ova oblast prati ažurirani SQLite deo o tipovima, tabelama, CRUD operacijama i 
 |   4 | [`UPSERT` pomoću `INSERT ... ON CONFLICT`](./04_postgresql_upsert_insert_or_update.md)                                          | [SQLite lekcija 04](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md)                                                                                |
 |   5 | [`ALTER TABLE`, `DROP TABLE` i generisane kolone](./05_postgresql_alter_table_drop_table_and_generated_columns.md)              | [SQLite lekcija 05](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.md)                                                                       |
 |   6 | [Transakcije, `BEGIN`, `COMMIT`, `ROLLBACK` i `SAVEPOINT`](./06_postgresql_transactions_begin_commit_rollback_and_savepoint.md) | [SQLite lekcija 06](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.md)                                                                   |
-|   7 | Pogledi i okidači                                                                                                               | [SQLite lekcija 07](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/07_views_and_triggers.md)                                                                                                 |
+|   7 | [Pogledi i okidači](./07_postgresql_views_and_triggers.md)                                                                      | [SQLite lekcija 07](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/07_views_and_triggers.md)                                                                                                 |
 
 ## Fokus oblasti
 
@@ -21,10 +21,11 @@ Ova oblast prati ažurirani SQLite deo o tipovima, tabelama, CRUD operacijama i 
 - Uporedi SQLite `RETURNING` primere sa PostgreSQL `RETURNING`; obradi `ON CONFLICT` kao PostgreSQL `UPSERT` mehanizam.
 - Pri `ALTER TABLE` i `DROP TABLE` objasni posledice po zavisne objekte i podatke pre nego što se primer izvrši.
 - Transakcije i greške obrađuj eksplicitno: razdvoji rollback naredbe od rollback-a cele transakcije i pokaži `SAVEPOINT` kada je koristan.
+- Razlikuj običan view od materijalizovanog pogleda; objasni automatsku updatable podršku, `WITH CHECK OPTION`, trigger funkcije, `OLD`/`NEW`, row-level i statement-level okidače i njihovu vezu sa transakcijom.
 
 ## Bezbedna praksa i SQLAlchemy
 
-Lekcija 01 koristi read-only upite nad Brightwater-om. Lekcije 02–06 koriste isključivo `sql_learning` na portu `5433` i PostgreSQL privremene tabele; lekcija 02 proverava ograničenja, lekcije 03–04 menjaju samo sintetičke kupce i kartice, lekcija 05 vežba DDL, a lekcija 06 transakcije nad probnim računima i evidencijom. Lekcija 04 proverava PostgreSQL 19 za `ON CONFLICT DO SELECT`, a lekcija 05 PostgreSQL 18+ za `VIRTUAL` generisane kolone. Tabele se uklanjaju eksplicitno ili nestaju zatvaranjem konekcije. Korisnik je odobrio asistentu da u vežbama ove oblasti kreira, menja i briše tabele (`CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`) samo u `sql_learning` ili namenskoj, izolovanoj probnoj bazi. Ovo ne dozvoljava izmene u Brightwater-u, Chinook-u, bazi aplikacije ili drugim postojećim bazama. Za SQLAlchemy koristi samo zaseban scratch engine iz primera, nikada read-only `SessionLocal` nad kursnom bazom niti `Base.metadata.create_all()` nad postojećim tabelama. Ovoj oblasti nisu potrebni posebni `.txt` CLI fajlovi: koristi običan SQL, `psql` ili SQLTools.
+Lekcija 01 koristi read-only upite nad Brightwater-om. Lekcije 02–07 koriste isključivo `sql_learning` na portu `5433` i privremene PostgreSQL objekte; lekcija 02 proverava ograničenja, lekcije 03–04 menjaju samo sintetičke kupce i kartice, lekcija 05 vežba DDL, lekcija 06 transakcije nad probnim računima, a lekcija 07 poglede i okidače nad sintetičkim podacima. Lekcija 04 proverava PostgreSQL 19 za `ON CONFLICT DO SELECT`, a lekcija 05 PostgreSQL 18+ za `VIRTUAL` generisane kolone. Lekcija 07 drži trigger funkciju u `pg_temp`; PostgreSQL 19 ne podržava privremene materijalizovane poglede, pa ih vežba ne kreira. Svi objekti se uklanjaju eksplicitno ili nestaju zatvaranjem konekcije. Korisnik je odobrio asistentu da u vežbama ove oblasti kreira, menja i briše tabele (`CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`) samo u `sql_learning` ili namenskoj, izolovanoj probnoj bazi. Ovo ne dozvoljava izmene u Brightwater-u, Chinook-u, bazi aplikacije ili drugim postojećim bazama. Za SQLAlchemy koristi samo zaseban scratch engine iz primera, nikada read-only `SessionLocal` nad kursnom bazom niti `Base.metadata.create_all()` nad postojećim tabelama. Ovoj oblasti nisu potrebni posebni `.txt` CLI fajlovi: koristi običan SQL, `psql` ili SQLTools.
 
 ## Vežba za lekciju 02
 
@@ -118,4 +119,23 @@ U SQLTools-u koristi **Run Selected Query** i istu aktivnu konekciju za sve blok
 PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
   .venv/bin/python \
   fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/06_transactions_begin_commit_rollback_and_savepoint.py
+```
+
+## Vežba za lekciju 07
+
+Pročitaj [PostgreSQL teoriju](./07_postgresql_views_and_triggers.md), zatim pokreni [SQL skriptu](../sql/10_building_and_changing_data_UPDATED/07_postgresql_views_and_triggers.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/07_views_and_triggers.py). Obe vežbe proveravaju `sql_learning` na portu `5433` i koriste sintetičke podatke, privremene tabele i poglede; PostgreSQL trigger funkcija nalazi se u `pg_temp`, a okidač je vezan za privremenu tabelu. Zatvaranje konekcije uklanja sve preostale objekte.
+
+Pokreni ceo SQL fajl iz korena repozitorijuma:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning \
+  -f fast-api-course-my-work/postgresql_for_beginners/sql/10_building_and_changing_data_UPDATED/07_postgresql_views_and_triggers.sql
+```
+
+U SQLTools-u koristi **Run Selected Query** i istu aktivnu konekciju za sve blokove. Za Python primer koristi `.venv` i kursni `PYTHONPATH` iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/07_views_and_triggers.py
 ```
