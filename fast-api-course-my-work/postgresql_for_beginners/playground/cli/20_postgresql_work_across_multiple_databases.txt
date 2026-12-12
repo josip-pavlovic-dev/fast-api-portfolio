@@ -1,0 +1,13 @@
+-- Oblast 12, lekcija 09: prebacivanje između baza u psql-u.
+-- Pokreni iz korena repozitorijuma na portu 5433; \connect zadržava host/port.
+\set ON_ERROR_STOP on
+
+\echo 'Brightwater — zasebna PostgreSQL baza'
+\connect brightwater_postgresql_practice
+\conninfo
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/09_postgresql_work_across_multiple_databases.sql
+
+\echo 'Chinook — druga zasebna PostgreSQL baza'
+\connect chinook_postgresql_practice
+\conninfo
+\i fast-api-course-my-work/postgresql_for_beginners/sql/12_postgresql_administration_UPDATED/09_postgresql_work_across_multiple_databases.sql
