@@ -4,6 +4,8 @@ Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md)
 
 ## Struktura
 
+Paket sadrži i read-only primer prve lekcije oblasti 11; naredne lekcije te oblasti dodavaće se postepeno.
+
 ```text
 sqlalchemy_postgresql_brightwater/
 ├── __init__.py
@@ -42,7 +44,7 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 08_common_table_expressions_including_recursive_ctes.py
 │       ├── 09_union_intersect_and_except.py
 │       └── 10_project_2_sales_analysis_for_the_head_of_retail.py
-│   └── 10_building_and_changing_data_UPDATED/
+│   ├── 10_building_and_changing_data_UPDATED/
 │       ├── 01_data_types_type_affinity_and_strict_tables.py
 │       ├── 02_create_table_keys_constraints_and_foreign_keys.py
 │       ├── 03_insert_update_and_delete_with_returning.py
@@ -50,6 +52,8 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 05_alter_table_drop_table_and_generated_columns.py
 │       ├── 06_transactions_begin_commit_rollback_and_savepoint.py
 │       └── 07_views_and_triggers.py
+│   └── 11_modern_postgresql_UPDATED/
+│       └── 01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -160,3 +164,11 @@ Vežba 01 koristi read-only `SessionLocal` i proverava PostgreSQL tipove paramet
 **U lekciji 10** `func.date_trunc()` i `func.to_char()` grupišu i formatiraju mesec, `cast(..., Numeric)` čuva razlomak pri računanju udela kanala, a `.cte()` i `.c` izražavaju međurezultat prihoda po prodavnici i godini. Python `date` vrednosti porede se direktno sa PostgreSQL `date` kolonama, a `Decimal` konstanta izbegava `float` u izrazu prihoda.
 
 Primer ne definiše novu šemu i ne koristi `create_all()`. `Order.customer` može biti `None`, dok `Order.items` predstavlja kolekciju; pristup povezanim atributima tokom otvorene sesije može pokrenuti dodatne `SELECT` upite. Strategije učitavanja obrađuju se u kasnijim lekcijama.
+
+## Oblast 11 — Prozorske funkcije
+
+| PostgreSQL lekcija                                                                                                                                                                 | SQLAlchemy primer                                                                                                                                                                                                                                                                         |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` i Top-N po grupi](../11_modern_postgresql_UPDATED/01_postgresql_window_functions_row_number_rank_dense_rank_and_top_n_per_group.md) | [01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py](./playground/11_modern_postgresql_UPDATED/01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py) — SQLAlchemy Core `.over()`, `PARTITION BY`, tie rangiranje, CTE filtriranje i Top-3 porudžbine. |
+
+Primer koristi postojeće ORM modele za čitanje Brightwater podataka. `Product.unit_price` je PostgreSQL `numeric`, pa Python rezultat ostaje `Decimal`; `Order.order_date` je `date`. CTE izlaže prozorsku kolonu kroz `.c.rn`, nakon čega spoljni `Select` može da je filtrira. Engine je read-only; primer ne poziva `create_all()` i ne menja šemu ili podatke.

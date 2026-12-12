@@ -48,17 +48,17 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [10 — Kreiranje šeme i izmena podataka](./10_building_and_changing_data_UPDATED/README.md) — svih sedam uparenih lekcija obuhvataju PostgreSQL tipove, tabele, constraint-e, DML, `UPSERT`, izmene šeme, transakcije, poglede i okidače, uz izolovane SQL i SQLAlchemy vežbe.
 
-- [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — plan za prozorske funkcije, `JSONB`, full-text search, indekse i planove upita.
+- [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/README.md) — plan za prozorske funkcije, `JSONB`, full-text search, indekse i planove upita; lekcija 01 o `ROW_NUMBER()`, rangiranju i Top-N po grupi ima teoriju, read-only SQL i SQLAlchemy primer.
 
 - [12 — Administracija i održavanje PostgreSQL baze](./12_postgresql_administration_UPDATED/README.md) — plan za import/export, automatizaciju, backup/restore, održavanje, migracije i bezbednost.
 
 - [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — plan za Brightwater capstone i proverljivu predaju projekta.
 
-README-ovi oblasti 05–13 predstavljaju mapu kursa, ne već napisane lekcije. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju.
+README-ovi oblasti 05–13 predstavljaju mapu kursa i status pripreme. Teorija i pripadajuće SQL/CLI/SQLAlchemy vežbe dodavaće se postepeno, lekciju po lekciju; za oblast 11 pripremljena je prva lekcija.
 
 - [SQLAlchemy 2.0 sa PostgreSQL Chinook bazom](./sqlalchemy_postgresql_chinook/README.md) — ORM modeli i Python vežbe koje rade nad PostgreSQL bazom. Fokus je na integraciji sa PostgreSQL specifičnostima i pravilnom mapiranju tipova podataka.
 
-- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za svih šest lekcija oblasti 07, prvih osam lekcija oblasti 08, završni projekat te oblasti i svih deset lekcija oblasti 09, uključujući završni projekat analize prodaje; svih sedam vežbi oblasti 10 koristi izolovane privremene objekte u `sql_learning`.
+- [SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom](./sqlalchemy_postgresql_brightwater/README.md) — PostgreSQL modeli i read-only Python vežbe za svih šest lekcija oblasti 07, prvih osam lekcija oblasti 08, završni projekat te oblasti i svih deset lekcija oblasti 09, uključujući završni projekat analize prodaje; svih sedam vežbi oblasti 10 koristi izolovane privremene objekte u `sql_learning`, a lekcija 11/01 ima read-only primer prozorskih funkcija.
 
 Ova staza je dopuna SQLite kursu, a ne zamena za njega. Za strukturu upita, CTE-jeve, skupovne operacije i opšte razlike između sistema pogledaj i [SQL osnove: od SQLite-a do PostgreSQL-a](../sql_fundamentals_sqlite_to_postgresql/README.md).
 

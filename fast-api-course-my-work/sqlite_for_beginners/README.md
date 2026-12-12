@@ -26,7 +26,7 @@ Zatim nastavi sa ažuriranim delom kursa:
 9. [08 — Upiti nad podacima](./08_querying_data_UPDATED/README.md) — filtriranje, funkcije i prvi projekat.
 10. [09 — Spajanja i relacije](./09_joining_and_relationships_UPDATED/README.md) — JOIN, agregati, podupiti, CTE, skupovne operacije i drugi projekat.
 11. [10 — Kreiranje i promena podataka](./10_building_and_changing_data_UPDATED/README.md) — tipovi, ključevni modeli, transakcije, pogledi i triggeri. Svih sedam lekcija su pripremljene.
-12. [11 — Moderni SQLite](./11_modern_SQLite_UPDATED/) — window funkcije i napredniji SQLite koncepti. Sve pet lekcija su pripremljene.
+12. [11 — Moderni SQLite](./11_modern_SQLite_UPDATED/README.md) — window funkcije i napredniji SQLite koncepti. Sve pet lekcija su pripremljene.
 13. [12 — Administracija i održavanje baze](./12_DB_administration_looking_after_a_DB_UPDATED/) — import/izvoz, backup, migracije, zdravlje baze i rad sa više baza. Lekcije 12/01–12/10 su pripremljene.
 14. [13 — Capstone i wrap-up](./13_capstone_and_wrap_up_UPDATED/) — završni poslovni projekat, hand-over baze i sledeći koraci. Sve tri lekcije 13/01–13/03 su pripremljene.
 
@@ -38,7 +38,7 @@ Za oblasti od **07 do 13** teorijske lekcije, `SQL` i `SQLAlchemy` primeri su po
 
 Folder [10](./10_building_and_changing_data_UPDATED/README.md) sada sadrži svih sedam lekcija oblasti: tipove i `STRICT` tabele, `CREATE TABLE`, ključeve (`PRIMARY KEY`, `FOREIGN KEY`) i ograničenja (`NOT NULL`, `UNIQUE`, `CHECK`), DML (`INSERT`, `UPDATE`, `DELETE`) i `RETURNING`, `UPSERT`, šemske promene (`ALTER TABLE`), transakcije (`BEGIN`, `COMMIT`, `ROLLBACK`), poglede (`CREATE VIEW`) i trigere (`CREATE TRIGGER`).
 
-Folder [11](./11_modern_SQLite_UPDATED/) sadrži svih pet lekcija: **`ranking/top-N` po grupi, kumulativne/pokretne rezultate sa `LAG` i `LEAD`, JSON, FTS5 i indekse sa `EXPLAIN QUERY PLAN`**.
+Folder [11](./11_modern_SQLite_UPDATED/README.md) sadrži svih pet lekcija: **`ranking/top-N` po grupi, kumulativne/pokretne rezultate sa `LAG` i `LEAD`, JSON, FTS5 i indekse sa `EXPLAIN QUERY PLAN`**.
 
 Folder [13](./13_capstone_and_wrap_up_UPDATED/) sadrži **tri** lekcije:
 

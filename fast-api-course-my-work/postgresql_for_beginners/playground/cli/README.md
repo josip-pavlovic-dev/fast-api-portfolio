@@ -20,6 +20,8 @@ Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../0
 
 Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`, a lekcija 06 oblasti 07 objašnjava ručni `createdb`/`dropdb` ciklus nad izolovanom bazom. To su zasebni PostgreSQL klijentski alati, a ne `psql` meta-komande; izvršavaju se u terminalu tačno po koracima u teorijskoj lekciji, ne učitavaju se sa `\i` i ne pokreću se kroz SQLTools. `dropdb` se koristi samo nad novom probnom bazom čije ime si proverio; nikada ne nad Brightwater, Chinook ili bazom aplikacije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi: `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI. Oblast 10 ne zahteva zasebne `.txt` CLI fajlove: njene vežbe su SQL i SQLAlchemy, a DDL/DML se pokreće nad izolovanom bazom `sql_learning` na portu `5433` ili namenskom probnom bazom.
 
+Oblast 11 ne zahteva posebne `.txt` fajlove: njene funkcije, `CREATE INDEX` i `EXPLAIN` su običan SQL. `psql` može izvršiti postojeću SQL skriptu, ali nijedan cilj lekcije ne zahteva posebnu `psql` meta-komandu; `\timing` je opcioni alat za merenje, ne obavezni nastavni sadržaj. DDL primere oblasti 11 pokreći samo nad `sql_learning` ili drugom namenskom probnom bazom, nikada nad Brightwater-om.
+
 ## Pokretanje
 
 Sve putanje u primeru pretpostavljaju da je trenutni direktorijum koren repozitorijuma. Najpre u terminalu proveri verziju `psql` klijenta i poveži se sa bazom `sql_learning` na PostgreSQL 19 portu `5433`:

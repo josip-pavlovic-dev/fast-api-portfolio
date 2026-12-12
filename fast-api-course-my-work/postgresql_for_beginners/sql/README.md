@@ -17,6 +17,7 @@ Ovaj folder sadrži SQL skripte povezane sa lekcijama PostgreSQL kursa. Izvršiv
 | [08 — Upiti nad podacima u ažuriranom kursu](./08_querying_data_UPDATED/)                                                 | Devet read-only Brightwater skripti: osam lekcija i završni projekat izveštaja prodavnice.                                             |
 | [09 — Spajanja, veze i sumiranje podataka](./09_joining_and_relationships_UPDATED/)                                       | Deset read-only Brightwater vežbi, uključujući završni projekat analize prodaje.                                                       |
 | [10 — Kreiranje šeme i izmena podataka](./10_building_and_changing_data_UPDATED/)                                         | Lekcija 01 čita PostgreSQL tipove iz Brightwater-a; lekcije 02–07 koriste privremene objekte u `sql_learning` i uklanjaju ih na kraju. |
+| [11 — Savremene PostgreSQL mogućnosti](./11_modern_postgresql_UPDATED/)                                                   | Lekcija 01: read-only `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` i Top-N po grupi nad Brightwater-om.                                    |
 
 SQL skripte oblasti 00 su samo za čitanje: **fajlovi 01–03** koriste bazu `sql_learning`, a fajl 04 zahteva bazu `chinook_postgresql_practice`. Oblast 01 je CLI-orijentisana i zato nema SQL skripte: `psql` meta-komande koje počinju znakom `\` nalaze se u [CLI folderu](../playground/cli/README.md), a `pg_dump`, `pg_restore` i `createdb` su zasebni terminalski programi opisani u [lekciji o dump-u i restore-u](../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md). Nijedna od tih komandi nije SQL za SQLTools upitnik.
 
@@ -30,6 +31,8 @@ Osma lekcija koristi obične CTE-jeve za prihod prodavnica i česte kupce, a rek
 Deveta lekcija poredi `UNION`, `INTERSECT` i `EXCEPT` nad Brightwater lokacijama i proizvodima, uz `UNION ALL` za spajanje liste osoba. Posebne sintetičke vrednosti pokazuju PostgreSQL `INTERSECT ALL`/`EXCEPT ALL` i prioritet `INTERSECT`; SQLAlchemy primer kombinuje `Select` izraze i podupite.
 
 ## Plan za preostale oblasti
+
+Oblast 11 ne zahteva posebne `.txt` CLI fajlove: prozorske funkcije, JSON, full-text search, indeksi i `EXPLAIN` su SQL teme, a postojeće SQL skripte mogu se pokretati kroz SQLTools ili `psql`.
 
 Mape PostgreSQL oblasti 05–13 nalaze se u [glavnom README-u kursa](../README.md). SQL podfolderi i skripte za te oblasti kreiraće se uz odgovarajuće lekcije, bez praznih placeholder fajlova. Oblast 01 ostaje CLI-orijentisana; u oblasti 07 i 12 koristiće se CLI tamo gde su komande vezane za konekciju, bazu ili administraciju, dok će čisti SQL primeri biti odvojeni u ovaj folder.
 

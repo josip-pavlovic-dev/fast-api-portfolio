@@ -4,13 +4,13 @@ Ova oblast prenosi moderni deo SQLite kursa na PostgreSQL i nadovezuje se na upi
 
 ## Plan lekcija
 
-| # | Planirana PostgreSQL tema | SQLite izvor |
-| -: | --- | --- |
-| 1 | Prozorske funkcije: `ROW_NUMBER()`, `RANK()` i najvećih N po grupi | [SQLite lekcija 01](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.md) |
-| 2 | Tekući zbirovi i pokretni proseci | [SQLite lekcija 02](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/02_window_functions_2_running_totals_moving_averages.md) |
-| 3 | PostgreSQL `JSON` i `JSONB` | [SQLite JSON lekcija](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/03_JSON_in_SQLite.md) |
-| 4 | PostgreSQL full-text search | [SQLite FTS5 lekcija](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/04_full_text_search_with_FTS5.md) |
-| 5 | Indeksi i plan izvršavanja upita | [SQLite indeksi i `EXPLAIN QUERY PLAN`](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md) |
+|   # | Planirana PostgreSQL tema                                                                                                                                                                                                              | SQLite izvor                                                                                                                      |
+| --: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+|   1 | [Prozorske funkcije: `ROW_NUMBER()`, `RANK()`, `DENSE_RANK()` i najvećih N po grupi](./01_postgresql_window_functions_row_number_rank_dense_rank_and_top_n_per_group.md) — teorija, read-only SQL i SQLAlchemy primer su pripremljeni. | [SQLite lekcija 01](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/01_window_functions_1_ROW_NUMBER_RANK_and_top_N_per.md)   |
+|   2 | Tekući zbirovi i pokretni proseci                                                                                                                                                                                                      | [SQLite lekcija 02](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/02_window_functions_2_running_totals_moving_averages.md)  |
+|   3 | PostgreSQL `JSON` i `JSONB`                                                                                                                                                                                                            | [SQLite JSON lekcija](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/03_JSON_in_SQLite.md)                                   |
+|   4 | PostgreSQL full-text search                                                                                                                                                                                                            | [SQLite FTS5 lekcija](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/04_full_text_search_with_FTS5.md)                       |
+|   5 | Indeksi i plan izvršavanja upita                                                                                                                                                                                                       | [SQLite indeksi i `EXPLAIN QUERY PLAN`](../../sqlite_for_beginners/11_modern_SQLite_UPDATED/05_indexes_and_EXPLAIN_QUERY_PLAN.md) |
 
 ## Fokus oblasti
 
@@ -22,4 +22,4 @@ Ova oblast prenosi moderni deo SQLite kursa na PostgreSQL i nadovezuje se na upi
 
 ## Vežbe i baza
 
-Čitanje i analizu planova radi nad `brightwater_postgresql_practice` na portu `5433`. Vežbe koje kreiraju ili menjaju indekse, tabele ili podatke pokreći isključivo nad `sql_learning` ili drugom namenskom probnom bazom. SQL skripte će se dodavati u `../sql/11_modern_postgresql_UPDATED/`; SQLAlchemy 2.0 primere uključi kada se mogu prikazati kroz `func`, prozorske izraze ili PostgreSQL tipove bez skrivanja SQL ponašanja iza ORM-a.
+Čitanje i analizu planova radi nad `brightwater_postgresql_practice` na portu `5433`. Vežbe koje kreiraju ili menjaju indekse, tabele ili podatke pokreći isključivo nad `sql_learning` ili drugom namenskom probnom bazom. Lekcija 01 ima [read-only SQL vežbu](../sql/11_modern_postgresql_UPDATED/01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.sql) i [SQLAlchemy 2.0 primer](../sqlalchemy_postgresql_brightwater/playground/11_modern_postgresql_UPDATED/01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py). Read-only SQL vežbe i SQLAlchemy primeri dodaju se uz svaku lekciju kada pomažu da se jasno vidi PostgreSQL ponašanje. Lekcija 01 koristi samo `SELECT`; za ovu oblast nisu potrebni zasebni `.txt` CLI fajlovi jer se ne obrađuju `psql` meta-komande.
