@@ -8,8 +8,8 @@ Ova oblast prati ažurirani SQLite deo o tipovima, tabelama, CRUD operacijama i 
 | --: | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 |   1 | [PostgreSQL tipovi podataka, SQLite afinitet i `STRICT` tabele](./01_postgresql_data_types_type_affinity_and_strict_tables.md) | [SQLite lekcija 01](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_STRICT_tables.md); PostgreSQL teorija, read-only SQL i SQLAlchemy primer su pripremljeni. |
 |   2 | [`CREATE TABLE`, ključevi, ograničenja i strani ključevi](./02_postgresql_create_table_keys_constraints_and_foreign_keys.md)   | [SQLite lekcija 02](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/02_CREATE_TABLE_keys_constraints_and_FK.md); SQL i SQLAlchemy vežbe sa privremenim tabelama su pripremljeni.              |
-|   3 | `INSERT`, `UPDATE` i `DELETE` sa `RETURNING`                                                                                   | [SQLite lekcija 03](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.md)                                                                            |
-|   4 | `UPSERT` pomoću `INSERT ... ON CONFLICT`                                                                                       | [SQLite lekcija 04](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md)                                                                                |
+|   3 | [`INSERT`, `UPDATE` i `DELETE` sa `RETURNING`](./03_postgresql_insert_update_and_delete_with_returning.md)                     | [SQLite lekcija 03](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/03_INSERT_UPDATE_and_DELETE_with_RETURNING.md)                                                                            |
+|   4 | [`UPSERT` pomoću `INSERT ... ON CONFLICT`](./04_postgresql_upsert_insert_or_update.md)                                         | [SQLite lekcija 04](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/04_UPSERT_insert_or_update_in_one_step.md)                                                                                |
 |   5 | `ALTER TABLE`, `DROP TABLE` i generisane kolone                                                                                | [SQLite lekcija 05](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/05_ALTER_TABLE_DROP_TABLE_and_generated_columns.md)                                                                       |
 |   6 | Transakcije, `BEGIN`, `COMMIT`, `ROLLBACK` i `SAVEPOINT`                                                                       | [SQLite lekcija 06](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/06_transactions_BEGIN_COMMIT_ROLLBACK_and_SAVEPOINT.md)                                                                   |
 |   7 | Pogledi i okidači                                                                                                              | [SQLite lekcija 07](../../sqlite_for_beginners/10_building_and_changing_data_UPDATED/07_views_and_triggers.md)                                                                                                 |
@@ -24,7 +24,7 @@ Ova oblast prati ažurirani SQLite deo o tipovima, tabelama, CRUD operacijama i 
 
 ## Bezbedna praksa i SQLAlchemy
 
-Lekcija 01 koristi read-only upite nad Brightwater-om. Lekcija 02 kreira privremene PostgreSQL tabele i testira constraint-e u `sql_learning` na portu `5433`; tabele se uklanjaju eksplicitno ili nestaju zatvaranjem konekcije. Korisnik je odobrio asistentu da u vežbama ove oblasti kreira, menja i briše tabele (`CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`) samo u `sql_learning` ili namenskoj, izolovanoj probnoj bazi. Ovo ne dozvoljava izmene u Brightwater-u, Chinook-u, bazi aplikacije ili drugim postojećim bazama. Za SQLAlchemy koristi samo zaseban scratch engine iz primera, nikada read-only `SessionLocal` nad kursnom bazom niti `Base.metadata.create_all()` nad postojećim tabelama. Ovoj oblasti nisu potrebni posebni `.txt` CLI fajlovi: koristi običan SQL, `psql` ili SQLTools.
+Lekcija 01 koristi read-only upite nad Brightwater-om. Lekcije 02–04 koriste isključivo `sql_learning` na portu `5433` i PostgreSQL privremene tabele; lekcija 02 proverava ograničenja, a lekcije 03–04 menjaju samo sintetičke kupce i kartice. Tabele se uklanjaju eksplicitno ili nestaju zatvaranjem konekcije. Lekcija 04 proverava da je server PostgreSQL 19 pre upotrebe `ON CONFLICT DO SELECT`. Korisnik je odobrio asistentu da u vežbama ove oblasti kreira, menja i briše tabele (`CREATE TABLE`, `ALTER TABLE`, `DROP TABLE`) samo u `sql_learning` ili namenskoj, izolovanoj probnoj bazi. Ovo ne dozvoljava izmene u Brightwater-u, Chinook-u, bazi aplikacije ili drugim postojećim bazama. Za SQLAlchemy koristi samo zaseban scratch engine iz primera, nikada read-only `SessionLocal` nad kursnom bazom niti `Base.metadata.create_all()` nad postojećim tabelama. Ovoj oblasti nisu potrebni posebni `.txt` CLI fajlovi: koristi običan SQL, `psql` ili SQLTools.
 
 ## Vežba za lekciju 02
 
@@ -42,4 +42,42 @@ U SQLTools-u koristi **Run Selected Query** i pokreći blokove redom preko iste 
 ```bash
 .venv/bin/python \
   fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/02_create_table_keys_constraints_and_foreign_keys.py
+```
+
+## Vežba za lekciju 03
+
+Pročitaj [PostgreSQL teoriju](./03_postgresql_insert_update_and_delete_with_returning.md), zatim pokreni [SQL skriptu](../sql/10_building_and_changing_data_UPDATED/03_postgresql_insert_update_and_delete_with_returning.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/03_insert_update_and_delete_with_returning.py). Skripta proverava bazu `sql_learning` i port `5433`, kreira samo `TEMP` tabele, koristi `RETURNING` i na kraju uklanja privremene objekte. Namerni `UPDATE` bez `WHERE` nalazi se u jednom `BEGIN`/`ROLLBACK` bloku; pokreni taj blok kao celinu da transakcija ne bude prekinuta između naredbi.
+
+Pokreni ceo SQL fajl iz korena repozitorijuma u jednoj `psql` konekciji:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning \
+  -f fast-api-course-my-work/postgresql_for_beginners/sql/10_building_and_changing_data_UPDATED/03_postgresql_insert_update_and_delete_with_returning.sql
+```
+
+U SQLTools-u koristi **Run Selected Query** i istu aktivnu konekciju za sve blokove. Za Python primer koristi `.venv` i kursni `PYTHONPATH` iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/03_insert_update_and_delete_with_returning.py
+```
+
+## Vežba za lekciju 04
+
+Pročitaj [PostgreSQL teoriju](./04_postgresql_upsert_insert_or_update.md), zatim pokreni [SQL skriptu](../sql/10_building_and_changing_data_UPDATED/04_postgresql_upsert_insert_or_update.sql) i [SQLAlchemy primer](../sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/04_upsert_insert_or_update.py). Primeri koriste samo `TEMP` tabele u `sql_learning` na portu `5433`; SQL skripta i Python primer proveravaju PostgreSQL 19 jer vežba uključuje `ON CONFLICT DO SELECT`. SQLAlchemy koristi `DO UPDATE`/`DO NOTHING` dijalektne izraze, a `DO SELECT` prosleđuje kroz `text()` u skladu sa dostupnim API-jem.
+
+Pokreni ceo SQL fajl iz korena repozitorijuma u jednoj `psql` konekciji:
+
+```bash
+psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning \
+  -f fast-api-course-my-work/postgresql_for_beginners/sql/10_building_and_changing_data_UPDATED/04_postgresql_upsert_insert_or_update.sql
+```
+
+U SQLTools-u koristi **Run Selected Query** i istu aktivnu konekciju za sve blokove. Za Python primer koristi `.venv` i kursni `PYTHONPATH` iz korena repozitorijuma:
+
+```bash
+PYTHONPATH=fast-api-course-my-work/postgresql_for_beginners \
+  .venv/bin/python \
+  fast-api-course-my-work/postgresql_for_beginners/sqlalchemy_postgresql_brightwater/playground/10_building_and_changing_data_UPDATED/04_upsert_insert_or_update.py
 ```
