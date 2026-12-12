@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), kao i svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09 koriste postojeću bazu [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 koje menjaju šemu ili podatke koriste zaseban engine ka `sql_learning` i samo privremene objekte; ne menjaju Brightwater. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), svih sedam lekcija [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), lekcije [oblasti 11](../11_modern_postgresql_UPDATED/README.md) i prvu lekciju [oblasti 12](../12_postgresql_administration_UPDATED/README.md) sa SQLAlchemy 2.0. Read-only primeri oblasti 07–09 i 11/01–05 koriste postojeću bazu [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Vežbe oblasti 10 i 12/01 koje rade staging koriste zaseban engine ka `sql_learning` i samo privremene objekte; ne menjaju Brightwater. Paket ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -52,12 +52,14 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 05_alter_table_drop_table_and_generated_columns.py
 │       ├── 06_transactions_begin_commit_rollback_and_savepoint.py
 │       └── 07_views_and_triggers.py
-│   └── 11_modern_postgresql_UPDATED/
+│   ├── 11_modern_postgresql_UPDATED/
 │       ├── 01_window_functions_row_number_rank_dense_rank_and_top_n_per_group.py
 │       ├── 02_running_totals_moving_averages_lag_lead.py
 │       ├── 03_json_jsonb.py
 │       ├── 04_full_text_search.py
 │       └── 05_indexes_and_explain.py
+│   └── 12_postgresql_administration_UPDATED/
+│       └── 01_import_export_csv_json.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -186,3 +188,11 @@ Primer 03 koristi postojeće `Product.attributes` mapiranje tipa `JSONB`: `.as_s
 Primer 04 računa `tsvector` i `tsquery` preko SQLAlchemy `func`, a `bool_op("@@")` izražava PostgreSQL full-text operator. Upit koristi bindovanu pretragu i postojeće read-only Brightwater modele; ne kreira FTS strukturu ili indeks.
 
 Primer 05 koristi `text()` za `EXPLAIN` i vezane parametre, a `pg_indexes` za pregled stvarne šeme. Engine ostaje read-only; promena indeksa demonstrira se samo u posebnom SQL fajlu kroz privremenu tabelu u `sql_learning`.
+
+## Oblast 12 — Administracija i održavanje
+
+| PostgreSQL lekcija                                                                                                             | SQLAlchemy primer                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — Uvoz i izvoz CSV/JSON podataka](../12_postgresql_administration_UPDATED/01_postgresql_import_and_export_csv_and_json.md) | [01_import_export_csv_json.py](./playground/12_postgresql_administration_UPDATED/01_import_export_csv_json.py) — read-only Brightwater CSV/JSON izvoz, provera kategorija i dobavljača, pa validacija CSV proizvoda u `TEMP` tabeli u `sql_learning`. |
+
+Primer proverava `current_database()`, port `5433` i `transaction_read_only` pre upita. Brightwater engine je read-only; zaseban scratch engine koristi `URL.create`, lokalni Unix socket i `NullPool`, kreira samo `TEMP` tabelu sa `ON COMMIT DROP`, a podatke prenosi vezanim SQLAlchemy parametrima. Numeričke vrednosti se parsiraju u `Decimal`, JSON se parsira i predaje PostgreSQL-u kao `jsonb`; nijedna trajna tabela ili Brightwater red se ne menja.

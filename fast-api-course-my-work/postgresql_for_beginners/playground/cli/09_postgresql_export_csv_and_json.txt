@@ -1,0 +1,36 @@
+-- Oblast 12, lekcija 01: read-only izvoz CSV i JSON podataka.
+-- Pokreni iz korena repozitorijuma u Bash-u:
+--   psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/09_postgresql_export_csv_and_json.txt
+-- Pre pokretanja napravi novu, praznu izlaznu fasciklu:
+--   mkdir -p fast-api-course-my-work/postgresql_for_beginners/playground/exports
+--   mkdir fast-api-course-my-work/postgresql_for_beginners/playground/exports/12_01_cli
+-- Izvoz čita Brightwater; CSV i JSON fajlovi nastaju na lokalnom računaru.
+
+\set ON_ERROR_STOP on
+\conninfo
+
+BEGIN READ ONLY;
+
+\echo '1) CSV: 135 porudžbina iz oktobra 2026.'
+\copy (SELECT order_id, customer_id, store_id, channel, order_date, status, shipped_date FROM orders WHERE order_date >= DATE '2026-10-01' AND order_date < DATE '2026-11-01' ORDER BY order_id) TO 'fast-api-course-my-work/postgresql_for_beginners/playground/exports/12_01_cli/october_orders.csv' WITH (FORMAT csv, HEADER true, ENCODING 'UTF8')
+
+\echo '2) JSON: šest Brightwater prodavnica.'
+\pset format unaligned
+\pset tuples_only on
+\o fast-api-course-my-work/postgresql_for_beginners/playground/exports/12_01_cli/stores.json
+SELECT jsonb_pretty(
+    COALESCE(
+        jsonb_agg(to_jsonb(store_row) ORDER BY store_id),
+        '[]'::jsonb
+    )
+)
+FROM (
+    SELECT store_id, store_name, city, state, opened_on, sq_ft
+    FROM stores
+) AS store_row;
+\o
+\pset tuples_only off
+\pset format aligned
+
+COMMIT;
+\echo 'Izvoz je završen. Proveri oba lokalna fajla pre nego što ih koristiš.'

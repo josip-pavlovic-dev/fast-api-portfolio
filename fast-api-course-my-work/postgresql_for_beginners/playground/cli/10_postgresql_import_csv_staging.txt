@@ -1,0 +1,77 @@
+-- Oblast 12, lekcija 01: kontrolisani CSV uvoz u privremenu staging tabelu.
+-- Pokreni ceo fajl iz korena repozitorijuma nad sql_learning, PostgreSQL 19, port 5433:
+--   psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/10_postgresql_import_csv_staging.txt
+-- Izvor je verzionisani Brightwater fixture new_products.csv; ciljana tabela je TEMP.
+-- Skripta se završava ROLLBACK-om i ne menja Brightwater ni trajne tabele.
+
+\set ON_ERROR_STOP on
+\conninfo
+
+BEGIN;
+
+CREATE TEMP TABLE new_products_raw (
+    sku text,
+    product_name text,
+    category_id text,
+    supplier_id text,
+    unit_price text,
+    unit_cost text,
+    attributes text
+) ON COMMIT DROP;
+
+\copy new_products_raw (sku, product_name, category_id, supplier_id, unit_price, unit_cost, attributes) FROM 'fast-api-course-my-work/sqlite_for_beginners/07_course_updates_intro/SQLite_course_lesson_files/new_products.csv' WITH (FORMAT csv, HEADER MATCH, ENCODING 'UTF8')
+
+\echo '1) Broj učitanih redova; očekivano je 5.'
+SELECT COUNT(*) AS imported_rows
+FROM new_products_raw;
+
+\echo '2) Provera parsiranja kolona, bez konverzije ili izmene izvora.'
+SELECT
+    COUNT(*) FILTER (
+        WHERE category_id IS NULL
+           OR NOT pg_input_is_valid(category_id, 'integer')
+    ) AS invalid_category_ids,
+    COUNT(*) FILTER (
+        WHERE supplier_id IS NOT NULL
+          AND supplier_id <> ''
+          AND NOT pg_input_is_valid(supplier_id, 'integer')
+    ) AS invalid_supplier_ids,
+    COUNT(*) FILTER (
+        WHERE unit_price IS NULL
+           OR NOT pg_input_is_valid(unit_price, 'numeric')
+    ) AS invalid_unit_prices,
+    COUNT(*) FILTER (
+        WHERE unit_cost IS NULL
+           OR NOT pg_input_is_valid(unit_cost, 'numeric')
+    ) AS invalid_unit_costs,
+    COUNT(*) FILTER (
+        WHERE attributes IS NULL
+           OR NOT pg_input_is_valid(attributes, 'jsonb')
+    ) AS invalid_json_documents
+FROM new_products_raw;
+
+\echo '3) Duplikati SKU-a; očekuje se nula redova.'
+SELECT sku, COUNT(*) AS occurrences
+FROM new_products_raw
+GROUP BY sku
+HAVING COUNT(*) > 1;
+
+\echo '4) Tipizirani pregled staging redova; ovo nije INSERT u products.'
+SELECT
+    sku,
+    product_name,
+    category_id::integer AS category_id,
+    supplier_id::integer AS supplier_id,
+    unit_price::numeric(10, 2) AS unit_price,
+    unit_cost::numeric(10, 2) AS unit_cost,
+    attributes::jsonb AS attributes
+FROM new_products_raw
+WHERE pg_input_is_valid(category_id, 'integer')
+  AND pg_input_is_valid(supplier_id, 'integer')
+  AND pg_input_is_valid(unit_price, 'numeric')
+  AND pg_input_is_valid(unit_cost, 'numeric')
+  AND pg_input_is_valid(attributes, 'jsonb')
+ORDER BY sku;
+
+ROLLBACK;
+\echo 'ROLLBACK je uklonio privremenu tabelu i njen sadržaj.'

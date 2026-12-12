@@ -6,21 +6,25 @@ Za pregled `psql` komandi i SQL obrazaca kroz ceo kurs pogledaj [junior](../../0
 
 ## Pregled vežbi
 
-| Fajl                                                                                                 | Tema                                                             | Baza i bezbednost                                    |
-| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------- |
-| [01_postgresql_client_and_server.txt](./01_postgresql_client_and_server.txt)                         | Prva lekcija: psql klijent, konekcija i verzija servera          | `sql_learning`, port `5433`; samo provere za čitanje |
-| [02_postgresql_cluster_database_schema_roles.txt](./02_postgresql_cluster_database_schema_roles.txt) | Druga lekcija: pregled baza, šema, rola i tabela u klasteru      | `sql_learning`, port `5433`; samo provere za čitanje |
-| [03_psql_connection_check.txt](./03_psql_connection_check.txt)                                       | Treća lekcija: provera endpoint-a, porta i Unix socket konekcije | `sql_learning`, port `5433`; samo provere za čitanje |
-| [04_switch_databases_with_psql.txt](./04_switch_databases_with_psql.txt)                             | Četvrta lekcija: prelazak između baza pomoću `\connect`          | `sql_learning` i Chinook; samo `SELECT`              |
-| [05_what_is_psql_tool.txt](./05_what_is_psql_tool.txt)                                               | Oblast 01, lekcija 01: psql meta-komande i SQL provere           | `sql_learning`, port `5433`; samo provere za čitanje |
-| [06_common_psql_meta_commands.txt](./06_common_psql_meta_commands.txt)                               | Oblast 01, lekcija 02: pregled objekata i formati izlaza         | Chinook, port `5433`; read-only, CSV ide na STDOUT   |
-| [07_brightwater_connection_check.txt](./07_brightwater_connection_check.txt)                         | Oblast 07, lekcija 04: provera aktivne Brightwater konekcije     | Brightwater, port `5433`; samo `\conninfo`           |
-| [08_brightwater_schema_tour.txt](./08_brightwater_schema_tour.txt)                                   | Oblast 07, lekcija 05: pregled Brightwater tabela i strukture    | Brightwater, port `5433`; samo meta-komande          |
-| [Lekcija 03: dump i restore](../../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md)     | Oblast 01, lekcija 03: `pg_dump`/`pg_restore`                    | Chinook izvor za čitanje; restore samo u novu bazu   |
+| Fajl                                                                                                 | Tema                                                             | Baza i bezbednost                                         |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------- |
+| [01_postgresql_client_and_server.txt](./01_postgresql_client_and_server.txt)                         | Prva lekcija: psql klijent, konekcija i verzija servera          | `sql_learning`, port `5433`; samo provere za čitanje      |
+| [02_postgresql_cluster_database_schema_roles.txt](./02_postgresql_cluster_database_schema_roles.txt) | Druga lekcija: pregled baza, šema, rola i tabela u klasteru      | `sql_learning`, port `5433`; samo provere za čitanje      |
+| [03_psql_connection_check.txt](./03_psql_connection_check.txt)                                       | Treća lekcija: provera endpoint-a, porta i Unix socket konekcije | `sql_learning`, port `5433`; samo provere za čitanje      |
+| [04_switch_databases_with_psql.txt](./04_switch_databases_with_psql.txt)                             | Četvrta lekcija: prelazak između baza pomoću `\connect`          | `sql_learning` i Chinook; samo `SELECT`                   |
+| [05_what_is_psql_tool.txt](./05_what_is_psql_tool.txt)                                               | Oblast 01, lekcija 01: psql meta-komande i SQL provere           | `sql_learning`, port `5433`; samo provere za čitanje      |
+| [06_common_psql_meta_commands.txt](./06_common_psql_meta_commands.txt)                               | Oblast 01, lekcija 02: pregled objekata i formati izlaza         | Chinook, port `5433`; read-only, CSV ide na STDOUT        |
+| [07_brightwater_connection_check.txt](./07_brightwater_connection_check.txt)                         | Oblast 07, lekcija 04: provera aktivne Brightwater konekcije     | Brightwater, port `5433`; samo `\conninfo`                |
+| [08_brightwater_schema_tour.txt](./08_brightwater_schema_tour.txt)                                   | Oblast 07, lekcija 05: pregled Brightwater tabela i strukture    | Brightwater, port `5433`; samo meta-komande               |
+| [09_postgresql_export_csv_and_json.txt](./09_postgresql_export_csv_and_json.txt)                     | Oblast 12, lekcija 01: CSV `\copy` i JSON izlaz preko `\o`       | Brightwater, port `5433`; baza read-only, fajlovi lokalni |
+| [10_postgresql_import_csv_staging.txt](./10_postgresql_import_csv_staging.txt)                       | Oblast 12, lekcija 01: CSV `HEADER MATCH` i validacija staging-a | `sql_learning`, port `5433`; `TEMP`, `ROLLBACK`           |
+| [Lekcija 03: dump i restore](../../01_some_basic_sql_commands/03_postgresql_dump_and_restore.md)     | Oblast 01, lekcija 03: `pg_dump`/`pg_restore`                    | Chinook izvor za čitanje; restore samo u novu bazu        |
 
 Lekcija 03 sadrži Bash komande za `pg_dump`, `pg_restore` i `createdb`, a lekcija 06 oblasti 07 objašnjava ručni `createdb`/`dropdb` ciklus nad izolovanom bazom. To su zasebni PostgreSQL klijentski alati, a ne `psql` meta-komande; izvršavaju se u terminalu tačno po koracima u teorijskoj lekciji, ne učitavaju se sa `\i` i ne pokreću se kroz SQLTools. `dropdb` se koristi samo nad novom probnom bazom čije ime si proverio; nikada ne nad Brightwater, Chinook ili bazom aplikacije. PostgreSQL CLI komande neće biti kopije SQLite dot-komandi: `\dt` i `\d` pripadaju `psql`-u, dok su `.tables` i `.schema` specifične za SQLite CLI. Oblast 10 ne zahteva zasebne `.txt` CLI fajlove: njene vežbe su SQL i SQLAlchemy, a DDL/DML se pokreće nad izolovanom bazom `sql_learning` na portu `5433` ili namenskom probnom bazom.
 
 Oblast 11 ne zahteva posebne `.txt` fajlove: njene funkcije, `CREATE INDEX` i `EXPLAIN` su običan SQL. `psql` može izvršiti postojeću SQL skriptu, ali nijedan cilj lekcije ne zahteva posebnu `psql` meta-komandu; `\timing` je opcioni alat za merenje, ne obavezni nastavni sadržaj. DDL primere oblasti 11 pokreći samo nad `sql_learning` ili drugom namenskom probnom bazom, nikada nad Brightwater-om.
+
+Lekcija 01 oblasti 12 ima zasebne [CSV/JSON izvozne](./09_postgresql_export_csv_and_json.txt) i [CSV staging uvozne](./10_postgresql_import_csv_staging.txt) vežbe. Izvoz se povezuje sa `brightwater_postgresql_practice`; uvoz se povezuje sa `sql_learning`, stvara samo privremenu tabelu i završava `ROLLBACK`-om. Izlazni fajlovi se upisuju u ignorisanu fasciklu `postgresql_for_beginners/playground/exports/12_01_cli/`. Pre prvog izvoza napravi nov direktorijum; `\copy TO` i `\o` mogu da zamene postojeći fajl.
 
 ## Pokretanje
 
@@ -79,6 +83,21 @@ psql -X -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice -v ON_ERRO
 ```
 
 Vežbe 01–06 izvršavaju samo pregledne `psql` meta-komande (`\conninfo`, `\l`, `\dn`, `\du`, `\dt`, `\d`) i SQL upite za čitanje; ne menjaju šemu ni podatke. Vežba 06 šalje CSV rezultat na `STDOUT`, ne upisuje lokalni fajl. Vežba 07 prikazuje endpoint pomoću `\conninfo`, a povezana SQL provera čita samo kontekst konekcije. Vežba 08 koristi samo `\dt`, `\d` i `\d+` za pregled Brightwater šeme; njen prateći SQL fajl čita metapodatke i redove proizvoda. U lekciji 02 je `\dt` naveden kao opcioni test, jer `psql` može prikazati poruku o nepoklapanju kada nema odgovarajućih tabela. Lekcija 03 pravi dump na lokalnom računaru i kreira zasebnu ciljnu bazu za restore; pažljivo proveri ime cilja i nikada ne koristi postojeću kursnu ili aplikacionu bazu. Ne menjaj port i bazu u komandi bez provere da ciljaš odgovarajuću lokalnu instancu. U ovom okruženju port `5433` je PostgreSQL 19, dok je port `5432` odvojena PostgreSQL 16 instanca.
+
+Za vežbe 09–10 napravi novu, praznu izlaznu fasciklu, a zatim pokreni fajlove u odvojenim konekcijama:
+
+```bash
+mkdir -p fast-api-course-my-work/postgresql_for_beginners/playground/exports
+mkdir fast-api-course-my-work/postgresql_for_beginners/playground/exports/12_01_cli
+
+psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d brightwater_postgresql_practice \
+  -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/09_postgresql_export_csv_and_json.txt
+
+psql -X -v ON_ERROR_STOP=1 -h /var/run/postgresql -p 5433 -d sql_learning \
+  -f fast-api-course-my-work/postgresql_for_beginners/playground/cli/10_postgresql_import_csv_staging.txt
+```
+
+Komanda `mkdir` za završnu fasciklu namerno ne koristi `-p`: ako direktorijum već postoji, odaberi drugo novo ime ili proveri postojeće fajlove pre pokretanja, jer izvoz može da ih prepiše. Uvoz mora da se izvrši kao ceo fajl u jednoj `psql` sesiji zbog privremene tabele i transakcije. Ako pokrećeš uvoz interaktivno sa `\i` i dođe do greške pre završnog `ROLLBACK`, izvrši `ROLLBACK;` pre nastavka rada.
 
 ## Razlika između `psql` komandi i SQL-a
 
