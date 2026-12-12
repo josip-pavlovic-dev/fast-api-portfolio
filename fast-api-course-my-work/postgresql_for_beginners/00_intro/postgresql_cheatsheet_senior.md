@@ -1,8 +1,8 @@
 # PostgreSQL Cheatsheet — Senior
 
-Ovaj referentni list pokriva naprednije obrasce iz kursa: pouzdano pokretanje `psql` skripti, istraživanje sistema, SQL upite i promene, transakcije, indekse, planove izvršavanja, JSON, full-text pretragu, uvoz/izvoz, backup i održavanje. PostgreSQL primeri su usmereni na verziju 19.0 i na lokalni klaster za kurs; za drugu verziju proveri njenu dokumentaciju.
+Ovaj prošireni referentni priručnik povezuje napredne SQL obrasce sa dizajnom, performansama, bezbednošću i operativnim radom PostgreSQL servera. Namerno izlazi izvan lokalnog kursa kako bi služio kao dugoročna referenca; komande i konfiguracije ipak proveri prema verziji, privilegijama i konkretnom okruženju pre primene. Primeri su usmereni na PostgreSQL 19.0 i lokalni klaster za kurs.
 
-> **Obim:** Chinook etapa lokalne PostgreSQL staze, oblasti 00–06, završena je; sledeća je Brightwater od oblasti 07. Ovaj dokument sadrži i šire referentne teme koje još nemaju lokalnu lekciju, zato ih nemoj smatrati već obrađenim niti ih primenjivati u produkciji bez dodatne provere. Za prelaz na novu bazu koristi [mapu kursa](../README.md), [mapu oblasti 07](../07_postgresql_course_updates_intro/README.md) i [README Brightwater baze](../brightwater/README.md).
+> **Obim:** Svi lokalni PostgreSQL kursni materijali su završeni, a ovaj cheatsheet namerno obuhvata i teme izvan lekcija. Referentni sadržaj nije dokaz da je svaka tema već proučena ili spremna za produkcionu primenu; složene promene prvo proveri u izolovanom okruženju i prema zvaničnoj dokumentaciji. Za izbor baze, šeme i načina rada koristi [mapu kursa](../README.md), [mapu oblasti 07](../07_postgresql_course_updates_intro/README.md) i [README Brightwater baze](../brightwater/README.md).
 
 ## 1. Bezbedan kontekst i izbor klastera
 
@@ -444,6 +444,18 @@ ON events USING GIN (payload jsonb_path_ops);
 
 Razmotri redosled kolona u složenom indeksu, selectivity, upite koji ga koriste, prostor i cenu pisanja. Partial index pokriva samo redove koji zadovoljavaju uslov; expression index zahteva da se upiti izraze na kompatibilan način. `CREATE INDEX CONCURRENTLY` smanjuje blokiranje upisa, ali traje duže, može ostaviti invalidan indeks pri grešci i ne može se izvršiti unutar običnog transakcionog bloka.
 
+### Pokrivajući indeksi i index-only scan
+
+`INCLUDE` dodaje payload kolone u B-tree indeks bez toga da one postanu ključevi za pretragu ili sortiranje:
+
+```sql
+CREATE INDEX orders_customer_date_covering_idx
+ON orders (customer_id, created_at DESC)
+INCLUDE (status, amount);
+```
+
+Ovakav indeks može omogućiti index-only scan kada upit traži samo kolone koje indeks čuva, ali to nije garancija: PostgreSQL mora i da utvrdi vidljivost redova. Visibility map omogućava izbegavanje heap posete za all-visible stranice; na često menjanoj tabeli heap fetch može i dalje biti potreban. Pokrivajući indeks zauzima više prostora i povećava cenu izmena, zato ga dodaj samo za provereni, čest upit. GIN indeks ne podržava index-only scan; B-tree ga podržava, a GiST/SP-GiST samo za odgovarajuće operator klase.
+
 ```sql
 EXPLAIN
 SELECT order_id, amount
@@ -463,6 +475,20 @@ WHERE customer_id = 42;
 ```
 
 `EXPLAIN ANALYZE` zaista izvršava upit i izveštava stvarne redove/vreme; čak i `SELECT` može pozvati funkciju sa sporednim efektima. Nad DML-om menja podatke. Koristi ga tek kada razumeš posledice i, po potrebi, zaštiti DML transakcijom koju možeš poništiti. `ANALYZE` ažurira statistike planera; ne mešaj ga sa `EXPLAIN ANALYZE`.
+
+### Procene planera i višekolonska statistika
+
+Kada `EXPLAIN` procenjeni broj redova značajno odstupa od stvarnog, prvo proveri svežinu statistika i da li su filterovane kolone korelisane. `ANALYZE` prikuplja pojedinačne statistike; extended statistics mogu da opišu zavisnosti, broj različitih kombinacija (`ndistinct`) ili najčešće kombinacije vrednosti (`mcv`) između više kolona:
+
+```sql
+CREATE STATISTICS orders_region_status_stats (dependencies, mcv)
+ON region, status
+FROM orders;
+
+ANALYZE orders;
+```
+
+Dodaj samo tip statistike koji odgovara grešci procene; ovo ne stvara indeks i ne ubrzava samo po sebi skeniranje. Ponovo uporedi procenu i stvarni izlaz plana. `EXPLAIN (ANALYZE, BUFFERS)` pomaže da se razdvoje redovi, vreme i heap/index buffer čitanja; poredi iste upite i reprezentativne parametre.
 
 ## 11. JSONB, full-text i složene analize
 
@@ -507,7 +533,7 @@ ORDER BY category_id, position;
 
 Za top-N po grupi `ROW_NUMBER` vraća tačno do N redova po grupi; `RANK` i `DENSE_RANK` čuvaju izjednačene rezultate različito. `SUM(...) OVER (...)` može da formira kumulativne vrednosti bez grupisanja izlaznih redova.
 
-## 12. Pogledi, funkcije i trigери
+## 12. Pogledi, funkcije i trigeri
 
 - **View** (`CREATE VIEW`) čuva upit i prilikom čitanja računa rezultate nad osnovnim objektima.
 - **Materialized view** čuva rezultat fizički i mora se osvežavati (`REFRESH MATERIALIZED VIEW`); rezultat može zastareti između osvežavanja.
@@ -550,6 +576,8 @@ pg_restore --list backup.dump
 
 Fizički backup, PITR, WAL arhiviranje i replikacija imaju drugačiji opseg od `pg_dump`; izaberi metod prema RPO/RTO i operativnim zahtevima, ne samo prema veličini baze.
 
+Postoje tri osnovne strategije: logički SQL dump, fizički backup direktorijuma/klastera i kontinuirano arhiviranje WAL-a. PITR zahteva upotrebljiv osnovni backup i neprekinut potreban niz arhiviranih WAL segmenata; sam `pg_dump` ne može da reprodukuje WAL i zato nije PITR backup. Logički dump jedne baze nije potpuna kopija globalnih objekata klastera kao što su role i tablespaces; za njih se pravi zaseban, zaštićen globalni dump, na primer `pg_dumpall --globals-only`. Fizički backup nije ručno kopiranje aktivnog data direktorijuma: koristi podržani dosledan postupak kao `pg_basebackup` ili koordinisan snapshot prema zvaničnoj dokumentaciji. Streaming replika poboljšava dostupnost, ali nije rezervna kopija: greška ili neželjeno brisanje može se preneti i na repliku. Za svaku strategiju dokumentuj RPO (najveći prihvatljiv gubitak podataka), RTO (najduže prihvatljivo vreme oporavka) i redovno probaj restore u izolovanom okruženju.
+
 ## 14. Održavanje i operativne komande
 
 ```sql
@@ -583,20 +611,25 @@ rows = session.execute(statement, {"artist_id": requested_id})
 
 Nazive tabela/kolona koji ne mogu biti bind parametrima validiraj allowlist-om ili SQLAlchemy expression API-jem. SQLAlchemy `Session` koristi transakcije i konekcije `Engine`-a; `psql` meta-komande nisu SQL/Python pozivi.
 
+Funkcija `SECURITY DEFINER` izvršava se sa privilegijama vlasnika funkcije, zato pažljivo ograniči ko može da je poziva i ko može da menja objekte koje ona koristi. U definiciji šeme kvalifikuj imena ili postavi bezbedan, kontrolisan `search_path`; šema u kojoj nepouzdana rola može da kreira objekte ne sme da presretne imena funkcija ili tabela koje privilegovani kod koristi.
+
 ## 16. PostgreSQL naspram SQLite — šta proveriti pri migraciji
 
-| Tema             | PostgreSQL                                                                | SQLite                                                                                                        |
-| ---------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| Konekcija        | Server, klaster, port, baza, rola.                                        | Proces otvara putanju do fajla; konekcija ima `main` i eventualni `ATTACH`.                                   |
-| Namespace        | `database.schema.table`; obična konekcija radi u jednoj bazi.             | `alias.table` za `main` ili priključenu bazu unutar iste konekcije.                                           |
-| Tipovi           | Strogi tipovi, `boolean`, `date`, `timestamptz`, `numeric`, `jsonb`.      | Afinitet tipa; datumi/boolean vrednosti obično su predstavljeni tekstom ili brojem.                           |
-| Identiteti       | `GENERATED ... AS IDENTITY`; sekvence.                                    | Tačan `INTEGER PRIMARY KEY` u rowid tabeli ima posebno ponašanje; `AUTOINCREMENT` nije podrazumevana potreba. |
-| Nazivi           | Nequoted identifikatori postaju mala slova; koristi `snake_case`.         | Postojeće Chinook kolone mogu biti `ArtistId`, `AlbumId`.                                                     |
-| Operator/pattern | `ILIKE`, `SIMILAR TO`, regex; nema SQLite `GLOB`.                         | `LIKE`, `GLOB`, `COLLATE`/`NOCASE` po SQLite pravilima.                                                       |
-| Foreign keys     | Sprovodi ih server uz privilegije i transakcije.                          | Proveri `PRAGMA foreign_keys` na svakoj konekciji.                                                            |
-| Više baza        | `\connect` menja bazu; cross-database zahteva posebno podešen FDW/dblink. | `ATTACH DATABASE` može učiniti više baza dostupnim istoj konekciji.                                           |
-| Podela rada      | MVCC i row/table locks, više istovremenih upisa.                          | Fajl baza; konkurentnost upisa ima druga ograničenja, WAL menja obrazac čitanja/upisa.                        |
-| Backup           | `pg_dump` logički export jedne baze; fizički backup je odvojena metoda.   | `.dump` SQL tekst; `.backup` SQLite kopija fajla/baze.                                                        |
+| Tema              | PostgreSQL                                                                | SQLite                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Konekcija         | Server, klaster, port, baza, rola.                                        | Proces otvara putanju do fajla; konekcija ima `main` i eventualni `ATTACH`.                                   |
+| Namespace         | `database.schema.table`; obična konekcija radi u jednoj bazi.             | `alias.table` za `main` ili priključenu bazu unutar iste konekcije.                                           |
+| Tipovi            | Strogi tipovi, `boolean`, `date`, `timestamptz`, `numeric`, `jsonb`.      | Afinitet tipa; datumi/boolean vrednosti obično su predstavljeni tekstom ili brojem.                           |
+| Identiteti        | `GENERATED ... AS IDENTITY`; sekvence.                                    | Tačan `INTEGER PRIMARY KEY` u rowid tabeli ima posebno ponašanje; `AUTOINCREMENT` nije podrazumevana potreba. |
+| Nazivi            | Nequoted identifikatori postaju mala slova; koristi `snake_case`.         | Postojeće Chinook kolone mogu biti `ArtistId`, `AlbumId`.                                                     |
+| Operator/pattern  | `ILIKE`, `SIMILAR TO`, regex; nema SQLite `GLOB`.                         | `LIKE`, `GLOB`, `COLLATE`/`NOCASE` po SQLite pravilima.                                                       |
+| Foreign keys      | Sprovodi ih server uz privilegije i transakcije.                          | Proveri `PRAGMA foreign_keys` na svakoj konekciji.                                                            |
+| Više baza         | `\connect` menja bazu; cross-database zahteva posebno podešen FDW/dblink. | `ATTACH DATABASE` može učiniti više baza dostupnim istoj konekciji.                                           |
+| Podela rada       | MVCC i row/table locks, više istovremenih upisa.                          | Fajl baza; konkurentnost upisa ima druga ograničenja, WAL menja obrazac čitanja/upisa.                        |
+| Pristup po redu   | Roles/privileges i opciona RLS politika mogu ograničiti vidljive redove.  | Nema ugrađenog SQL row-level user/role sistema; aplikacija i OS pristup štite fajl.                           |
+| Particionisanje   | Native RANGE/LIST/HASH partitioning i partition pruning.                  | Nema ekvivalentnog ugrađenog partitioned-table mehanizma.                                                     |
+| Visoka dostupnost | WAL, fizička/logička replikacija, standby i failover arhitektura.         | Nema ugrađenu server-side replika klastera; kopiranje i replikacija zavise od SQLite alata/aplikacije.        |
+| Backup            | `pg_dump` logički export jedne baze; fizički backup je odvojena metoda.   | `.dump` SQL tekst; `.backup` SQLite kopija fajla/baze.                                                        |
 
 Prenosivi SQL nije garancija identičnog ponašanja. Pri prelasku ponovo proveri tipove, kolacije, `NULL`, datume, generisanje ID-jeva, ograničenja, transakcije, funkcije, identifikatore i plan izvršavanja.
 
@@ -611,6 +644,148 @@ Prenosivi SQL nije garancija identičnog ponašanja. Pri prelasku ponovo proveri
 7. Ne koristi Chinook za izmene; samostalne izmene ciljaj na `sql_learning` ili zasebnu namensku bazu.
 8. Za restore i eksport proveri i ulaz i izlaznu putanju, privilegije, prostor i osetljivost podataka.
 
+## 18. Row-Level Security (RLS)
+
+Row-Level Security dodaje kontrolu pristupa po redovima povrh običnih privilegija. Rola i dalje mora imati `SELECT`, `INSERT`, `UPDATE` ili `DELETE` privilegiju; RLS politika zatim odlučuje koji postojeći redovi su vidljivi ili promenljivi i koje nove vrednosti smeju da se upišu.
+
+```sql
+ALTER TABLE app.documents ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY documents_tenant_policy
+ON app.documents
+FOR ALL
+TO app_runtime
+USING (tenant_id = current_setting('app.tenant_id', true)::uuid)
+WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+```
+
+`USING` ograničava postojeće redove koje naredba može da vidi ili menja; `WITH CHECK` validira novi sadržaj reda za `INSERT` i `UPDATE`. Kada nije aktivna nijedna odgovarajuća politika, RLS je default-deny. Politike su podrazumevano permissive i kombinuju se logičkim `OR`; restrictive politike dodaju uslov koji mora da važi zajedno sa permissive pravilima. `TRUNCATE` i `REFERENCES` ne podležu RLS proveri.
+
+Postavi kontekst unutar iste transakcije, koristeći vrednost koju je aplikacija proverila nakon autentifikacije:
+
+```sql
+BEGIN;
+SELECT set_config(
+    'app.tenant_id',
+    '11111111-1111-4111-8111-111111111111',
+    true
+);
+SELECT document_id, title FROM app.documents;
+COMMIT;
+```
+
+Treći argument `true` čini podešavanje lokalnim za transakciju, što smanjuje rizik da vrednost ostane na konekciji vraćenoj u pool. Ovo je samo obrazac za prenos pouzdanog tenant konteksta, ne mehanizam autentifikacije: korisnik koji može samostalno da šalje proizvoljan SQL kao ista aplikaciona rola može pokušati da promeni custom setting. Identitet mora doći iz pouzdanog aplikacionog toka, a SQL upiti moraju biti parametrizovani.
+
+Superuser role i role sa `BYPASSRLS` uvek zaobilaze politike; vlasnik tabele ih obično zaobilazi, osim kada se uključi `FORCE ROW LEVEL SECURITY`. Testiraj politiku kao stvarna ne-vlasnička aplikaciona rola, i proveri `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `NULL`/nedostajući tenant kontekst, view-e i security-definer funkcije. RLS je odbrambeni sloj, a ne zamena za testiranje dozvola i izolaciju tenant-a.
+
+## 19. Deklarativno particionisanje
+
+Particionisanje deli jednu logičku tabelu na fizičke particije. Koristi ga kada veličina, rok čuvanja ili poznat filter nad particionim ključem opravdavaju jednostavnije uklanjanje starih podataka i partition pruning; nije automatsko ubrzanje i ne zamenjuje odgovarajuće indekse.
+
+```sql
+CREATE TABLE measurements (
+    recorded_on date NOT NULL,
+    device_id bigint NOT NULL,
+    value numeric NOT NULL,
+    PRIMARY KEY (recorded_on, device_id)
+) PARTITION BY RANGE (recorded_on);
+
+CREATE TABLE measurements_2026_12
+PARTITION OF measurements
+FOR VALUES FROM ('2026-12-01') TO ('2027-01-01');
+```
+
+PostgreSQL podržava `RANGE`, `LIST` i `HASH` particionisanje. Kod `RANGE`, donja granica je uključena, a gornja isključena. Upit mora ograničiti particioni ključ da bi planer mogao da izostavi nepotrebne particije; proveri pruning pomoću `EXPLAIN`. Pruning se oslanja na granice particija, ne na indeks, pa indeks nad particionim ključem nije preduslov za pruning.
+
+`PRIMARY KEY` ili `UNIQUE` ograničenje deklarisano na particionisanoj tabeli mora obuhvatiti sve kolone particionog ključa; bez toga PostgreSQL ne može da garantuje jedinstvenost između particija. Planiraj kreiranje budućih particija i šta se dešava ako nijedna ne pokriva nov red; `DEFAULT` particija može uhvatiti takve redove, ali može otežati kasnije dodavanje particije. `ATTACH PARTITION` može skenirati tabelu radi validacije i uzeti snažno zaključavanje; proveri dokumentaciju i pripremi odgovarajući constraint pre operacije na velikoj tabeli. Ne pravi veliki broj sitnih particija bez potrebe, jer povećavaju planiranje i administrativni teret.
+
+## 20. Praćenje upita i statistika servera
+
+`pg_stat_activity` pokazuje trenutne sesije, stanja, čekanja i deo SQL teksta; `pg_stat_user_tables`, `pg_stat_user_indexes` i `pg_stat_database` prikazuju akumulirane statistike. Pre poređenja proveri `pg_stat_database.stats_reset` i, po tabeli, vreme poslednjeg `ANALYZE`, `VACUUM` ili njihovih autovacuum/autoanalyze varijanti.
+
+`pg_stat_statements` grupiše slične SQL naredbe i beleži pozive, ukupno/prosečno vreme izvršavanja, redove i druge statistike. To je ekstenzija koja mora biti učitana kroz `shared_preload_libraries` pri startu servera; dodavanje/uklanjanje zahteva restart, a izračunavanje query ID-a mora biti aktivno (`compute_query_id = auto` ili `on`, što je uobičajeno podrazumevano). Ekstenzija se zatim omogućava u svakoj bazi u kojoj se koristi.
+
+```sql
+-- Tek kada administrator omogući pg_stat_statements na serveru:
+CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+
+SELECT queryid, calls, total_exec_time, mean_exec_time, rows,
+       left(query, 160) AS query_preview
+FROM pg_stat_statements
+WHERE dbid = (
+    SELECT oid FROM pg_database WHERE datname = current_database()
+)
+ORDER BY total_exec_time DESC
+LIMIT 20;
+```
+
+Sortiranje po ukupnom vremenu pomaže da pronađeš upite koji troše najviše ukupnih resursa; prosečno vreme samo po sebi ne pokazuje latenciju najsporijih poziva. Pregledaj i broj poziva, broj redova, plan, blokiranja i stvarni obrazac opterećenja pre promene indeksa ili SQL-a. Query tekst i telemetry tretiraj kao potencijalno osetljive podatke; ne deli ih bez pregleda. Nemoj resetovati statistiku na deljenom serveru bez dogovora.
+
+## 21. Konekcije, session settings i vremenska ograničenja
+
+`max_connections` ograničava istovremene server konekcije i nije cilj koji treba povećavati naslepo. Aplikacioni connection pool ograničava koliko konekcija aplikacija drži; planiraj ukupan broj preko svih worker procesa i aplikacionih instanci, a po potrebi koristi odvojeni pooler. U aplikaciji napravi `Engine`/pool jednom, koristi kratke transakcije i ne deli jednu SQLAlchemy `Session` istovremeno između zahteva ili taskova.
+
+Označi konekcije radi dijagnostike i proveri relevantna podešavanja:
+
+```sql
+SET application_name = 'billing-worker';
+
+SELECT name, setting, unit, context, pending_restart
+FROM pg_settings
+WHERE name IN (
+    'max_connections',
+    'statement_timeout',
+    'lock_timeout',
+    'idle_in_transaction_session_timeout'
+)
+ORDER BY name;
+```
+
+`statement_timeout` prekida predugo trajanje naredbe, `lock_timeout` ograničava samo čekanje na lock, a `idle_in_transaction_session_timeout` prekida sesije koje predugo stoje neaktivne unutar transakcije. Vrednosti su deo operativnog ugovora aplikacije, ne univerzalni tuning parametri. Za ograničenje pojedinačne migracije ili administrativne transakcije može se koristiti:
+
+```sql
+BEGIN;
+SET LOCAL lock_timeout = '2s';
+SET LOCAL statement_timeout = '30s';
+-- izvrši i proveri ograničenu operaciju
+COMMIT;
+```
+
+`SET LOCAL` važi do kraja tekuće transakcije. Ne povećavaj `work_mem`, `max_connections` ili druge globalne vrednosti bez merenja i razumevanja njihove potrošnje; neke memorijske postavke se troše po operaciji, paralelnom worker-u ili konekciji.
+
+## 22. Blokiranja, deadlock i bezbedan retry
+
+Deadlock nastaje kada transakcije kružno čekaju resurse koje druga transakcija drži. PostgreSQL ga detektuje i prekida jednu transakciju. Smanji rizik tako što sve delove aplikacije nateraš da zaključavaju iste resurse istim redosledom i da transakcije budu kratke.
+
+```sql
+SELECT pid,
+       pg_blocking_pids(pid) AS blocking_pids,
+       wait_event_type,
+       wait_event,
+       left(query, 120) AS query_preview
+FROM pg_stat_activity
+WHERE cardinality(pg_blocking_pids(pid)) > 0;
+```
+
+Serijalizacioni neuspeh ima SQLSTATE `40001`, a deadlock `40P01`; obe greške mogu opravdati retry. Ponovi celu transakciju — uključujući čitanja i logiku koja odlučuje koje naredbe i vrednosti koristiti — uz ograničen broj pokušaja i backoff. Ne ponavljaj naslepo samo poslednju naredbu i ne tretiraj svaki `IntegrityError` kao prolazni problem; retry za `23505` ili `23P01` zavisi od toga da li je konkretan konflikt zaista race condition.
+
+Advisory lock je aplikacioni dogovor, a ne automatsko zaključavanje reda:
+
+```sql
+BEGIN;
+SELECT pg_advisory_xact_lock(42, 9001);
+-- kritičan posao za logički resurs 9001
+COMMIT;
+```
+
+Transaction-scoped advisory lock se oslobađa pri `COMMIT`/`ROLLBACK`; svi učesnici moraju koristiti isti ključni dogovor. Koristi ga samo kada običan constraint ili row lock ne modeluje potreban resurs, i pazi na collision/ključnu konvenciju među aplikacijama.
+
+## 23. Dostupnost, replikacija i oporavak
+
+Fizička streaming replikacija prenosi WAL sa primary servera ka standby serveru i može podržati failover ili read-only upite; logička replikacija prenosi promene odabranih tabela. Replikacija ima sopstvene zahteve, lag i ograničenja, i nije zamena za backup ili point-in-time recovery. Izbrisani podaci ili oštećena poslovna promena mogu se preneti na repliku.
+
+Za incidentni plan odvoji: (1) logički `pg_dump`/restore za selektivni prenos objekata, (2) fizički base backup za kopiju kompatibilnog klastera i (3) base backup plus WAL arhivu za PITR. Napiši tačno koji server/klaster i vremenski trenutak treba vratiti; sačuvaj WAL neophodan od početka base backup-a do ciljne tačke i testiraj postupak na izolovanoj instanci. Prati replikacioni lag i replication slot-ove; nezadržan slot može sprečiti uklanjanje WAL-a i povećati zauzeće diska.
+
 ## Zvanična dokumentacija PostgreSQL 19
 
 - [Dokumentacija i indeks SQL naredbi](https://www.postgresql.org/docs/19/index.html)
@@ -620,12 +795,30 @@ Prenosivi SQL nije garancija identičnog ponašanja. Pri prelasku ponovo proveri
 - [Prozorske funkcije](https://www.postgresql.org/docs/19/functions-window.html)
 - [Tipovi podataka](https://www.postgresql.org/docs/19/datatype.html)
 - [Ograničenja i definisanje podataka](https://www.postgresql.org/docs/19/ddl.html)
+- [Identity kolone i sekvence](https://www.postgresql.org/docs/19/ddl-identity-columns.html)
+- [Privilegije nad objektima](https://www.postgresql.org/docs/19/ddl-priv.html)
+- [Podrazumevane privilegije za buduće objekte](https://www.postgresql.org/docs/19/sql-alterdefaultprivileges.html)
+- [Particionisanje tabela](https://www.postgresql.org/docs/19/ddl-partitioning.html)
+- [Row-Level Security](https://www.postgresql.org/docs/19/ddl-rowsecurity.html)
+- [Bezbednost funkcija i `SECURITY DEFINER`](https://www.postgresql.org/docs/19/perm-functions.html)
 - [Transakcije i konkurentnost](https://www.postgresql.org/docs/19/mvcc.html)
+- [Obrada serialization failure grešaka](https://www.postgresql.org/docs/19/mvcc-serialization-failure-handling.html)
+- [Eksplicitna zaključavanja i advisory locks](https://www.postgresql.org/docs/19/explicit-locking.html)
 - [Indeksi](https://www.postgresql.org/docs/19/indexes.html)
+- [Index-only scan i pokrivajući indeksi](https://www.postgresql.org/docs/19/indexes-index-only-scans.html)
 - [Planovi i `EXPLAIN`](https://www.postgresql.org/docs/19/performance-tips.html)
+- [Statistike planera i extended statistics](https://www.postgresql.org/docs/19/planner-stats.html)
+- [`pg_stat_statements`](https://www.postgresql.org/docs/19/pgstatstatements.html)
+- [Podešavanja konekcija](https://www.postgresql.org/docs/19/runtime-config-connection.html)
+- [Praćenje aktivnosti i statistike](https://www.postgresql.org/docs/19/monitoring-stats.html)
+- [Postavke servera u `pg_settings`](https://www.postgresql.org/docs/19/view-pg-settings.html)
+- [SQLSTATE kodovi grešaka](https://www.postgresql.org/docs/19/errcodes-appendix.html)
 - [JSON i JSONB](https://www.postgresql.org/docs/19/datatype-json.html)
 - [Full Text Search](https://www.postgresql.org/docs/19/textsearch.html)
 - [`COPY`](https://www.postgresql.org/docs/19/sql-copy.html)
 - [Backup i restore](https://www.postgresql.org/docs/19/backup.html)
+- [Kontinuirano WAL arhiviranje i PITR](https://www.postgresql.org/docs/19/continuous-archiving.html)
+- [Visoka dostupnost i replikacija](https://www.postgresql.org/docs/19/high-availability.html)
+- [Logička replikacija](https://www.postgresql.org/docs/19/logical-replication.html)
 - [Upravljanje rolama](https://www.postgresql.org/docs/19/user-manag.html)
 - [Kursni PostgreSQL README](../README.md)

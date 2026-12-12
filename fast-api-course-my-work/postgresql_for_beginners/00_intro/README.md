@@ -2,10 +2,12 @@
 
 Ova oblast uvodi PostgreSQL kao relacioni sistem koji radi sa zasebnim serverskim procesom i klijentskim alatima. Prati ciljeve [SQLite oblasti 00](../../sqlite_for_beginners/00_intro/README.md), ali ne kopira model lokalnog SQLite fajla: PostgreSQL ima klaster, baze, šeme, role i konekcije ka serveru.
 
-## Cheatsheets za ceo kurs
+## Referentni cheatsheet-ovi za ceo kurs i šire
 
-- [PostgreSQL Cheatsheet — Junior](./postgresql_cheatsheet_junior.md) — praktični pregled SQL-a, `psql` komandi i tipičnih zadataka.
-- [PostgreSQL Cheatsheet — Senior](./postgresql_cheatsheet_senior.md) — napredni pregled upita, transakcija, planova, indeksiranja i administracije.
+- [PostgreSQL Cheatsheet — Junior](./postgresql_cheatsheet_junior.md) — praktični referentni pregled SQL-a, `psql` komandi, dizajna šeme, privilegija i čestih zadataka.
+- [PostgreSQL Cheatsheet — Senior](./postgresql_cheatsheet_senior.md) — širi stručni pregled transakcija, planova, indeksiranja, bezbednosti, particionisanja i operativnog rada.
+
+Cheatsheet-ovi su referentni izvori koji dopunjuju kurs i namerno obuhvataju i važne PostgreSQL teme izvan lokalnih lekcija. To što je tema navedena u cheatsheet-u ne znači da je već proučena; za stvarni redosled učenja i bezbedan izbor baze prati README konkretne oblasti.
 
 ## Plan lekcija
 
@@ -16,7 +18,7 @@ Ova oblast uvodi PostgreSQL kao relacioni sistem koji radi sa zasebnim serverski
 | 3   | [Povezivanje sa PostgreSQL-om pomoću `psql`](./03_connecting_to_postgresql_with_psql.md)                                | Povezivanje sa SQLite bazom                                               | Pregledana              |
 | 4   | [Korišćenje postojeće baze: `psql \connect` i SQLite `ATTACH`](./04_postgresql_switching_databases_vs_sqlite_attach.md) | Otvaranje i priključivanje Chinook baze                                   | Pripremljena za proveru |
 
-Ostale lekcije će se pripremati pojedinačno, nakon provere prethodne. Ne postoje prazni fajlovi za planirane lekcije.
+Sve lekcije i prateći kursni materijali za PostgreSQL su završeni. Dalja pitanja o kursu beleže se kao pitanja i detaljni odgovori u [PostgreSQL Q&A folderu](../pitanja_i_odgovori_postgresql/); cheatsheet-ovi se održavaju kao šira referentna literatura.
 
 ## SQL vežbe
 

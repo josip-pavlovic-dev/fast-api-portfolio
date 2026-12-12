@@ -18,9 +18,9 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 ## Oblasti
 
-- [00 — Uvod u PostgreSQL](./00_intro/README.md) — četiri uvodne lekcije o serveru, klasteru, bazama, konekciji i `ATTACH`/`\connect` razlici; uključuje SQL i CLI provere za čitanje.
+- [00 — Uvod u PostgreSQL](./00_intro/README.md) — četiri uvodne lekcije o serveru, klasteru, bazama, konekciji i `ATTACH` / `\connect` razlici; uključuje `SQL` i `CLI` provere za čitanje.
 
-- [01 — Osnovne `psql` komande](./01_some_basic_sql_commands/README.md) — PostgreSQL par SQLite oblasti 01; tri lekcije pokrivaju `psql`, meta-komande i `pg_dump`/`pg_restore`.
+- [01 — Osnovne psql komande](./01_some_basic_sql_commands/README.md) — PostgreSQL par SQLite oblasti 01; tri lekcije pokrivaju `psql`, meta-komande i `pg_dump` / `pg_restore`.
 
 - [Brightwater Home baza za PostgreSQL](./brightwater/README.md) — PostgreSQL par Brightwater-a koji se koristi u ažuriranom delu SQLite kursa od oblasti 07 nadalje; sadrži šemu, uvoz podataka, ERD i vodič kroz veze i redosled kreiranja tabela.
 
@@ -30,7 +30,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [PostgreSQL CLI vežbe](./playground/cli/README.md) — `psql` primeri odvojeni od čistih SQL skripti, sa terminalskim uputstvom za dump/restore u oblasti 01.
 
-- [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/README.md) — PostgreSQL par oblasti 02 iz SQLite kursa; obuhvata `SELECT`, `INSERT`, `UPDATE` i `DELETE` operacije nad tabelama.
+- [02 — Čitanje i manipulisanje podacima](./02_retriving_data_and_manipulating_data/README.md) — PostgreSQL par oblasti 02 iz SQLite kursa; obuhvata `SELECT`, `INSERT`, `UPDATE` i `DELETE` operacije nad tabelama i praktične razlike u ponašanju u odnosu na SQLite.
 
 - [03 — Kreiranje tabela, izmena podataka i brisanje zapisa](./03_creating_database_tables_updating_data_deleting_records/README.md) — PostgreSQL par SQLite oblasti 03; teorija i SQL vežbe za svih sedam lekcija su pripremljene. Oblast nema zaseban SQLAlchemy materijal.
 
@@ -54,7 +54,7 @@ psql -h /var/run/postgresql -p 5433 -d chinook_postgresql_practice
 
 - [13 — Završni projekat i sledeći koraci](./13_capstone_and_wrap_up_UPDATED/README.md) — lekcije 01–02 imaju teoriju, SQL, psql i SQLAlchemy primere u odvojenim restore kopijama; lekcija 02 dodaje proveru zdravlja, indeks, verzionisanu migraciju i restore test, a lekcija 03 zatvara kurs završnim pregledom i planom samostalnog rada.
 
-Glavni PostgreSQL kursni materijali završeni su lekcijom 13/03. Dalja pitanja o PostgreSQL kursu beleže se kao pitanja i detaljni odgovori u [pitanja_i_odgovori_postgresql/](./pitanja_i_odgovori_postgresql/); nove kursne lekcije i prateće vežbe nisu planirane.
+Glavni PostgreSQL kursni materijali završeni su lekcijom 13/03. Dalja pitanja o PostgreSQL kursu beleže se kao pitanja i detaljni odgovori u [pitanja_i_odgovori_postgresql/](./pitanja_i_odgovori_postgresql/); nove kursne lekcije i prateće vežbe nisu planirane. [Junior i Senior cheatsheet-ovi](./00_intro/README.md#referentni-cheatsheet-ovi-za-ceo-kurs-i-šire) ostaju širi referentni izvori i mogu se dopunjavati proverenim PostgreSQL znanjem izvan kursa.
 
 - [PostgreSQL pitanja i odgovori](./pitanja_i_odgovori_postgresql/) — buduća pitanja o završenom kursu i njihovi detaljni odgovori.
 
