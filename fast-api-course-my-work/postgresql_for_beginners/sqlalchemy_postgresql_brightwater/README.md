@@ -1,6 +1,6 @@
 # SQLAlchemy 2.0 sa PostgreSQL Brightwater bazom
 
-Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), kao i svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), uključujući njen završni projekat, sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
+Ovaj paket povezuje [oblast 07](../07_postgresql_course_updates_intro/README.md), prvih osam lekcija i završni projekat [oblasti 08](../08_querying_data_UPDATED/README.md), svih deset lekcija [oblasti 09](../09_joining_and_relationships_UPDATED/README.md), kao i prve dve lekcije [oblasti 10](../10_building_and_changing_data_UPDATED/README.md), sa SQLAlchemy 2.0 i postojećom bazom [`brightwater_postgresql_practice`](../brightwater/README.md). Uparuje se sa SQLite primerima iz [`sqlalchemy_brightwater`](../../sqlite_for_beginners/sqlalchemy_brightwater/README.md), ali koristi poseban PostgreSQL engine, `psycopg` drajver i PostgreSQL ORM mapiranja. Ne sadrži FastAPI rute, Pydantic šeme ni autentifikaciju.
 
 ## Struktura
 
@@ -31,7 +31,7 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 07_text_and_number_functions.py
 │       ├── 08_dates_and_times.py
 │       └── 09_project_1_the_october_store_report.py
-│   └── 09_joining_and_relationships_UPDATED/
+│   ├── 09_joining_and_relationships_UPDATED/
 │       ├── 01_tables_keys_and_relationships.py
 │       ├── 02_inner_join.py
 │       ├── 03_left_right_and_full_outer_join.py
@@ -42,6 +42,9 @@ sqlalchemy_postgresql_brightwater/
 │       ├── 08_common_table_expressions_including_recursive_ctes.py
 │       ├── 09_union_intersect_and_except.py
 │       └── 10_project_2_sales_analysis_for_the_head_of_retail.py
+│   └── 10_building_and_changing_data_UPDATED/
+│       ├── 01_data_types_type_affinity_and_strict_tables.py
+│       └── 02_create_table_keys_constraints_and_foreign_keys.py
 └── tests/
     ├── __init__.py
     └── test_models.py
@@ -130,6 +133,15 @@ PostgreSQL kreiranje i uklanjanje baze su klaster-administrativne operacije, ne 
 | [08 — CTE-jevi i rekurzivni CTE-jevi](../09_joining_and_relationships_UPDATED/08_postgresql_common_table_expressions_including_recursive_ctes.md) | [08_common_table_expressions_including_recursive_ctes.py](./playground/09_joining_and_relationships_UPDATED/08_common_table_expressions_including_recursive_ctes.py) — obični CTE-jevi, rekurzivne hijerarhije, `ARRAY` i zaštita od ciklusa. |
 | [09 — `UNION`, `INTERSECT` i `EXCEPT`](../09_joining_and_relationships_UPDATED/09_postgresql_union_intersect_and_except.md)                       | [09_union_intersect_and_except.py](./playground/09_joining_and_relationships_UPDATED/09_union_intersect_and_except.py) — skupovni operatori, duplikati, `ALL`, `NULL`, prioritet i uređivanje rezultata.                                      |
 | [10 — Projekat 2: analiza prodaje](../09_joining_and_relationships_UPDATED/10_postgresql_project_2_sales_analysis_for_the_head_of_retail.md)      | [10_project_2_sales_analysis_for_the_head_of_retail.py](./playground/09_joining_and_relationships_UPDATED/10_project_2_sales_analysis_for_the_head_of_retail.py) — prihod po mesecu, kategoriji i prodavnici/godini, uz broj i udeo kanala.   |
+
+## Oblast 10 — Kreiranje šeme i izmena podataka
+
+| PostgreSQL lekcija                                                                                                                                                       | SQLAlchemy primer                                                                                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [01 — Tipovi podataka, SQLite afinitet i `STRICT` tabele](../10_building_and_changing_data_UPDATED/01_postgresql_data_types_type_affinity_and_strict_tables.md)          | [01_data_types_type_affinity_and_strict_tables.py](./playground/10_building_and_changing_data_UPDATED/01_data_types_type_affinity_and_strict_tables.py) — `pg_typeof()`, tipizovani parametri i PostgreSQL Brightwater metapodaci.                                    |
+| [02 — `CREATE TABLE`, ključevi, ograničenja i strani ključevi](../10_building_and_changing_data_UPDATED/02_postgresql_create_table_keys_constraints_and_foreign_keys.md) | [02_create_table_keys_constraints_and_foreign_keys.py](./playground/10_building_and_changing_data_UPDATED/02_create_table_keys_constraints_and_foreign_keys.py) — privremene ORM tabele, PK/FK, `UNIQUE`, `CHECK`, `DEFAULT` i kontrolisani `IntegrityError` testovi. |
+
+Vežba 01 koristi read-only `SessionLocal` i proverava PostgreSQL tipove parametara i postojećih Brightwater kolona; ne kreira tabele. Vežba 02 koristi zaseban engine ka `sql_learning` na portu `5433`, kreira samo PostgreSQL privremene tabele preko SQLAlchemy modela i uklanja ih pre zatvaranja sesije. `NullPool` zatvara fizičku konekciju po završetku, pa privremeni objekti ne ostaju u pool-u. `Base.metadata.create_all()` se ovde koristi isključivo za te privremene modele, nikada nad postojećom Brightwater ili Chinook šemom.
 
 **U lekciji 08** `.cte()` imenuje međurezultat, `.cte(..., recursive=True)` pravi rekurzivni CTE, a `.union_all()` dodaje njegov ponavljani deo. Primer koristi `aliased()` za decu kategorija i izveštaje zaposlenih, a PostgreSQL `ARRAY`, `array_append()` i `any_()` da spreči ponovno posećivanje ID-ja duž iste putanje.
 
