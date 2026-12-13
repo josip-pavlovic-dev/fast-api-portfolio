@@ -28,8 +28,45 @@ applyTo: "fast-api-course-my-work/**"
 
 - [sql_fundamentals_sqlite_to_postgresql/](../../fast-api-course-my-work/sql_fundamentals_sqlite_to_postgresql/) služi za poređenje prenosivog SQL-a i razlika između dijalekata.
 
-- PostgreSQL kursni materijali su završeni. Za svako buduće pitanje o PostgreSQL kursu napravi zaseban Markdown Q&A fajl u [pitanja_i_odgovori_postgresql/](../../fast-api-course-my-work/postgresql_for_beginners/pitanja_i_odgovori_postgresql), sa pitanjem korisnika i detaljnim odgovorom na srpskoj latinici; koristi jasan, jedinstven naziv izveden iz teme. Pitanje sačuvaj doslovno, osim ako sadrži tajnu ili osetljive lične podatke — njih izostavi ili rediguj. Ako korisnik navede tačan Q&A fajl, koristi njega. U chatu prikaži samo kratak sažetak, bez ponavljanja celog odgovora.
-- Nastavi SQLite Q&A u [pitanja_i_odgovori/](../../fast-api-course-my-work/sqlite_for_beginners/pitanja_i_odgovori) po dosadašnjem obrascu. Ako korisnik navede putanju do Q&A fajla, koristi je. Ako je ne navede, dopuni fajl samo kada se u Q&A folderu odgovarajuće oblasti nalazi tačno jedan Q&A fajl; ako ih ima više ili nijedan, pitaj korisnika za putanju i nemoj praviti novi fajl zbog nejasnoće. U odabranom fajlu zabeleži pitanje korisnika i detaljan odgovor; u chatu prikaži samo kratak sažetak onoga što je dodato. Pitanja koja sadrže tajne ili osetljive lične podatke rediguj pre zapisivanja. Putanju do Q&A fajla proveri u odnosu na root repozitorijuma.
+## Formiranje Q&A fajlova
+
+- Q&A organizuj po danu učenja, **ne po pojedinačnom pitanju ili temi**: jedan dnevni fajl sadrži više numerisanih parova pitanja i odgovora iz tog dana. Nemoj praviti novi fajl kao što su `psql_conninfo_vscode_terminal.md` ili `provera_odgovora_*.md` kada postoji odgovarajući dnevni fajl.
+
+- **PostgreSQL:** pitanja o završenom kursu beleži u [pitanja_i_odgovori_postgresql/](../../fast-api-course-my-work/postgresql_for_beginners/pitanja_i_odgovori_postgresql), u dnevni fajl koji je korisnik naveo ili koji je nedvosmisleno aktivan, na primer `dan_01.md`. Ako korisnik navede tačnu putanju, koristi nju i dodaj novi par na kraj postojećeg sadržaja; ne otvaraj poseban fajl za novu temu. Novi dnevni fajl, po obrascu `dan_NN.md`, napravi samo kada korisnik izričito započne novi dan ili zatraži novu datoteku. Ako aktivni dan ili odredišni fajl nisu jasni, pitaj korisnika umesto da nagađaš ili praviš tematski fajl.
+
+- **SQLite:** nastavi Q&A u [pitanja_i_odgovori/](../../fast-api-course-my-work/sqlite_for_beginners/pitanja_i_odgovori) koristeći postojeće dnevne nazive kao što su `dan_01_intro.md` i `dan_02_intro.md`. Ako korisnik navede tačnu putanju, koristi je. Ako je ne navede, dopuni fajl samo kada se u Q&A folderu odgovarajuće oblasti nalazi tačno jedan odgovarajući dnevni fajl; ako ih ima više ili nijedan, pitaj za putanju i nemoj praviti novi fajl zbog nejasnoće.
+
+- **Struktura dnevnog fajla:** uskladi je sa postojećim SQLite Q&A primerima: jedan H1 naslov za dan, zatim po jedan `## Pitanje N` i `## Odgovor N` za svaki par, razdvojeni horizontalnim pravilom. Ispod pitanja sačuvaj korisnikovu poruku doslovno i celovito; više povezanih podpitanja iz iste poruke ostaju zajedno u tom pitanju, a jasno nepovezana pitanja iz jedne poruke postaju uzastopni parovi u istom fajlu i zadržavaju izvorni redosled. Ispod odgovora napiši detaljan odgovor na srpskoj latinici, po potrebi sa `###` podnaslovima, proverljivim primerima, korisnim Mermaid dijagramima i izvorima.
+
+```markdown
+# Pitanja i odgovori — Dan 01: Uvod u PostgreSQL
+
+## Pitanje 1
+
+<doslovan tekst korisnikovog pitanja ili zahteva>
+
+---
+
+## Odgovor 1
+
+<detaljan odgovor>
+
+---
+
+## Pitanje 2
+
+<sledeće pitanje istog dana>
+
+---
+
+## Odgovor 2
+
+<detaljan odgovor>
+```
+
+- **Numerisanje i spajanje:** pre dopune proveri postojeće parove i nastavi od najvećeg broja; `Pitanje N` i `Odgovor N` uvek se poklapaju. Ne resetuj brojeve zbog nove teme. Ako korisnik zatraži spajanje Q&A fajlova, prenesi sadržaj u navedeni dnevni fajl, sačuvaj postojeće odgovore, ukloni dupliranje i numeriši parove dosledno; ne briši izvorne fajlove osim ako korisnik to izričito zatraži.
+
+- Pitanja koja sadrže tajne ili osetljive lične podatke rediguj pre zapisivanja. Ako korisnik izričito kaže da pitanje nije za Q&A evidenciju, nemoj ga upisivati. Putanje do Q&A fajlova proveri u odnosu na root repozitorijuma. U chatu prikaži samo kratak sažetak onoga što je dodato ili spojeno, bez ponavljanja celog odgovora.
 
 ## Način objašnjavanja
 

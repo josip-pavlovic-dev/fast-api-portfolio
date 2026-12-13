@@ -131,6 +131,20 @@ Prva vežba u [PostgreSQL CLI folderu](../playground/cli/README.md) pokreće ove
 
 ---
 
+### Pokretanje `psql` CLI-ja iz PostgreSQL ekstenzije
+
+Microsoft PostgreSQL ekstenzija može da otvori interaktivni `psql` terminal za izabranu bazu. U prikazu **PostgreSQL** poveži se sa odgovarajućim serverom, zatim u stablu **Connections** klikni desnim tasterom na čvor baze i izaberi **Connect with PSQL**. Isto možeš pokrenuti iz Command Palette-a izborom komande **PGSQL: Connect with PSQL**. VS Code otvara task terminal nazvan `PSQL: <ime profila>`; u njemu radiš sa pravim `psql` promptom i možeš da uneseš `\conninfo`, a ne samo SQL naredbe. Komanda **Run file with PSQL** ima drugu namenu: izvršava otvoreni SQL fajl umesto da otvori interaktivnu sesiju.
+
+Pre povezivanja proveri profil ekstenzije: kurs koristi PostgreSQL 19 na portu `5433` i bazu `sql_learning`, dok je podrazumevani PostgreSQL port često `5432`. Ekstenzija pokreće `psql` sa podacima profila, zato profil mora odgovarati načinu autentifikacije koji server dozvoljava. Kursna lokalna konekcija je proverena preko Unix socket-a `/var/run/postgresql` i `peer` autentifikacije; ako polje za host u profilu prihvata putanju socket-a, izaberi je. Ako profil ne može da koristi taj način autentifikacije, nemoj menjati serverovu autentifikaciju samo zbog ekstenzije, već koristi prethodno prikazanu proverenu terminalsku komandu.
+
+Ekstenzija koristi instalirani `psql` klijent u svom okruženju. Ako prijavi da ne može da pronađe izvršnu datoteku, prvo proveri `psql --version` u WSL terminalu; ako je potrebno, podesi `pgsql.pgBinaryDirs` na direktorijum koji sadrži `psql` i ponovo učitaj VS Code. Nema potrebe instalirati drugi klijent ako postojeći WSL `psql` radi.
+
+U `psql` promptu `\conninfo` prikazuje detalje aktivne konekcije; u ovom PostgreSQL 19 okruženju rezultat je formatirana tabela. Komanda ne kreira fajl niti menja bazu. Ako je izlaz ranije preusmeren pomoću `\o`, unesi `\o` bez imena fajla da ga vratiš u terminal. Ako se rezultat prikazuje u pager-u i prompt još nije vidljiv, pritisni `q` da se vratiš na `psql` prompt. Ako je prompt već prikazan, možeš odmah nastaviti sa radom. `\q` završava `psql` sesiju, ali VS Code task terminal može ostati otvoren radi pregleda izlaza; tada ga zatvori komandom **Terminal: Kill the Active Terminal Instance** ili dugmetom za gašenje terminala. `Ctrl+D` nije potreban za izlazak iz pager-a.
+
+Zvanično uputstvo: [Use Psql in the Terminal — PostgreSQL extension for Visual Studio Code](https://learn.microsoft.com/en-us/azure/postgresql/development/vs-code-extension/postgresql-terminal).
+
+---
+
 ## Kada ima smisla koristiti PostgreSQL?
 
 PostgreSQL je koristan kada aplikacija treba centralizovanu bazu kojoj pristupa više klijenata, kontrolu pristupa kroz role, rad preko mreže ili funkcije servera za upravljanje podacima. SQLite je često jednostavniji izbor za lokalni fajl, ugrađene scenarije, testove i aplikacije kojima ne treba zaseban serverski servis.
@@ -147,33 +161,33 @@ SQLAlchemy 2.0 je Python alat koji može da se poveže sa PostgreSQL-om preko od
 
 ## Provera razumevanja
 
-1. Koja je razlika između `SQL`-a i `PostgreSQL`-a?
+**1. Koja je razlika između `SQL`-a i `PostgreSQL`-a?**
 
-- Odgovor: `SQL` je standardizovani jezik za rad sa relacionim bazama podataka, dok je `PostgreSQL` konkretna implementacija baze podataka koja koristi `SQL` i dodaje sopstvena proširenja. U praksi, to znači da se osnovni SQL upiti mogu koristiti u PostgreSQL-u, ali on takođe nudi dodatne funkcionalnosti koje nisu deo standarda SQL-a.
+- Odgovor: `SQL` je standardizovani deklarativni jezik za definisanje struktura i postavljanje upita i drugih operacija nad relacionim bazama. `PostgreSQL` je konkretan open-source sistem za upravljanje bazama podataka koji podržava značajan deo SQL standarda i dodaje sopstvene tipove, funkcije, operatore i druge mogućnosti. Zato je SQL jezik, a PostgreSQL softver koji njime upravlja bazama; SQL upit nije nužno prenosiv bez izmena između različitih sistema, jer svaki može imati svoj dijalekt i proširenja.
 
-2. Zašto `psql` nije PostgreSQL server niti sama baza?
+**2. Zašto `psql` nije PostgreSQL server niti sama baza?**
 
-- Odgovor: `psql` je klijentski alat koji omogućava interakciju sa PostgreSQL serverom. On ne čuva podatke samostalno niti upravlja fizičkim fajlovima baze; samo šalje SQL upite serveru i prikazuje rezultate. PostgreSQL server je taj koji zapravo obrađuje upite, upravlja transakcijama i čuva podatke na disku.
+- Odgovor: `psql` je klijentski komandno-linijski alat: uspostavlja konekciju sa PostgreSQL serverom, šalje SQL i prikazuje rezultate. Ne pokreće serverski proces niti upravlja fizičkim fajlovima PostgreSQL baze; to radi server. `psql` ipak može čitati i pisati lokalne fajlove za klijentske zadatke, na primer pomoću `\copy` ili preusmeravanjem izlaza sa `\o`; te mogućnosti ne pretvaraju `psql` u server niti znače da on čuva samu bazu.
 
-3. Ko obrađuje SQL koji `psql` pošalje?
+**3. Ko obrađuje SQL koji `psql` pošalje?**
 
-- Odgovor: SQL koji `psql` pošalje obrađuje PostgreSQL server. Server parsira, optimizuje i izvršava upit, a zatim vraća rezultate klijentu (`psql`-u) koji ih prikazuje. Klijent (`psql`) je samo interfejs za komunikaciju sa serverom i ne učestvuje u samom izvršavanju SQL upita.
+- Odgovor: PostgreSQL server obrađuje SQL koji klijent pošalje: parsira naredbu, priprema plan i izvršava je, pa rezultate ili grešku vraća klijentu. `psql` prikazuje odgovor, ali ne izvršava SQL logiku baze. Treba razlikovati SQL naredbe od `psql` meta-komandi koje počinju obrnutom kosom crtom: na primer, `\conninfo` i `\q` obrađuje sam klijent, dok pojedine druge meta-komande mogu poslati upite serveru radi dobijanja metapodataka.
 
-4. Šta prikazuje `psql --version`, a šta `SELECT version()`?
+**4. Šta prikazuje `psql --version`, a šta `SELECT version()`?**
 
-- Odgovor: `psql --version` prikazuje verziju lokalnog `psql` klijentskog alata, dok `SELECT version()` prikazuje verziju PostgreSQL servera sa kojim je uspostavljena konekcija. Ovo naglašava razliku između klijentskog softvera i servera, jer oni mogu imati različite verzije.
+- Odgovor: `psql --version` prikazuje verziju lokalnog `psql` klijenta, pre povezivanja sa bazom. `SELECT version()` je SQL upit koji se izvršava na aktivnom serveru i vraća njegovu verziju. Klijent i server su odvojeni programi, pa njihove verzije mogu biti različite; za verzijski zavisno ponašanje baze proverava se verzija servera.
 
-5. Zašto se u ovom kursu navodi port `5433`?
+**5. Zašto se u ovom kursu navodi port `5433`?**
 
-- Odgovor: Port `5433` se koristi kako bi se izbegla slučajna konekcija sa drugim PostgreSQL klasterom koji može koristiti podrazumevani port `5432`. To omogućava da lokalne vežbe budu izolovane od drugih instanci servera. Ovaj pristup je posebno koristan u razvoju i testiranju, gde je važno imati kontrolu nad specifičnom instancom servera sa kojom se radi.
+- Odgovor: U ovom okruženju PostgreSQL 19 kursni klaster sluša na portu `5433`, dok je postojeći PostgreSQL 16 klaster odvojen i koristi port `5432`. Navođenje porta bira željeni serverski endpoint i sprečava slučajno povezivanje sa pogrešnim klasterom; port sam po sebi nije bezbednosna granica niti garantuje izolaciju. Posle povezivanja proveri aktivnu bazu i server pomoću `\conninfo` ili `SELECT version()`.
 
-6. Po čemu se PostgreSQL konekcija razlikuje od otvaranja SQLite fajla?
+**6. Po čemu se PostgreSQL konekcija razlikuje od otvaranja SQLite fajla?**
 
-- Odgovor: PostgreSQL konekcija uspostavlja komunikaciju sa udaljenim serverom koji obrađuje SQL upite i čuva podatke, dok otvaranje SQLite fajla direktno pristupa lokalnom fajlu baze podataka bez potrebe za serverom. PostgreSQL zahteva mrežnu konekciju, autentifikaciju i konfiguraciju servera, dok SQLite radi "out-of-the-box" sa fajlom na disku. Ovo takođe znači da PostgreSQL može podržati višekorisnički pristup i kompleksne scenarije skaliranja, dok je SQLite više pogodan za jednostavne, lokalne aplikacije.
+- Odgovor: PostgreSQL koristi klijent-server arhitekturu: klijent se povezuje sa serverom koji obrađuje SQL i upravlja bazom. Server može biti na drugom računaru, ali može raditi i lokalno; u ovom kursu lokalni `psql` se povezuje preko Unix socket-a `/var/run/postgresql`, tako da nije svaka PostgreSQL konekcija mrežna TCP konekcija. SQLite je biblioteka koju aplikacija obično učitava direktno i koja radi sa lokalnim fajlom baze bez posebnog serverskog procesa. SQLite podržava više istovremenih čitalaca, a upisi se serijalizuju tako da u jednom trenutku samo jedna transakcija piše u isti fajl; zato razliku ne treba svesti na „PostgreSQL je za više korisnika, SQLite je samo za jednog“. Izbor zavisi od načina korišćenja, konkurentnosti upisa, operativnih zahteva i okruženja.
 
-7. Da li SQLAlchemy 2.0 zamenjuje PostgreSQL server? Objasni ulogu klijenta i drajvera.
+**7. Da li SQLAlchemy 2.0 zamenjuje PostgreSQL server? Objasni ulogu klijenta i drajvera.**
 
-- Odgovor: SQLAlchemy 2.0 ne zamenjuje PostgreSQL server. Ona je klijentska biblioteka koja omogućava Python aplikacijama da komuniciraju sa serverom preko odgovarajućeg DBAPI drajvera (npr. psycopg). Draјver prevodi SQLAlchemy upite u SQL koji server može da razume, šalje ih serveru i vraća rezultate nazad klijentu. Server i dalje obrađuje upite i čuva podatke. Ovo jasno razdvaja uloge klijenta i servera, gde klijent generiše i šalje upite, a server ih izvršava i upravlja skladištenjem podataka.
+- Odgovor: SQLAlchemy 2.0 ne zamenjuje PostgreSQL server; ona je klijentski Python alat koji aplikaciji pruža Core i ORM API. SQLAlchemy dijalekt za PostgreSQL prevodi SQLAlchemy izraze u odgovarajući SQL i parametre, dok DBAPI drajver, na primer `psycopg`, uspostavlja vezu, šalje naredbe i parametre kroz PostgreSQL protokol i vraća rezultate ili greške. PostgreSQL server i dalje parsira i izvršava SQL, upravlja transakcijama i čuva bazu; `Engine` i ORM sesija su delovi klijentske strane koji organizuju konekcije i rad aplikacije.
 
 ---
 
@@ -187,6 +201,9 @@ SQLAlchemy 2.0 je Python alat koji može da se poveže sa PostgreSQL-om preko od
 - [PostgreSQL 19 — Tablespaces](https://www.postgresql.org/docs/19/manage-ag-tablespaces.html)
 - [PostgreSQL 19 — `psql`](https://www.postgresql.org/docs/19/app-psql.html)
 - [PostgreSQL 19 — Database Connection Control Functions](https://www.postgresql.org/docs/19/functions-info.html)
+- [PostgreSQL 19 — SQL Conformance](https://www.postgresql.org/docs/19/features.html)
+- [SQLite — Appropriate Uses for SQLite](https://sqlite.org/whentouse.html)
+- [SQLAlchemy 2.0 — Engine Configuration](https://docs.sqlalchemy.org/en/20/core/engines.html)
 - [Izvorna SQLite lekcija: Šta je SQLite](../../sqlite_for_beginners/00_intro/01_what_is_sqlite.md)
 
 ---
