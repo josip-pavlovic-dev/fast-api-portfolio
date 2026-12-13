@@ -18,6 +18,10 @@ Cheatsheet-ovi su referentni izvori koji dopunjuju kurs i namerno obuhvataju i v
 | 3   | [Povezivanje sa PostgreSQL-om pomoću `psql`](./03_connecting_to_postgresql_with_psql.md)                                | Povezivanje sa SQLite bazom                                               | Pregledana              |
 | 4   | [Korišćenje postojeće baze: `psql \connect` i SQLite `ATTACH`](./04_postgresql_switching_databases_vs_sqlite_attach.md) | Otvaranje i priključivanje Chinook baze                                   | Pripremljena za proveru |
 
+## Rečnik termina
+
+[Rečnik termina za oblast 00](./recnik_termina.md) prikuplja stručne pojmove po lekcijama. Početni spisak kandidata zasniva se na lekciji 01, a dopunjava se kada završiš naredne lekcije.
+
 Sve lekcije i prateći kursni materijali za PostgreSQL su završeni. Dalja pitanja o kursu beleže se kao pitanja i detaljni odgovori u [PostgreSQL Q&A folderu](../pitanja_i_odgovori_postgresql/); cheatsheet-ovi se održavaju kao šira referentna literatura.
 
 ## SQL vežbe

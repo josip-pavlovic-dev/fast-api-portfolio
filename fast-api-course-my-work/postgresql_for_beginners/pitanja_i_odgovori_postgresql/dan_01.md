@@ -277,3 +277,47 @@ PostgreSQL koristi klijent-server arhitekturu, ali server ne mora biti na udalje
 SQLAlchemy 2.0 je klijentski Python alat, a ne baza niti server. SQLAlchemy dijalekt za PostgreSQL prevodi Core/ORM izraze u SQL i odgovarajuće parametre. DBAPI drajver, kao što je `psycopg`, otvara DBAPI konekciju, prenosi naredbe i parametre do servera i vraća rezultate ili greške. PostgreSQL server i dalje izvršava SQL i čuva podatke; `Engine` i ORM sesija organizuju klijentsku stranu komunikacije i rad sa konekcijama.
 
 ---
+
+## Pitanje 5
+
+Proveri da li je lekcija koju sam ti poslao potpuno teoretski ispravna pošto sam je dopunjavao. Ako jeste prelazim na sledeću lekciju [01_what_is_postgresql.md](../00_intro/01_what_is_postgresql.md)
+
+---
+
+## Odgovor 5
+
+Pregledao sam celu dopunjenu lekciju. Osnovno objašnjenje je tačno, ali nije bila potpuno precizna u nekoliko detalja, pa sam ih ispravio pre nego što nastaviš dalje.
+
+### Procesni model i direktorijum podataka
+
+Pošto se kursni server izvršava na Linux-u kroz WSL, lekcija sada izričito ograničava opis procesnog modela na to okruženje. Glavni `postgres` proces, poznat i kao `postmaster`, prihvata nove konekcije i pokreće _backend_ proces za svaku klijentsku konekciju; backend obrađuje SQL te konekcije. Pozadinski procesi imaju odvojene uloge: `WAL writer` upisuje WAL podatke na disk, `checkpointer` sprovodi kontrolne tačke, a autovacuum radnici po potrebi izvršavaju `VACUUM` ili `ANALYZE`. `VACUUM` označava prostor mrtvih verzija redova za ponovnu upotrebu, dok `ANALYZE` osvežava statistike planera; običan `VACUUM` uglavnom ne smanjuje fajlove baze niti vraća prostor operativnom sistemu.
+
+Precizirano je i da se serverski procesi koordiniraju pomoću zajedničke memorije, semafora i zaključavanja, a ne kao nezavisni serveri sa zasebnim kopijama baze. Glavni direktorijum podataka klastera ne mora sadržati sve fizičke fajlove: tabela, indeks ili baza dodeljena dodatnom tablespace-u može biti smeštena na drugoj lokaciji. Time se usklađuju objašnjenje deljenih podataka i raniji opis tablespace-a.
+
+### Konekcija, endpoint i WSL
+
+PostgreSQL klijent se povezuje preko TCP host/port kombinacije ili preko lokalnog Unix socket-a. `-p 5433` bira odgovarajući port, uključujući sufiks lokalnog socket-a kada se koristi socket; zato tabela sada ne svodi PostgreSQL izbor endpoint-a na mrežni host i port. U kursnom okruženju je zabeleženo da lokalna Unix socket konekcija koristi `peer` autentifikaciju.
+
+Uklonjena je generalizacija da je TCP/IP često praktičniji zbog WSL mreže. Ako su klijent i server unutar iste WSL distribucije, Unix socket je uobičajena lokalna opcija; TCP/IP je potreban za mrežni pristup ili kada ga konkretna konfiguracija zahteva. Ne postoji univerzalno pravilo da je jedan način uvek praktičniji u svakom WSL podešavanju.
+
+### `search_path`, tok komunikacije i SQLAlchemy
+
+Objašnjenje `search_path` sada navodi da se neimenovani objekat pri kreiranju podrazumevano smešta u prvu postojeću šemu putanje, uz potrebnu privilegiju `CREATE`; nedostatak privilegije izaziva grešku, a ne automatski prelazak u sledeću šemu. Mermaid dijagram je izmenjen tako da razdvaja SQL zahtev od rezultata ili greške i prikazuje da server upravlja klasterom, koji sadrži baze.
+
+SQLAlchemy pasus sada preciznije razlikuje komponente: `Engine` upravlja dijalektom i konekcijama, ORM `Session` koristi `Engine` za rad sa ORM objektima, a DBAPI drajver prenosi naredbe i rezultate između Python procesa i servera. Nijedna od tih komponenti ne zamenjuje PostgreSQL server.
+
+Ostali glavni pojmovi provereni su u kontekstu lekcije: razlika SQL-a i PostgreSQL-a, uloga `psql`, PostgreSQL klastera, baze, šeme, tablespace-a i udaljene konekcije, kao i tipičan model SQLite rada. Dodat je zvanični izvor za PostgreSQL server i pozadinske procese.
+
+**Zaključak:** nakon ovih preciziranja lekcija je teorijski ispravna za uvodni nivo i kursno okruženje. Možeš preći na sledeću lekciju.
+
+### Reference
+
+- [PostgreSQL 19 — How Connections Are Established](https://www.postgresql.org/docs/19/connect-estab.html)
+- [PostgreSQL 19 — The postgres server](https://www.postgresql.org/docs/19/app-postgres.html)
+- [PostgreSQL 19 — Standard Unix Tools](https://www.postgresql.org/docs/19/monitoring-ps.html)
+- [PostgreSQL 19 — Tablespaces](https://www.postgresql.org/docs/19/manage-ag-tablespaces.html)
+- [PostgreSQL 19 — Routine Vacuuming](https://www.postgresql.org/docs/19/routine-vacuuming.html)
+- [PostgreSQL 19 — WAL Configuration](https://www.postgresql.org/docs/19/wal-configuration.html)
+- [Microsoft PostgreSQL extension — Use Psql in the Terminal](https://learn.microsoft.com/en-us/azure/postgresql/development/vs-code-extension/postgresql-terminal)
+- [SQLite — Appropriate Uses for SQLite](https://sqlite.org/whentouse.html)
+- [SQLAlchemy 2.0 — Engine Configuration](https://docs.sqlalchemy.org/en/20/core/engines.html)

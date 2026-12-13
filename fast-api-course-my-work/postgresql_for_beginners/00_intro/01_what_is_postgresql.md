@@ -49,27 +49,59 @@ Početnici često **prave grešku** misleći da pokretanje `psql` automatski pok
 flowchart LR
     terminal["Terminal"] --> psql["psql klijent"]
     app["FastAPI aplikacija"] --> driver["SQLAlchemy + PostgreSQL drajver"]
-    psql --> connection["Konekcija preko socket-a ili TCP-a"]
-    driver --> connection
-    connection --> server["PostgreSQL serverska instanca<br/>(glavni, backend i pozadinski procesi)"]
-    server --> cluster["PostgreSQL klaster"]
-    cluster --> database["Izabrana baza, npr. sql_learning"]
-    database --> result["Rezultat ili poruka o grešci"]
-    result --> psql
-    result --> driver
+    psql -->|"SQL zahtev"| psql_conn["Konekcija"]
+    driver -->|"SQL zahtev i parametri"| driver_conn["Konekcija"]
+    psql_conn -->|"zahtev"| server["PostgreSQL serverska instanca<br/>(glavni, backend i pozadinski procesi)"]
+    driver_conn -->|"zahtev"| server
+    server -->|"rezultat ili greška"| psql_conn
+    server -->|"rezultat ili greška"| driver_conn
+    psql_conn --> psql
+    driver_conn --> driver
+    server -->|"upravlja"| cluster["PostgreSQL klaster"]
+    cluster -->|"sadrži"| database["Izabrana baza, npr. sql_learning"]
 ```
 
-PostgreSQL server upravlja direktorijumom podataka klastera; klijentski programi ne otvaraju niti menjaju fajlove baze direktno, već koriste konekciju. **Tablespace** je objekat koji određuje lokaciju na disku za fizičke fajlove baze, pa fajlovi tabela i indeksa mogu biti smešteni i izvan glavnog direktorijuma podataka.
+**PostgreSQL server** upravlja **direktorijumom podataka klastera** (_data directory_). Klijentski programi ne otvaraju niti menjaju fajlove baze direktno, već koriste konekciju kako bi slali zahteve serveru.
 
-U PostgreSQL terminologiji, **klaster baza podataka** (_database cluster_) je skup baza kojima upravlja jedna pokrenuta PostgreSQL serverska instanca. „Jedna instanca“ ne znači „jedan operativni sistemski proces“: glavni `postgres` proces nadzire server i prihvata konekcije, zaseban _backend_ proces obrađuje svaku klijentsku konekciju, a dodatni pozadinski procesi obavljaju serverske zadatke. Ti procesi zajedno čine jednu instancu i rade nad njenim klasterom baza.
+**Tablespace** je objekat koji **određuje lokaciju na disku za fizičke fajlove baze** (_physical storage location_), pa **fajlovi tabela i indeksa** mogu biti smešteni i izvan glavnog direktorijuma podataka ako je u pitanju dodatni tablespace definisan od strane administratora.
 
-Ne mešaj PostgreSQL-ov **klaster baza podataka** sa distribuiranim klasterom koji čini više servera ili čvorova. `Citus` je PostgreSQL proširenje koje može rasporediti rad preko više čvorova, dok je `CockroachDB` distribuirani relacioni sistem; u tim kontekstima reč „klaster“ opisuje drugačiju arhitekturu.
+U PostgreSQL terminologiji, **klaster baza podataka** (_database cluster_) je skup baza sačuvanih u zajedničkom području podataka i kojima upravlja jedna pokrenuta **PostgreSQL serverska instanca.** Glavni direktorijum podataka klastera ne mora sadržati sve fizičke fajlove: objekti dodeljeni dodatnim tablespace-ovima mogu biti smešteni i na drugim lokacijama.
 
-Na običnoj lokalnoj instalaciji često postoji jedna PostgreSQL serverska instanca koja upravlja jednim klasterom baza. Klaster može sadržati više baza, a svaka baza može sadržati više šema i tabela. Putanja pretrage (`search_path`) je redosled šema koje se proveravaju za ime objekta navedeno bez prefiksa šeme; neizmenjeno ime se razrešava kroz tu putanju, a novi objekat se podrazumevano kreira u prvoj važećoj šemi. Šema `public` je obično uključena u početnu putanju, ali se ona može prilagoditi, pa `public` nije bezuslovno podrazumevana šema u svim podešavanjima. Detalji o bazama, šemama i rolama obrađuju se u narednoj lekciji.
+**NAPOMENA:** „Jedna instanca“ **ne znači** „jedan operativni sistemski proces.“
 
-**Udaljeni PostgreSQL server** je PostgreSQL instanca kojoj klijentski program pristupa sa drugog računara preko mreže. Može raditi na fizičkom serveru, virtuelnoj mašini, VPS-u ili kao upravljana cloud usluga; „udaljeni“ opisuje mrežni odnos klijenta i servera, a ne određenu vrstu hostinga. Mrežne konekcije tipično koriste TCP/IP, po potrebi zaštićen TLS-om, dok je Unix socket lokalni način povezivanja na Unix-sličnim sistemima.
+U ovom kursu koristimo PostgreSQL na Linux-u kroz WSL. U tom okruženju PostgreSQL koristi procesni model po konekciji: glavni `postgres` proces, tradicionalno nazvan `postmaster`, prihvata nove konekcije i pokreće zaseban _backend_ proces za svaku klijentsku konekciju.
 
-Server prima konekcije, proverava autentifikaciju i dozvole, koordinira konkurentan rad klijenata i primenjuje pravila baze. Više klijenata može istovremeno raditi nad istom bazom, ali sama činjenica da je server udaljen ne čini vezu automatski bezbednom: zaštita zavisi od ispravnih rola i privilegija, mrežnih pravila, autentifikacije i odgovarajuće enkripcije. Tačna lokacija i organizacija fajlova ostaju detalj kojim upravlja server.
+- Glavni proces nadzire serversku instancu i prihvata nove konekcije; SQL zahteve obrađuju _backend_ procesi povezani sa klijentima.
+
+- Svaki _backend_ proces obrađuje jednu klijentsku konekciju i izvršava SQL zahteve koji kroz nju stižu. Ovaj opis se odnosi na procesni model PostgreSQL servera u našem Linux/WSL okruženju; ne treba ga predstavljati kao detalj koji važi identično za svaku platformu.
+
+- Dodatni **pozadinski procesi** obavljaju specijalizovane serverske zadatke. Na primer, `WAL writer` upisuje WAL podatke na disk, `checkpointer` sprovodi kontrolne tačke, a `autovacuum` pokreće radnike koji po potrebi izvršavaju `VACUUM` ili `ANALYZE`: `VACUUM` uklanja mrtve verzije redova koje više nisu potrebne nijednoj transakciji i označava njihov prostor za ponovnu upotrebu, dok `ANALYZE` osvežava statistike za planer upita. Običan `VACUUM` uglavnom ne smanjuje fizičku veličinu fajla niti vraća taj prostor operativnom sistemu. To nisu klijentski _backend_ procesi i njihove uloge se razlikuju.
+
+Svi ovi procesi **zajedno** čine jednu instancu i rade nad istim klasterom baza. Backend procesi koordiniraju konkurentan pristup, između ostalog, pomoću zajedničke memorije, semafora i zaključavanja; ne rade kao nezavisni serveri sa zasebnim kopijama baze. Fizičke datoteke kojima upravlja server nalaze se u direktorijumu podataka i, kada su objekti dodeljeni tablespace-u, na njegovoj lokaciji.
+
+Ne mešaj `PostgreSQL`-ov **klaster baza podataka** sa **distribuiranim klasterom** koji čini više servera ili čvorova. `Citus` je `PostgreSQL` **proširenje koje može rasporediti rad preko više čvorova/nodova**, dok je `CockroachDB` distribuirani relacioni sistem. U tim kontekstima reč „klaster“ opisuje drugačiju arhitekturu.
+
+Mi koristimo **lokalni klaster baza podataka** kojom upravlja jedna PostgreSQL serverska instanca na lokalnom računaru.
+
+Na **običnoj lokalnoj instalaciji** često postoji **jedna PostgreSQL serverska instanca koja upravlja jednim klasterom baza.**
+
+**Klaster** može sadržati **više baza**, a svaka **baza** može sadržati više **šema i tabela.**
+
+**Putanja pretrage** (`search_path`) je redosled šema koje se proveravaju za ime objekta navedeno bez prefiksa šeme. Neizmenjeno ime se razrešava kroz tu putanju, a novi objekat se bez eksplicitnog prefiksa šeme podrazumevano kreira u prvoj postojećoj šemi iz putanje. Korisniku je i dalje potrebna privilegija `CREATE` u ciljnoj šemi; nedostatak te privilegije izaziva grešku, a ne automatski prelazak na sledeću šemu. Šema `public` je obično uključena u početnu putanju, ali se ona može prilagoditi, pa `public` nije bezuslovno podrazumevana šema u svim podešavanjima.
+
+Detalji o **bazama, šemama i rolama** obrađuju se u narednoj lekciji.
+
+**Udaljeni PostgreSQL server** je `PostgreSQL` **serverska instanca kojoj klijentski program pristupa sa drugog računara preko mreže.**
+
+**Udaljeni `PostgreSQL` server** može raditi na **fizičkom serveru** (dedikovanom ili deljenom), **virtuelnoj mašini** (npr. `VirtualBox`, `VMware`), **Virtual Private Server-u** (`VPS`-u) ili kao **kupljena cloud usluga** (`Amazon RDS`, `Google Cloud SQL`, `Azure Database for PostgreSQL`).
+
+Termin **„udaljeni“ opisuje mrežni odnos klijenta i servera, a ne određenu vrstu hostinga.** Česta greška je pretpostaviti da je veza automatski bezbedna samo zato što je server udaljen. Za bezbednu komunikaciju i dalje je potrebno koristiti odgovarajuće mrežne protokole i enkripciju.
+
+Što se tiče **mrežnih konekcija**, tipično se koriste **Transmission Control Protocol/Internet Protocol** (`TCP/IP`), po potrebi zaštićen **Transport Layer Security-jem** (`TLS`-om), dok je **Unix socket** (`Unix domain socket`, `UDS`, `AF_UNIX`) **lokalni način povezivanja** na Unix-sličnim sistemima (npr. Linux, macOS, BSD, itd.).
+
+**NAPOMENA:** Ako su PostgreSQL server i klijent pokrenuti unutar iste WSL distribucije, Unix socket je lokalna opcija i ne zahteva TCP/IP. TCP/IP se koristi kada se klijent povezuje preko mreže ili kada konkretna konfiguracija to zahteva. WSL mrežno ponašanje zavisi od toga gde se nalaze klijent i server i od podešavanja sistema, zato nije tačno unapred tvrditi da je TCP/IP uvek praktičniji.
+
+Takođe je bitno napomenuti da **server prima konekcije, proverava autentifikaciju i dozvole, koordinira konkurentan rad klijenata i primenjuje pravila baze.** Više klijenata može istovremeno raditi nad istom bazom, ali sama činjenica da je server udaljen ne čini vezu automatski bezbednom: zaštita zavisi od ispravnih rola i privilegija, mrežnih pravila, autentifikacije i odgovarajuće enkripcije. **Tačna lokacija i organizacija fajlova ostaju detalj kojim upravlja server.**
 
 **NAPOMENA:** U PostgreSQL-u termini **klaster**, **baza**, **šema** i **rola** imaju specifična značenja i biće detaljnije objašnjeni u narednoj lekciji.
 
@@ -79,12 +111,12 @@ Server prima konekcije, proverava autentifikaciju i dozvole, koordinira konkuren
 
 U tipičnom SQLite radu aplikacija ili `sqlite3` CLI koristi SQLite biblioteku koja se izvršava unutar procesa klijenta i pristupa fajlu baze. PostgreSQL radi kao poseban serverski proces: `psql` ili aplikacija povezuje se sa serverom, a server upravlja bazama i fajlovima.
 
-| Pitanje                        | SQLite u tipičnom lokalnom radu                             | PostgreSQL                                                    |
-| ------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| Ko obrađuje SQL?               | SQLite biblioteka u procesu aplikacije ili CLI-ja           | Zaseban PostgreSQL serverski proces                           |
-| Kako klijent bira bazu?        | Otvara putanju do fajla baze                                | Povezuje se na server, port i bazu                            |
-| Da li je CLI server?           | Ne; `sqlite3` CLI je klijent koji koristi SQLite biblioteku | Ne; `psql` je klijent koji se povezuje sa PostgreSQL serverom |
-| Gde se čuvaju fizički fajlovi? | U fajlu ili fajlovima kojima SQLite upravlja                | U PostgreSQL direktorijumu podataka kojim upravlja server     |
+| Pitanje                        | SQLite u tipičnom lokalnom radu                             | PostgreSQL                                                                       |
+| ------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Ko obrađuje SQL?               | SQLite biblioteka u procesu aplikacije ili CLI-ja           | Zaseban PostgreSQL serverski proces                                              |
+| Kako klijent bira bazu?        | Otvara putanju do fajla baze                                | Povezuje se na serverski endpoint (TCP host/port ili lokalni socket) i bira bazu |
+| Da li je CLI server?           | Ne; `sqlite3` CLI je klijent koji koristi SQLite biblioteku | Ne; `psql` je klijent koji se povezuje sa PostgreSQL serverom                    |
+| Gde se čuvaju fizički fajlovi? | U fajlu ili fajlovima kojima SQLite upravlja                | U PostgreSQL direktorijumu podataka kojim upravlja server                        |
 
 SQLite CLI može da otvori fajl kao glavnu bazu ili da u konekciji koristi `ATTACH DATABASE`. PostgreSQL `psql` komanda `\connect` odnosno `\c` uspostavlja konekciju sa drugom bazom; to nije isto što i SQLite `ATTACH`. PostgreSQL uobičajeno povezuje jednu sesiju sa jednom bazom, dok šeme organizuju tabele unutar te baze. Ove razlike ćemo razraditi u planiranim lekcijama o povezivanju i radu sa postojećom bazom.
 
@@ -104,7 +136,7 @@ Ta komanda se izvršava u terminalu, pre ulaska u `psql`. Zatim se poveži sa be
 psql -X -h /var/run/postgresql -p 5433 -d sql_learning
 ```
 
-Ovde `-X` sprečava učitavanje ličnog `psql` startup fajla, `-h /var/run/postgresql` bira lokalni Unix socket direktorijum, `-p 5433` bira PostgreSQL 19 klaster, a `-d sql_learning` bira bazu. U ovom lokalnom okruženju konekcija preko Unix socket-a koristi podešenu lokalnu autentifikaciju; to ne znači da je svaka rola automatski dozvoljena.
+Ovde `-X` sprečava učitavanje ličnog `psql` startup fajla, `-h /var/run/postgresql` bira lokalni Unix socket direktorijum, `-p 5433` bira odgovarajući socket/server endpoint za PostgreSQL 19, a `-d sql_learning` bira bazu. U ovom lokalnom okruženju konekcija preko Unix socket-a koristi `peer` autentifikaciju; to ne znači da je svaka rola automatski dozvoljena.
 
 U `psql` promptu prikaži aktivnu konekciju i proveri server:
 
@@ -155,7 +187,7 @@ Ovo nisu apsolutna pravila izbora: SQLite se može koristiti u web aplikaciji, a
 
 ## SQLAlchemy 2.0 veza
 
-SQLAlchemy 2.0 je Python alat koji može da se poveže sa PostgreSQL-om preko odgovarajućeg DBAPI drajvera, kao što je psycopg. SQLAlchemy `Engine` i ORM sesija su klijentske komponente: šalju SQL serveru i obrađuju njegove rezultate, ali nisu PostgreSQL server, ne čuvaju fajlove baze i ne zamenjuju `psql`. U ovom prvom uvodu ne menjamo aplikacione modele niti pokrećemo SQLAlchemy vežbu.
+SQLAlchemy 2.0 je Python alat koji može da se poveže sa PostgreSQL-om preko odgovarajućeg DBAPI drajvera, kao što je `psycopg`. `Engine` upravlja dijalektom, konekcijama i njihovim skupom, dok ORM `Session` organizuje rad aplikacije sa ORM objektima i koristi `Engine` za izvršavanje naredbi. DBAPI drajver obavlja prenos naredbi i rezultata između Python procesa i servera. Sve su to klijentske komponente: nisu PostgreSQL server, ne čuvaju fajlove baze i ne zamenjuju `psql`. U ovom prvom uvodu ne menjamo aplikacione modele niti pokrećemo SQLAlchemy vežbu.
 
 ---
 
@@ -197,6 +229,10 @@ SQLAlchemy 2.0 je Python alat koji može da se poveže sa PostgreSQL-om preko od
 - [PostgreSQL 19 — Tutorial: Concepts](https://www.postgresql.org/docs/19/tutorial-concepts.html)
 - [PostgreSQL 19 — Architectural Fundamentals](https://www.postgresql.org/docs/19/tutorial-arch.html)
 - [PostgreSQL 19 — How Connections Are Established](https://www.postgresql.org/docs/19/connect-estab.html)
+- [PostgreSQL 19 — The postgres server](https://www.postgresql.org/docs/19/app-postgres.html)
+- [PostgreSQL 19 — Standard Unix Tools](https://www.postgresql.org/docs/19/monitoring-ps.html)
+- [PostgreSQL 19 — Routine Vacuuming](https://www.postgresql.org/docs/19/routine-vacuuming.html)
+- [PostgreSQL 19 — WAL Configuration](https://www.postgresql.org/docs/19/wal-configuration.html)
 - [PostgreSQL 19 — Schemas and the Search Path](https://www.postgresql.org/docs/19/ddl-schemas.html#DDL-SCHEMAS-PATH)
 - [PostgreSQL 19 — Tablespaces](https://www.postgresql.org/docs/19/manage-ag-tablespaces.html)
 - [PostgreSQL 19 — `psql`](https://www.postgresql.org/docs/19/app-psql.html)
