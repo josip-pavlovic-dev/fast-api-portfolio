@@ -294,11 +294,15 @@ Pošto se kursni server izvršava na Linux-u kroz WSL, lekcija sada izričito og
 
 Precizirano je i da se serverski procesi koordiniraju pomoću zajedničke memorije, semafora i zaključavanja, a ne kao nezavisni serveri sa zasebnim kopijama baze. Glavni direktorijum podataka klastera ne mora sadržati sve fizičke fajlove: tabela, indeks ili baza dodeljena dodatnom tablespace-u može biti smeštena na drugoj lokaciji. Time se usklađuju objašnjenje deljenih podataka i raniji opis tablespace-a.
 
+---
+
 ### Konekcija, endpoint i WSL
 
 PostgreSQL klijent se povezuje preko TCP host/port kombinacije ili preko lokalnog Unix socket-a. `-p 5433` bira odgovarajući port, uključujući sufiks lokalnog socket-a kada se koristi socket; zato tabela sada ne svodi PostgreSQL izbor endpoint-a na mrežni host i port. U kursnom okruženju je zabeleženo da lokalna Unix socket konekcija koristi `peer` autentifikaciju.
 
 Uklonjena je generalizacija da je TCP/IP često praktičniji zbog WSL mreže. Ako su klijent i server unutar iste WSL distribucije, Unix socket je uobičajena lokalna opcija; TCP/IP je potreban za mrežni pristup ili kada ga konkretna konfiguracija zahteva. Ne postoji univerzalno pravilo da je jedan način uvek praktičniji u svakom WSL podešavanju.
+
+---
 
 ### `search_path`, tok komunikacije i SQLAlchemy
 
@@ -310,14 +314,104 @@ Ostali glavni pojmovi provereni su u kontekstu lekcije: razlika SQL-a i PostgreS
 
 **Zaključak:** nakon ovih preciziranja lekcija je teorijski ispravna za uvodni nivo i kursno okruženje. Možeš preći na sledeću lekciju.
 
-### Reference
+---
 
-- [PostgreSQL 19 — How Connections Are Established](https://www.postgresql.org/docs/19/connect-estab.html)
-- [PostgreSQL 19 — The postgres server](https://www.postgresql.org/docs/19/app-postgres.html)
-- [PostgreSQL 19 — Standard Unix Tools](https://www.postgresql.org/docs/19/monitoring-ps.html)
-- [PostgreSQL 19 — Tablespaces](https://www.postgresql.org/docs/19/manage-ag-tablespaces.html)
-- [PostgreSQL 19 — Routine Vacuuming](https://www.postgresql.org/docs/19/routine-vacuuming.html)
-- [PostgreSQL 19 — WAL Configuration](https://www.postgresql.org/docs/19/wal-configuration.html)
-- [Microsoft PostgreSQL extension — Use Psql in the Terminal](https://learn.microsoft.com/en-us/azure/postgresql/development/vs-code-extension/postgresql-terminal)
-- [SQLite — Appropriate Uses for SQLite](https://sqlite.org/whentouse.html)
-- [SQLAlchemy 2.0 — Engine Configuration](https://docs.sqlalchemy.org/en/20/core/engines.html)
+## Pitanje 6
+
+Kako da izađem iz pager-a a da ne izađem iz psql?
+
+```sql
+SELECT current_database() AS database_name,
+       current_user AS database_role,
+       version() AS server_version;
+```
+
+---
+
+## Odgovor 6
+
+U `psql` terminalu, kada se rezultat SQL upita prikaže u pager-u i vidi se `(END)` na dnu, to znači da je izlaz trenutno otvoren u pager-u, obično programu `less`. Da bi izašao iz pager-a a da ne zatvoriš `psql` sesiju, dovoljno je pritisnuti malo slovo `q`.
+
+---
+
+### Zašto je rezultat bio preširok
+
+Na slici se vidi `(END)` na dnu terminala. To znači da je izlaz trenutno otvoren u pager-u, obično programu `less`; to nije zaseban PostgreSQL ekran niti je `psql` zatvorio sesiju. Rezultat je širok zato što `version()` vraća dugačak opis servera, uključujući izdanje, sistemski paket i podatke o kompajliranju. `psql` zato proširuje poslednju kolonu i može prikazati tabelu u pager-u.
+
+Za kratak pregled koristi `current_setting('server_version')`, koji vraća sažetiji identifikator verzije. U `psql` terminalu najpre isključi pager za trenutnu sesiju, pa pokreni:
+
+```text
+\pset pager off
+```
+
+```sql
+SELECT current_database() AS database_name,
+       current_user AS database_role,
+       current_setting('server_version') AS server_version;
+```
+
+U proveri nad kursnim serverom rezultat je pravilno poravnata tabela:
+
+```text
+ database_name |   database_role   |          server_version
+---------------+-------------------+----------------------------------
+ sql_learning  | jole-pavlovic-dev | 19.0 (Ubuntu 19.0-2.pgdg24.04+1)
+(1 row)
+```
+
+`\pset pager off` utiče samo na prikaz u trenutnoj `psql` sesiji; ne menja bazu niti server. Ako kasnije želiš da se dugi rezultati ponovo otvaraju u pager-u, unesi `\pset pager on`. Ako ti je potrebna puna informacija iz `version()`, možeš je prikazati u proširenom rasporedu pomoću `\x auto`; vrati standardni horizontalni prikaz pomoću `\x off`.
+
+---
+
+### Kako zatvoriti prikaz, a ostati u `psql`
+
+Dok vidiš `(END)`, pritisni malo slovo `q`. Time zatvaraš samo pager i vraćaš se na `psql` prompt; sama sesija i konekcija ostaju otvorene. Kada vidiš `sql_learning=>` ili drugi `psql` prompt, možeš odmah uneti sledeći SQL upit.
+
+Nemoj unositi `\q` ako želiš da ostaneš u `psql`: ta meta-komanda završava `psql` sesiju. `Ctrl+D` takođe može poslati EOF i zatvoriti klijentski proces. Ako je pager već zatvoren i prompt je vidljiv, ne moraš ništa posebno da „izađeš“ — `psql` je spreman za sledeću komandu.
+
+U lekciji [01_what_is_postgresql.md](../00_intro/01_what_is_postgresql.md) primer je ažuriran da koristi kompaktnu verziju servera, a dodato je i objašnjenje kako privremeno isključiti pager i kako prikazati punu verziju kada je potrebna.
+
+---
+
+## Pitanje 7
+
+Koje opcije za formatiranje izlaza u `psql` terminalu postoje, slične SQLite `.mode` komandi?
+
+---
+
+## Odgovor 7
+
+U `psql`-u je najbliži ekvivalent SQLite CLI komandi `.mode` meta-komanda `\pset`, kojom podešavaš format i izgled rezultata. Nije potpuno ista komanda i opcije se ne poklapaju jedan-na-jedan, ali obe menjaju način na koji klijentski terminal prikazuje rezultate; ne menjaju bazu niti server.
+
+Za čitljivu tabelu, približno kao SQLite `.mode box`, unesi u interaktivni `psql` prompt:
+
+```text
+\pset format aligned
+\pset border 2
+\pset linestyle unicode
+\pset pager off
+```
+
+- `\pset format aligned` prikazuje poravnate kolone i predstavlja uobičajeni tabelarni režim `psql`-a.
+- `\pset border 2` uključuje spoljne ivice i unutrašnje razdelnike tabele.
+- `\pset linestyle unicode` koristi Unicode linije umesto ASCII znakova. Ako terminal ne prikazuje Unicode pravilno, koristi `\pset linestyle ascii`.
+- `\pset pager off` isključuje pager samo za trenutnu sesiju; ova opcija ne bira oblik tabele, već sprečava otvaranje zasebnog prikaza za duži izlaz. Kasnije ga možeš vratiti sa `\pset pager on`.
+
+Podešavanja formata možeš proveriti pokretanjem `\pset` bez argumenata. Važe samo u toj `psql` sesiji, osim ako ih sam ne upišeš u svoj `~/.psqlrc` fajl. Posle podešavanja prethodni upit daje, na primer:
+
+```text
+┌───────────────┬───────────────────┬──────────────────────────────────┐
+│ database_name │   database_role   │          server_version          │
+├───────────────┼───────────────────┼──────────────────────────────────┤
+│ sql_learning  │ jole-pavlovic-dev │ 19.0 (Ubuntu 19.0-2.pgdg24.04+1) │
+└───────────────┴───────────────────┴──────────────────────────────────┘
+(1 row)
+```
+
+Ostali korisni formati su `\pset format unaligned` za redove razdvojene separatorom, `\pset format csv` za CSV prikaz, `\pset format wrapped` za prelamanje širokog sadržaja i `\pset format html` za HTML tabelu. Za mašinski obrađive podatke koristi CSV format ili odgovarajući izvoz, a ne tabelarni prikaz `aligned`.
+
+Ako je problem samo to što je tabela preširoka za ekran, možeš umesto promene formata probati `\x auto`. Tada `psql` automatski koristi prošireni prikaz kada tabela ne staje u širinu terminala. `\x off` vraća običan horizontalni prikaz. `\pset format` bira format izlaza, dok `\pset pager` upravlja time da li se dugačak izlaz otvara u pager-u.
+
+Ove opcije su `psql` meta-komande: unose se u `psql` prompt, počinju obrnutom kosom crtom i ne završavaju se tačka-zarezom.
+
+---
