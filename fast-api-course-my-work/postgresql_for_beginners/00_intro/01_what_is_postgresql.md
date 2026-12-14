@@ -14,11 +14,11 @@ Primeri su samo za čitanje i koriste PostgreSQL 19 klaster na portu `5433`, baz
 
 **Relacioni DBMS** (RDBMS - _Relational Database Management System_) je softver koji **organizuje podatke u relacije** koje se obično predstavljaju **tabelama, kolonama i redovima**, a veze među podacima opisuju se **ključevima i ograničenjima.**
 
-`PostgreSQL` je **objektno-relacioni sistem za upravljanje bazom podataka** (ORDBMS): njegov osnovni model je relacioni, a podržava i proširenja poput korisnički definisanih tipova. Serverski deo upravlja bazama i njihovim objektima (**tabelama, indeksima, sekvencama, funkcijama i slično**), proverava autentifikaciju i dozvole i izvršava upite koje šalju klijenti (**programi koji se povezuju sa serverom**, npr. `psql` ili `FastAPI` aplikacija).
+`PostgreSQL` je **objektno-relacioni sistem za upravljanje bazom podataka** (ORDBMS): njegov osnovni model je relacioni, a podržava i proširenja poput korisnički definisanih tipova. Serverski deo upravlja bazama i njihovim objektima (**tabelama, indeksima, sekvencama, funkcijama i slično**). Pri povezivanju proverava autentifikaciju i pravo pristupa izabranoj bazi, a pri izvršavanju naredbi proverava privilegije potrebne za pristup objektima i operacije. Klijenti su programi koji se povezuju sa serverom, npr. `psql` ili `FastAPI` aplikacija.
 
 `SQL` je **standardizovani jezik** za definisanje strukture, upite i promene podataka u relacionim bazama. PostgreSQL podržava veliki deo SQL standarda i dodaje sopstvena proširenja, pa činjenica da različiti sistemi koriste SQL ne znači da je svaka njihova naredba potpuno prenosiva između sistema.
 
-PostgreSQL softverska distribucija obuhvata **serverski program i prateće alate**, uključujući klijentski program `psql`. Server upravlja bazama i obrađuje upite; `psql` je odvojen program koji serveru šalje SQL naredbe i prikazuje rezultate.
+PostgreSQL projekat distribuira **serverski program i prateće klijentske alate**, uključujući `psql`. To su odvojeni programi; operativni sistem može da ih isporučuje u zasebnim paketima, pa instalacija servera ne garantuje da je `psql` instaliran u istom okruženju.
 
 | Pojam             | Šta predstavlja                                          | Primer                                       |
 | ----------------- | -------------------------------------------------------- | -------------------------------------------- |
@@ -43,7 +43,7 @@ Početnici često **prave grešku** misleći da pokretanje `psql` automatski pok
 
 ## Kako klijent komunicira sa PostgreSQL serverom?
 
-**Klijent** šalje zahtev preko **konekcije**. **Konekcija** može koristiti **mrežni `TCP` protokol ili lokalni `Unix socket`**. U oba slučaja zahtev obrađuje **`PostgreSQL` server**. Server **proverava** konekciju i dozvole, **izvršava** `SQL` upite u izabranoj bazi i **vraća** rezultate klijentu.
+**Klijent** šalje zahtev preko **konekcije**. **Konekcija** može koristiti **mrežni `TCP` protokol ili lokalni `Unix socket`**. U oba slučaja zahtev obrađuje **`PostgreSQL` server**. Server proverava autentifikaciju i pravo povezivanja sa bazom, izvršava SQL upite i proverava potrebne privilegije za operacije nad objektima, pa klijentu vraća rezultat ili grešku.
 
 ```mermaid
 flowchart LR
@@ -87,23 +87,15 @@ Na **običnoj lokalnoj instalaciji** često postoji **jedna PostgreSQL serverska
 
 **Klaster** može sadržati **više baza**, a svaka **baza** može sadržati više **šema i tabela.**
 
-**Putanja pretrage** (`search_path`) je redosled šema koje se proveravaju za ime objekta navedeno bez prefiksa šeme. Neizmenjeno ime se razrešava kroz tu putanju, a novi objekat se bez eksplicitnog prefiksa šeme podrazumevano kreira u prvoj postojećoj šemi iz putanje. Korisniku je i dalje potrebna privilegija `CREATE` u ciljnoj šemi; nedostatak te privilegije izaziva grešku, a ne automatski prelazak na sledeću šemu. Šema `public` je obično uključena u početnu putanju, ali se ona može prilagoditi, pa `public` nije bezuslovno podrazumevana šema u svim podešavanjima.
+`search_path` utiče na razrešavanje imena objekata koja nisu napisana sa prefiksom šeme. Njegov odnos sa šemama i privilegijama objašnjen je detaljnije u [sledećoj lekciji](./02_postgresql_cluster_database_schema_roles.md).
 
-Detalji o **bazama, šemama i rolama** obrađuju se u narednoj lekciji.
+Detalji o **bazama, šemama i rolama** obrađuju se u [narednoj lekciji](./02_postgresql_cluster_database_schema_roles.md).
 
 **Udaljeni PostgreSQL server** je `PostgreSQL` **serverska instanca kojoj klijentski program pristupa sa drugog računara preko mreže.**
 
-**Udaljeni `PostgreSQL` server** može raditi na **fizičkom serveru** (dedikovanom ili deljenom), **virtuelnoj mašini** (npr. `VirtualBox`, `VMware`), **Virtual Private Server-u** (`VPS`-u) ili kao **kupljena cloud usluga** (`Amazon RDS`, `Google Cloud SQL`, `Azure Database for PostgreSQL`).
+Klijent može da se poveže sa serverom na istom računaru ili sa udaljenim serverom preko mreže. Za lokalnu vezu može se koristiti Unix socket, a za mrežnu vezu TCP/IP; udaljenost sama po sebi ne garantuje bezbednost. Detalji o izboru endpoint-a i autentifikaciji pripadaju [lekciji o povezivanju pomoću `psql`](./03_connecting_to_postgresql_with_psql.md).
 
-Termin **„udaljeni“ opisuje mrežni odnos klijenta i servera, a ne određenu vrstu hostinga.** Česta greška je pretpostaviti da je veza automatski bezbedna samo zato što je server udaljen. Za bezbednu komunikaciju i dalje je potrebno koristiti odgovarajuće mrežne protokole i enkripciju.
-
-Što se tiče **mrežnih konekcija**, tipično se koriste **Transmission Control Protocol/Internet Protocol** (`TCP/IP`), po potrebi zaštićen **Transport Layer Security-jem** (`TLS`-om), dok je **Unix socket** (`Unix domain socket`, `UDS`, `AF_UNIX`) **lokalni način povezivanja** na Unix-sličnim sistemima (npr. Linux, macOS, BSD, itd.).
-
-**NAPOMENA:** Ako su PostgreSQL server i klijent pokrenuti unutar iste WSL distribucije, Unix socket je lokalna opcija i ne zahteva TCP/IP. TCP/IP se koristi kada se klijent povezuje preko mreže ili kada konkretna konfiguracija to zahteva. WSL mrežno ponašanje zavisi od toga gde se nalaze klijent i server i od podešavanja sistema, zato nije tačno unapred tvrditi da je TCP/IP uvek praktičniji.
-
-Takođe je bitno napomenuti da **server prima konekcije, proverava autentifikaciju i dozvole, koordinira konkurentan rad klijenata i primenjuje pravila baze.** Više klijenata može istovremeno raditi nad istom bazom, ali sama činjenica da je server udaljen ne čini vezu automatski bezbednom: zaštita zavisi od ispravnih rola i privilegija, mrežnih pravila, autentifikacije i odgovarajuće enkripcije. **Tačna lokacija i organizacija fajlova ostaju detalj kojim upravlja server.**
-
-**NAPOMENA:** U PostgreSQL-u termini **klaster**, **baza**, **šema** i **rola** imaju specifična značenja i biće detaljnije objašnjeni u narednoj lekciji.
+**NAPOMENA:** U PostgreSQL-u termini **klaster**, **baza**, **šema** i **rola** imaju specifična značenja i detaljnije su objašnjeni u [lekciji o klasterima, bazama, šemama i rolama](./02_postgresql_cluster_database_schema_roles.md).
 
 ---
 
@@ -118,78 +110,27 @@ U tipičnom SQLite radu aplikacija ili `sqlite3` CLI koristi SQLite biblioteku k
 | Da li je CLI server?           | Ne; `sqlite3` CLI je klijent koji koristi SQLite biblioteku | Ne; `psql` je klijent koji se povezuje sa PostgreSQL serverom                    |
 | Gde se čuvaju fizički fajlovi? | U fajlu ili fajlovima kojima SQLite upravlja                | U PostgreSQL direktorijumu podataka kojim upravlja server                        |
 
-SQLite CLI može da otvori fajl kao glavnu bazu ili da u konekciji koristi `ATTACH DATABASE`. PostgreSQL `psql` komanda `\connect` odnosno `\c` uspostavlja konekciju sa drugom bazom; to nije isto što i SQLite `ATTACH`. PostgreSQL uobičajeno povezuje jednu sesiju sa jednom bazom, dok šeme organizuju tabele unutar te baze. Ove razlike ćemo razraditi u planiranim lekcijama o povezivanju i radu sa postojećom bazom.
+SQLite CLI može da otvori fajl kao glavnu bazu ili da koristi `ATTACH DATABASE`, dok `psql` može da se poveže sa drugom PostgreSQL bazom pomoću `\connect` (`\c`). Razliku između ova dva postupka detaljnije obrađuje [lekcija o `\connect` i SQLite `ATTACH`](./04_postgresql_switching_databases_vs_sqlite_attach.md).
 
 ---
 
 ## Proveri klijenta i server u ovom kursu
 
-Iz korena repozitorijuma možeš u terminalu proveriti verziju instaliranog `psql` klijenta:
+`psql --version` prikazuje verziju lokalnog klijenta bez povezivanja sa serverom. SQL upit `SELECT version()` prikazuje verziju aktivnog PostgreSQL servera; to su odvojene komponente i njihove verzije mogu da se razlikuju.
 
 ```bash
 psql --version
 ```
 
-Ta komanda se izvršava u terminalu, pre ulaska u `psql`. Zatim se poveži sa bezbednom bazom za samostalne primere:
-
-```bash
-psql -X -h /var/run/postgresql -p 5433 -d sql_learning
-```
-
-Ovde `-X` sprečava učitavanje ličnog `psql` startup fajla, `-h /var/run/postgresql` bira lokalni Unix socket direktorijum, `-p 5433` bira odgovarajući socket/server endpoint za PostgreSQL 19, a `-d sql_learning` bira bazu. U ovom lokalnom okruženju konekcija preko Unix socket-a koristi `peer` autentifikaciju; to ne znači da je svaka rola automatski dozvoljena.
-
-U `psql` promptu prikaži aktivnu konekciju i proveri server:
-
-```text
-\conninfo
-```
-
-Za kratku proveru verzije i tabelarni prikaz u trenutnom `psql` terminalu isključi pager:
-
-```text
-\pset pager off
-```
-
-Ova `psql` meta-komanda važi samo za aktivnu sesiju; pager možeš ponovo uključiti komandom `\pset pager on`. Zatim pokreni upit:
+Posle povezivanja sa serverom, proveru možeš da pokreneš ovim upitom:
 
 ```sql
-SELECT current_database() AS database_name,
-       current_user AS database_role,
-       current_setting('server_version') AS server_version;
+SELECT version();
 ```
 
-`psql --version` prikazuje verziju **klijentskog programa** na računaru. `SELECT version()` prikazuje verziju **servera** sa dodatnim detaljima o izgradnji; dugačak tekst može znatno proširiti rezultat i otvoriti pager. `current_setting('server_version')` daje kraći prikaz verzije servera, pogodniji za ovu tabelu. Klijentska i serverska verzija ne moraju uvek biti iste; verzijski zavisno ponašanje određuje server. `\conninfo` i `\pset` su `psql` meta-komande i ne završavaju se tačka-zarezom, dok je `SELECT` SQL naredba i završava se tačka-zarezom. Ako ipak želiš ceo rezultat `version()` u terminalu, `\x auto` prebacuje preširok rezultat u prošireni prikaz; vrati standardni tabelarni prikaz sa `\x off`.
+Upit je samo za čitanje. Kursni primeri ciljaju PostgreSQL 19 na portu `5433`; detalje o izboru porta, baze i role, Unix socket-u naspram TCP-a i autentifikaciji obrađuje [lekcija o povezivanju pomoću `psql`](./03_connecting_to_postgresql_with_psql.md). Pojmovi klastera, baze, šeme i role detaljnije su obrađeni u [lekciji 02](./02_postgresql_cluster_database_schema_roles.md), a razlika između `\connect` i SQLite `ATTACH` u [lekciji 04](./04_postgresql_switching_databases_vs_sqlite_attach.md).
 
-| Provera                                    | Gde se izvršava                     | Šta proverava                                     |
-| ------------------------------------------ | ----------------------------------- | ------------------------------------------------- |
-| `psql --version`                           | Terminal, pre povezivanja           | Verziju instaliranog klijenta                     |
-| `\conninfo`                                | `psql` prompt                       | Aktivnu konekciju, bazu, rolu i način povezivanja |
-| `SELECT version();`                        | `psql` prompt ili drugi SQL klijent | Verziju PostgreSQL servera                        |
-| `SELECT current_database(), current_user;` | `psql` prompt ili drugi SQL klijent | Bazu i PostgreSQL rolu aktivne sesije             |
-
-Prva vežba u [PostgreSQL CLI folderu](../playground/cli/README.md) pokreće ove provere zajedno. Svi upiti su samo za čitanje; ne kreiraju tabele, ne menjaju podatke i ne zahtevaju Chinook bazu.
-
----
-
-### Pokretanje `psql` CLI-ja iz PostgreSQL ekstenzije
-
-**Microsoft PostgreSQL ekstenzija** može da otvori interaktivni `psql` terminal za izabranu bazu. U prikazu **PostgreSQL** poveži se sa odgovarajućim serverom, zatim u stablu **Connections** klikni desnim tasterom na čvor baze i izaberi **Connect with PSQL**. Isto možeš pokrenuti iz **Command Palette**-a izborom komande **PGSQL: Connect with PSQL**. VS Code otvara task terminal nazvan `PSQL: <ime profila>`; u njemu radiš sa pravim `psql` promptom i možeš da uneseš `\conninfo`, a ne samo `SQL` upite. Ovo je interaktivna sesija, pa možeš koristiti sve `psql` meta-komande i SQL upite direktno. Komanda **Run file with PSQL** ima drugu namenu: izvršava otvoreni SQL fajl umesto da otvori interaktivnu sesiju.
-
-Pre povezivanja **proveri profil ekstenzije:**
-
-- Kurs koristi `PostgreSQL 19` na portu `5433` i bazu `sql_learning`, dok je podrazumevani `PostgreSQL` port često `5432`.
-- Ekstenzija pokreće `psql` sa podacima profila, zato profil mora odgovarati načinu autentifikacije koji server dozvoljava.
-- Kursna lokalna konekcija je proverena preko Unix socket-a `/var/run/postgresql` i `peer` autentifikacije.
-
-**NAPOMENA:** Ako polje za host u profilu **prihvata** putanju `socket`-a, izaberi je. Ako profil **ne može da koristi taj način autentifikacije**, nemoj menjati serverovu autentifikaciju samo zbog ekstenzije, već koristi prethodno prikazanu proverenu terminalsku komandu.
-
-Ekstenzija koristi instalirani `psql` klijent u svom okruženju. Ako prijavi da **ne može da pronađe izvršnu datoteku**, prvo proveri `psql --version` u WSL terminalu. Ako je potrebno, podesi `pgsql.pgBinaryDirs` (npr. `"pgsql.pgBinaryDirs": ["/usr/bin"]`) u `settings.json`- fajlu na direktorijum koji sadrži `psql` i ponovo učitaj VS Code. Nema potrebe instalirati drugi klijent ako postojeći WSL `psql` radi.
-
-U `psql` promptu `\conninfo` prikazuje **detalje aktivne konekcije.** U ovom `PostgreSQL 19` okruženju rezultat je formatirana tabela. Komanda ne kreira fajl niti menja bazu. Ako je izlaz ranije preusmeren pomoću `\o`, unesi `\o` bez imena fajla da ga vratiš u terminal. `\o` bez imena fajla poništava preusmeravanje izlaza.
-
-Ako se rezultat prikazuje u `pager`-u i **prompt/izlaz** još nije vidljiv, pritisni `q` da se vratiš na `psql` prompt. Ako je prompt već prikazan, možeš odmah nastaviti sa radom. `\q` završava `psql` sesiju, ali VS Code task terminal može ostati otvoren radi pregleda izlaza. Tada ga zatvori komandom **Terminal: Kill the Active Terminal Instance** ili dugmetom za gašenje terminala. `Ctrl+D` nije potreban za izlazak iz pager-a.
-
-Zvanično uputstvo: [Use Psql in the Terminal — PostgreSQL extension for Visual Studio Code](https://learn.microsoft.com/en-us/azure/postgresql/development/vs-code-extension/postgresql-terminal).
+Praktični odgovori o formatiranju izlaza, pager-u i Microsoft PostgreSQL ekstenziji ostaju u [dnevnom Q&A fajlu](../pitanja_i_odgovori_postgresql/dan_01.md); nisu potrebni za teorijsko objašnjenje ove lekcije.
 
 ---
 
