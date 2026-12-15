@@ -43,14 +43,14 @@ Početnici često **prave grešku** misleći da pokretanje `psql` automatski pok
 
 ## Kako klijent komunicira sa PostgreSQL serverom?
 
-**Klijent** šalje zahtev preko **konekcije**. **Konekcija** može koristiti **mrežni `TCP` protokol ili lokalni `Unix socket`**. U oba slučaja zahtev obrađuje **`PostgreSQL` server**. Server proverava autentifikaciju i pravo povezivanja sa bazom, izvršava SQL upite i proverava potrebne privilegije za operacije nad objektima, pa klijentu vraća rezultat ili grešku.
+**Klijent** uspostavlja konekciju sa određenom krajnjom tačkom PostgreSQL servera. Kod `TCP/IP` veze krajnju tačku određuju adresa servera i port, na primer `localhost:5433`; port je broj koji bira serversku uslugu na toj adresi, a ne bazu. Kod lokalnog `Unix socket`-a komunikacija ne prolazi kroz `TCP/IP` port: klijent koristi lokalnu socket krajnju tačku. U `psql` komandi za socket, `-p` i dalje određuje broj koji se koristi u imenu te krajnje tačke. `psql` zatim održava sesiju preko konekcije i šalje SQL naredbe serveru; server proverava prijavu i dozvolu za bazu, izvršava naredbe i vraća rezultate ili greške.
 
 ```mermaid
 flowchart LR
     terminal["Terminal"] --> psql["psql klijent"]
     app["FastAPI aplikacija"] --> driver["SQLAlchemy + PostgreSQL drajver"]
-    psql -->|"SQL zahtev"| psql_conn["Konekcija"]
-    driver -->|"SQL zahtev i parametri"| driver_conn["Konekcija"]
+    psql -->|"SQL zahtev"| psql_conn["Konekcija<br/>TCP: host + port<br/>ili Unix socket"]
+    driver -->|"SQL zahtev i parametri"| driver_conn["Konekcija<br/>TCP: host + port<br/>ili Unix socket"]
     psql_conn -->|"zahtev"| server["PostgreSQL serverska instanca<br/>(glavni, backend i pozadinski procesi)"]
     driver_conn -->|"zahtev"| server
     server -->|"rezultat ili greška"| psql_conn
@@ -60,6 +60,8 @@ flowchart LR
     server -->|"upravlja"| cluster["PostgreSQL klaster"]
     cluster -->|"sadrži"| database["Izabrana baza, npr. sql_learning"]
 ```
+
+Port, konekcija i mrežni prolaz (`gateway`) nisu isti pojmovi. Uobičajena analogija za port je numerisana vrata kroz koja klijent dolazi do određene usluge na serveru, ali to su logička vrata mrežnog endpoint-a, ne fizički priključak na računaru. Detaljniji primeri za `TCP/IP`, Unix socket i značenje reči `gateway` nalaze se u [Odgovoru 3 u Q&A za Dan 02](../pitanja_i_odgovori_postgresql/dan_02.md#odgovor-3).
 
 **PostgreSQL server** upravlja **direktorijumom podataka klastera** (_data directory_). Klijentski programi ne otvaraju niti menjaju fajlove baze direktno, već koriste konekciju kako bi slali zahteve serveru.
 
